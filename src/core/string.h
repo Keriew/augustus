@@ -84,4 +84,13 @@ int string_from_float(uint8_t *dst, float value, int decimal_places, int force_p
  */
 int string_compare(const uint8_t *a, const uint8_t *b);
 
+/**
+ * Appends a string to the end of another string
+ * @param dst String to append to, must be null-terminated. Stays null-terminated, truncated if the result does not fit
+ * @param src String to append. Must not overlap dst
+ * @param dst_size Size of dst in bytes, including the null terminator. If 0, nothing is written
+ * @return Length of dst after appending, not counting the terminator
+ */
+int string_append(uint8_t *dst, const uint8_t *src, size_t dst_size);
+
 #endif // CORE_STRING_H
