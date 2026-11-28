@@ -159,7 +159,9 @@ typedef enum {
     DECISION_NOT_MADE = 0,
     DECISION_OPTION_1 = 1,
     DECISION_OPTION_2 = 2,
-    DECISION_OPTION_3 = 3
+    DECISION_OPTION_3 = 3,
+    DECISION_MAX = 4,
+    DECISION_MIN = DECISION_NOT_MADE
 } scenario_decision_evaluation;
 
 typedef struct {
@@ -220,6 +222,8 @@ typedef struct {
     unsigned int id; // this number should correspond to the index in array
     scenario_decision_evaluation decision; // the option the player chose, DECISION_NOT_MADE if not decided yet
     int time_left; // timer to track time until decision is made by game
+    unsigned int text_ids[DECISION_MAX]; /* a list where the scenario_texts are linked to the decision via their ids
+    f.e. text_ids[0] = "Which option do you choose?" text_ids[1] = "Option1" ... text_ids[DECISION_OPTION_3] = "Option3" */
 } scenario_decision_t;
 
 #endif // SCENARIO_EVENT_DATA_H

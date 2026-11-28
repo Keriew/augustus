@@ -22,6 +22,9 @@ const uint8_t *scenario_formula_get_string(unsigned int id);
 scenario_formula_t *scenario_formula_get(unsigned int id);
 int scenario_formula_evaluate_formula(unsigned int id);
 
+unsigned int scenario_decision_get_new(uint32_t initial_text_ids[DECISION_MAX], int time_left);
+scenario_decision_t *scenario_decision_get(unsigned int id);
+
 void scenario_events_init(void);
 
 void scenario_events_clear(void);
@@ -30,8 +33,10 @@ scenario_event_t *scenario_event_create(int repeat_min, int repeat_max, int max_
 void scenario_event_delete(scenario_event_t *event);
 int scenario_events_get_count(void);
 
-void scenario_events_save_state(buffer *buf_events, buffer *buf_conditions, buffer *buf_actions, buffer *buf_formulas, buffer *buf_texts);
-void scenario_events_load_state(buffer *buf_events, buffer *buf_conditions, buffer *buf_actions, buffer *buf_formulas, buffer *buf_texts, int is_new_version);
+void scenario_events_save_state(buffer *buf_events, buffer *buf_conditions, buffer *buf_actions,
+    buffer *buf_formulas, buffer *buf_texts, buffer *buf_decisions);
+void scenario_events_load_state(buffer *buf_events, buffer *buf_conditions, buffer *buf_actions,
+    buffer *buf_formulas, buffer *buf_texts, buffer *buf_decisions, int is_new_version);
 
 void scenario_events_process_all(void);
 void scenario_events_progress_paused(int days_passed);
