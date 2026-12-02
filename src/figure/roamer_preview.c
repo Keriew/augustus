@@ -193,8 +193,16 @@ static int determine_road_access(int x, int y, int size, building_type type, map
         case BUILDING_WAREHOUSE:
             return map_has_road_access_warehouse(x, y, road);
         case BUILDING_HIPPODROME:
-            building_orientation = building_rotation_get_building_orientation(building_rotation_get_rotation());
-            return map_has_road_access_hippodrome_rotation(x, y, road, building_orientation);
+        {
+            int rotation = building_rotation_get_rotation();
+            int building_id = map_building_at(map_grid_offset(x, y));
+            building *b = building_id ? building_main(building_get(building_id)) : 0;
+
+            if (b && b->type == BUILDING_HIPPODROME && b->x == x && b->y == y) {
+                rotation = b->subtype.orientation;
+            }
+            return map_has_road_access_hippodrome_rotation(x, y, road, rotation);
+        }
         case BUILDING_GRANARY:
             return map_has_road_access_granary(x, y, road);
         default:
