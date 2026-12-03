@@ -119,6 +119,8 @@ int scenario_action_type_execute(scenario_action_t *action)
             return scenario_action_type_kill_walkers_in_area_execute(action);
         case ACTION_TYPE_SEND_CITY_WARNING:
             return scenario_action_type_send_city_warning_execute(action);
+        case ACTION_TYPE_ADD_DECISION:
+            return scenario_action_type_add_decision_execute(action);
         default:
             return 0;
     }
