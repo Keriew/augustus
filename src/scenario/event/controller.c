@@ -355,7 +355,7 @@ void scenario_events_save_state(buffer *buf_events, buffer *buf_conditions, buff
     actions_save_state(buf_actions);
     formulas_save_state(buf_formulas);
     texts_save_state(buf_texts);
-    decisions_save_state(buf_texts);
+    decisions_save_state(buf_decisions);
 }
 
 static void info_load_state(buffer *buf, int scenario_version)
