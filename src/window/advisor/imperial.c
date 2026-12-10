@@ -78,6 +78,7 @@ static void init(void)
     data.total_requests = scenario_request_count_visible() + city_request_has_troop_request();
 
     grid_box_init(&request_buttons, data.total_requests);
+    grid_box_set_offset_scrollbar(&request_buttons, 2, 0);
 }
 
 static void draw_request(const grid_box_item *item)
@@ -90,7 +91,7 @@ static void draw_request(const grid_box_item *item)
         request = scenario_request_get_visible(index - city_request_has_troop_request());
     }
 
-    button_border_draw(item->x, item->y, 35 * BLOCK_SIZE, 40, item->is_focused);
+    button_border_draw(item->x, item->y, item->width, item->height, item->is_focused);
     if (index == 0 && city_request_has_troop_request()) {
         image_draw(resource_get_data(RESOURCE_WEAPONS)->image.icon, item->x + 12, item->y + 10, COLOR_MASK_NONE, SCALE_NONE);
         int width = lang_text_draw(52, 72, item->x + 42, item->y + 6, FONT_NORMAL_WHITE);
