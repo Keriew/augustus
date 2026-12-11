@@ -2412,6 +2412,8 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Мелководье"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Болото"},
     {TR_PARAMETER_TERRAIN_BEACH, "Пляж"},
+    {TR_DIALOG_RESET_DEFAULTS, "Сбросить по умолчанию"},
+    {TR_DIALOG_RESET_DEFAULTS_DESC, "Вы уверены?"},
 };
 
 void translation_russian(const translation_string **strings, int *num_strings)
