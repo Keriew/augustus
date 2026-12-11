@@ -1114,3 +1114,17 @@ int scenario_action_type_send_city_warning_execute(scenario_action_t *action)
 
     return 1;
 }
+
+int scenario_action_type_add_decision_execute(scenario_action_t *action)
+{
+    unsigned int stem_text_id = action->parameter1;
+    unsigned int option_1_text_id = action->parameter2;
+    unsigned int option_2_text_id = action->parameter3;
+    unsigned int option_3_text_id = action->parameter4;
+    unsigned int initial_text_ids[] = {stem_text_id, option_1_text_id, option_2_text_id, option_3_text_id};
+    int timer = scenario_formula_evaluate_formula(action->parameter5);
+
+    scenario_decision_get_new(initial_text_ids, timer);
+
+    return 1;
+}

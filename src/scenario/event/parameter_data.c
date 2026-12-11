@@ -481,6 +481,13 @@ static scenario_action_data_t scenario_action_data[ACTION_TYPE_MAX] = {
                                         .xml_parm1 = {.name = "message",             .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_MESSAGE},
                                         .xml_parm2 = {.name = "play_fanfare",        .type = PARAMETER_TYPE_BOOLEAN,      .min_limit = 0,
                                             .max_limit = 1,         .key = TR_PARAMETER_PLAY_FANFARE }, },
+    [ACTION_TYPE_ADD_DECISION] = {.type = ACTION_TYPE_ADD_DECISION,
+                                        .xml_attr = {.name = "add_decision",     .type = PARAMETER_TYPE_TEXT,             .key = TR_ACTION_TYPE_ADD_DECISION},
+                                        .xml_parm1 = {.name = "stem",            .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_STEM},
+                                        .xml_parm2 = {.name = "option1",         .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_OPTION_1},
+                                        .xml_parm3 = {.name = "option2",         .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_OPTION_2},
+                                        .xml_parm4 = {.name = "option3",         .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_OPTION_3},
+                                        .xml_parm5 = {.name = "timer",           .type = PARAMETER_TYPE_FORMULA,          .min_limit = 0,    .max_limit = UNLIMITED,     .key = TR_PARAMETER_TIME_LEFT}, },
 };
 
 scenario_action_data_t *scenario_events_parameter_data_get_actions_xml_attributes(action_types type)

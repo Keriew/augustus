@@ -2406,6 +2406,12 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Shallow water"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Marshland"},
     {TR_PARAMETER_TERRAIN_BEACH, "Beach"},
+    {TR_ACTION_TYPE_ADD_DECISION, "Add decision"},
+    {TR_PARAMETER_STEM, "Stem"},
+    {TR_PARAMETER_OPTION_1, "Option 1"},
+    {TR_PARAMETER_OPTION_2, "Option 2"},
+    {TR_PARAMETER_OPTION_3, "Option 3"},
+    {TR_PARAMETER_TIME_LEFT, "Time left"},
     {TR_DIALOG_RESET_DEFAULTS, "Reset defaults"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Are you sure?"},
 };
