@@ -197,6 +197,34 @@ scenario_decision_t *scenario_decision_get(unsigned int id)
     return array_item(scenario_decisions, id);
 }
 
+const scenario_decision_t *scenario_decision_get_visible(int index)
+{
+    const scenario_decision_t *decision;
+    array_foreach(scenario_decisions, decision)
+    {
+        if (decision->time_left > 0 && decision->decision == DECISION_NOT_MADE) {
+            if (index == 0) {
+                return scenario_decision_get(decision->id);
+            }
+            index--;
+        }
+    }
+    return 0;
+}
+
+int scenario_decision_count_visible(void)
+{
+    int count = 0;
+    const scenario_decision_t *decision;
+    array_foreach(scenario_decisions, decision)
+    {
+        if (decision->time_left > 0 && decision->decision == DECISION_NOT_MADE) {
+            count++;
+        }
+    }
+    return count;
+}
+
 void scenario_events_clear(void)
 {
     scenario_event_t *current;

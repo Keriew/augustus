@@ -19,6 +19,7 @@
 #include "graphics/panel.h"
 #include "graphics/text.h"
 #include "graphics/window.h"
+#include "scenario/event/controller.h"
 #include "scenario/property.h"
 #include "scenario/request.h"
 #include "translation/translation.h"
@@ -65,10 +66,10 @@ static struct {
     unsigned int focus_button_id;
     uint8_t tooltip_resource_info[RESOURCE_INFO_MAX_TEXT];
     int total_requests;
+    int total_decisions;
+    unsigned int selected_resource;
+    unsigned int selected_request_id;
 } data;
-
-static unsigned int selected_request_id;
-static unsigned int selected_resource;
 
 static void init(void)
 {
@@ -76,20 +77,15 @@ static void init(void)
     city_resource_calculate_food_stocks_and_supply_wheat();
 
     data.total_requests = scenario_request_count_visible() + city_request_has_troop_request();
+    data.total_decisions = scenario_decision_count_visible();
 
-    grid_box_init(&request_buttons, data.total_requests);
+    grid_box_init(&request_buttons, data.total_requests + data.total_decisions);
     grid_box_set_offset_scrollbar(&request_buttons, 2, 0);
 }
 
 static void draw_request(const grid_box_item *item)
 {
     int index = item->index;
-
-    const scenario_request *request = NULL;
-    // make sure we don't try to get a request for anything but an actual request
-    if (index != 0 || !city_request_has_troop_request()) {
-        request = scenario_request_get_visible(index - city_request_has_troop_request());
-    }
 
     button_border_draw(item->x, item->y, item->width, item->height, item->is_focused);
     if (index == 0 && city_request_has_troop_request()) {
@@ -109,7 +105,12 @@ static void draw_request(const grid_box_item *item)
         }
         width = lang_text_draw(52, strength_text_id, item->x + 42, item->y + 24, FONT_NORMAL_WHITE);
         lang_text_draw_amount(8, 4, city_military_months_until_distant_battle(), item->x + 42 + width, item->y + 24, FONT_NORMAL_WHITE);
+    } else if (index < data.total_decisions + city_request_has_troop_request()) {
+        const scenario_decision_t *decision = scenario_decision_get_visible(index - city_request_has_troop_request());
+
     } else {
+        const scenario_request *request = scenario_request_get_visible(index - city_request_has_troop_request() - data.total_decisions);
+
         text_draw_number(request->amount.requested, '@', " ", 40, item->y + 6, FONT_NORMAL_WHITE, 0);
         image_draw(resource_get_data(request->resource)->image.icon, item->x + 72, item->y + 4, COLOR_MASK_NONE, SCALE_NONE);
         text_draw(resource_get_data(request->resource)->text, item->x + 112, item->y + 6, FONT_NORMAL_WHITE, COLOR_MASK_NONE);
@@ -191,7 +192,7 @@ static void draw_foreground(void)
     lang_text_draw_centered(52, 49, 320, 346, 250, FONT_NORMAL_WHITE);
 
     grid_box_draw(&request_buttons);
-    if (!data.total_requests) {
+    if (!(data.total_requests + data.total_decisions)) {
         lang_text_draw_multiline(52, 21, 64, 160, 512, FONT_NORMAL_WHITE);
     }
 }
@@ -234,52 +235,56 @@ static void confirm_send_troops(int accepted, int checked)
 static void confirm_send_goods(int accepted, int checked)
 {
     if (accepted) {
-        scenario_request_dispatch(selected_request_id);
-        if (!checked && city_resource_is_stockpiled(selected_resource)) {
-            city_resource_toggle_stockpiled(selected_resource);
+        scenario_request_dispatch(data.selected_request_id);
+        if (!checked && city_resource_is_stockpiled(data.selected_resource)) {
+            city_resource_toggle_stockpiled(data.selected_resource);
         }
         data.total_requests -= 1;
-        grid_box_update_total_items(&request_buttons, data.total_requests);
+        grid_box_update_total_items(&request_buttons, data.total_requests + data.total_decisions);
     }
 }
 
 static void button_request(const grid_box_item *item)
 {
     int index = item->index;
-    int status = city_request_get_status(index);
-    if (!status) {
-        return;
-    }
-    switch (status) {
-        case CITY_REQUEST_STATUS_NO_LEGIONS_AVAILABLE:
-            window_popup_dialog_show(POPUP_DIALOG_NO_LEGIONS_AVAILABLE, confirm_nothing, 0);
-            break;
-        case CITY_REQUEST_STATUS_NO_LEGIONS_SELECTED:
-            window_popup_dialog_show(POPUP_DIALOG_NO_LEGIONS_SELECTED, confirm_nothing, 0);
-            break;
-        case CITY_REQUEST_STATUS_CONFIRM_SEND_LEGIONS:
-            window_popup_dialog_show(POPUP_DIALOG_SEND_TROOPS, confirm_send_troops, 2);
-            break;
-        case CITY_REQUEST_STATUS_NOT_ENOUGH_RESOURCES:
-            window_popup_dialog_show(POPUP_DIALOG_NOT_ENOUGH_GOODS, confirm_nothing, 0);
-            break;
-        default:
-            selected_resource = city_get_request_resource(index);
-            selected_request_id = (status - CITY_REQUEST_STATUS_MAX) & ~CITY_REQUEST_STATUS_RESOURCES_FROM_GRANARY;
-            if (status & CITY_REQUEST_STATUS_RESOURCES_FROM_GRANARY) {
-                window_popup_dialog_show_confirmation(
-                    translation_for(TR_ADVISOR_DISPATCHING_FOOD_FROM_GRANARIES_TITLE),
-                    translation_for(TR_ADVISOR_DISPATCHING_FOOD_FROM_GRANARIES_TEXT),
-                    city_resource_is_stockpiled(selected_resource) ? translation_for(TR_ADVISOR_KEEP_STOCKPILING) : 0,
-                    confirm_send_goods);
-            } else {
-                window_popup_dialog_show_confirmation(
-                    lang_get_string(5, POPUP_DIALOG_SEND_GOODS),
-                    lang_get_string(5, POPUP_DIALOG_SEND_GOODS + 1),
-                    city_resource_is_stockpiled(selected_resource) ? translation_for(TR_ADVISOR_KEEP_STOCKPILING) : 0,
-                    confirm_send_goods);
-            }
-            break;
+    if (index < data.total_decisions + city_request_has_troop_request() && index >= city_request_has_troop_request()) {
+
+    } else {
+        int status = city_request_get_status(index - data.total_decisions * (index || !city_request_has_troop_request()));
+        if (!status) {
+            return;
+        }
+        switch (status) {
+            case CITY_REQUEST_STATUS_NO_LEGIONS_AVAILABLE:
+                window_popup_dialog_show(POPUP_DIALOG_NO_LEGIONS_AVAILABLE, confirm_nothing, 0);
+                break;
+            case CITY_REQUEST_STATUS_NO_LEGIONS_SELECTED:
+                window_popup_dialog_show(POPUP_DIALOG_NO_LEGIONS_SELECTED, confirm_nothing, 0);
+                break;
+            case CITY_REQUEST_STATUS_CONFIRM_SEND_LEGIONS:
+                window_popup_dialog_show(POPUP_DIALOG_SEND_TROOPS, confirm_send_troops, 2);
+                break;
+            case CITY_REQUEST_STATUS_NOT_ENOUGH_RESOURCES:
+                window_popup_dialog_show(POPUP_DIALOG_NOT_ENOUGH_GOODS, confirm_nothing, 0);
+                break;
+            default:
+                data.selected_resource = city_get_request_resource(index - data.total_decisions);
+                data.selected_request_id = (status - CITY_REQUEST_STATUS_MAX) & ~CITY_REQUEST_STATUS_RESOURCES_FROM_GRANARY;
+                if (status & CITY_REQUEST_STATUS_RESOURCES_FROM_GRANARY) {
+                    window_popup_dialog_show_confirmation(
+                        translation_for(TR_ADVISOR_DISPATCHING_FOOD_FROM_GRANARIES_TITLE),
+                        translation_for(TR_ADVISOR_DISPATCHING_FOOD_FROM_GRANARIES_TEXT),
+                        city_resource_is_stockpiled(data.selected_resource) ? translation_for(TR_ADVISOR_KEEP_STOCKPILING) : 0,
+                        confirm_send_goods);
+                } else {
+                    window_popup_dialog_show_confirmation(
+                        lang_get_string(5, POPUP_DIALOG_SEND_GOODS),
+                        lang_get_string(5, POPUP_DIALOG_SEND_GOODS + 1),
+                        city_resource_is_stockpiled(data.selected_resource) ? translation_for(TR_ADVISOR_KEEP_STOCKPILING) : 0,
+                        confirm_send_goods);
+                }
+                break;
+        }
     }
 }
 
@@ -287,23 +292,25 @@ static void button_request(const grid_box_item *item)
 static void button_request_resource(const grid_box_item *item)
 {
     int index = item->index;
-    // Make sure there's a request pending at this index
-    if (!city_request_get_status(index)) {
+
+    // return if it's a decision not a request or a troop request
+    if (index < data.total_decisions + city_request_has_troop_request()) {
         return;
     }
 
-    // index 0 is used for a troop request if it exists
-    if (!index && city_request_has_troop_request()) {
+    // Make sure there's a request pending at this index
+    if (!city_request_get_status(index - data.total_decisions)) {
         return;
     }
-    selected_resource = city_get_request_resource(index);
+
+    data.selected_resource = city_get_request_resource(index - data.total_decisions);
 
     // we can't manage money with the resource settings window
-    if (selected_resource == RESOURCE_DENARII) {
+    if (data.selected_resource == RESOURCE_DENARII) {
         return;
     }
 
-    window_resource_settings_show(selected_resource);
+    window_resource_settings_show(data.selected_resource);
 }
 
 static void write_resource_storage_tooltip(tooltip_context *c, int resource)
@@ -327,9 +334,12 @@ static void write_resource_storage_tooltip(tooltip_context *c, int resource)
 static void get_request_tooltip(const grid_box_item *item, tooltip_context *c)
 {
     int index = item->index;
-    int request_status = city_request_get_status(index);
+    if (index < data.total_decisions + city_request_has_troop_request()) {
+        return;
+    }
+    int request_status = city_request_get_status(index - data.total_decisions * (index || !city_request_has_troop_request()));
     if (request_status == CITY_REQUEST_STATUS_NOT_ENOUGH_RESOURCES || request_status >= CITY_REQUEST_STATUS_MAX) {
-        const scenario_request *request = scenario_request_get_visible(index - city_request_has_troop_request());
+        const scenario_request *request = scenario_request_get_visible(index - city_request_has_troop_request() - data.total_decisions);
         int using_granaries;
         city_resource_get_amount_including_granaries(request->resource, request->amount.requested, &using_granaries, 1);
         if (using_granaries) {
