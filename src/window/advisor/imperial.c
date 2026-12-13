@@ -26,6 +26,7 @@
 #include "window/donate_to_city.h"
 #include "window/empire.h"
 #include "window/gift_to_emperor.h"
+#include "window/option_popup.h"
 #include "window/popup_dialog.h"
 #include "window/resource_settings.h"
 #include "window/set_salary.h"
@@ -50,12 +51,12 @@ static generic_button imperial_buttons[] = {
 
 static grid_box_type request_buttons = {
     .x = 38,
-    .y = 96,
+    .y = 95,
     .width = 35 * BLOCK_SIZE ,
-    .height = 13 * BLOCK_SIZE,
-    .item_height = 40,
+    .height = 211,
+    .item_height = 42,
     .item_margin.vertical = 2,
-    .extend_to_hidden_scrollbar = 0,
+    .extend_to_hidden_scrollbar = 1,
     .on_click = button_request,
     .on_right_click = button_request_resource,
     .draw_item = draw_request,
@@ -107,7 +108,20 @@ static void draw_request(const grid_box_item *item)
         lang_text_draw_amount(8, 4, city_military_months_until_distant_battle(), item->x + 42 + width, item->y + 24, FONT_NORMAL_WHITE);
     } else if (index < data.total_decisions + city_request_has_troop_request()) {
         const scenario_decision_t *decision = scenario_decision_get_visible(index - city_request_has_troop_request());
-
+        text_draw_centered(scenario_text_get_text(decision->text_ids[0]), item->x, item->y + 6, item->width, FONT_NORMAL_WHITE, 0);
+        int option_count = scenario_decision_count_options(decision);
+        int margin = item->width / 13;
+        int width_fraction = 11;
+        if (option_count == 2) {
+            width_fraction = 5;
+        } else if (option_count == 3) {
+            width_fraction = 3;
+        }
+        int box_width = item->width * width_fraction / 13;
+        for (int i = 1; i <= option_count; i++) {
+            text_draw_centered_ellipsized(scenario_text_get_text(decision->text_ids[scenario_decision_get_option(decision, i)]),
+                item->x + margin * i + box_width * (i - 1), item->y + 24, box_width, FONT_NORMAL_WHITE, 0);
+        }
     } else {
         const scenario_request *request = scenario_request_get_visible(index - city_request_has_troop_request() - data.total_decisions);
 
@@ -244,11 +258,28 @@ static void confirm_send_goods(int accepted, int checked)
     }
 }
 
+static void select_option(int selection)
+{
+
+}
+
 static void button_request(const grid_box_item *item)
 {
     int index = item->index;
     if (index < data.total_decisions + city_request_has_troop_request() && index >= city_request_has_troop_request()) {
+        const scenario_decision_t *decision = scenario_decision_get_visible(index - city_request_has_troop_request());
 
+        static option_menu_item options[3];
+        int num_options = scenario_decision_count_options(decision);
+        for (int i = DECISION_OPTION_1; i <= num_options; i++) {
+            int index = scenario_decision_get_option(decision, i);
+            options[index - 1].header = TR_PARAMETER_OPTION_1 + index - 1;
+            options[index - 1].desc_type = OPTION_MENU_DESC_STRING;
+            options[index - 1].desc.str = scenario_text_get_text(decision->text_ids[index]);
+        }
+
+        window_option_popup_show(TR_DIALOG_IMPERIAL_DECISION, scenario_text_get_text(decision->text_ids[0]),
+            options, num_options, select_option, 0, 0, OPTION_MENU_SMALL_ROW);
     } else {
         int status = city_request_get_status(index - data.total_decisions * (index || !city_request_has_troop_request()));
         if (!status) {

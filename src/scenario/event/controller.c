@@ -225,6 +225,32 @@ int scenario_decision_count_visible(void)
     return count;
 }
 
+int scenario_decision_get_option(const scenario_decision_t *decision, int index)
+{
+    for (int i = DECISION_OPTION_1; i < DECISION_MAX; i++) {
+        if (decision->text_ids[i] && scenario_text_get_text(decision->text_ids[i]) &&
+            *scenario_text_get_text(decision->text_ids[i])) {
+            index--;
+            if (!index) {
+                return i;
+            }
+        }
+    }
+    return 0;
+}
+
+int scenario_decision_count_options(const scenario_decision_t *decision)
+{
+    int count = 0;
+    for (int i = DECISION_OPTION_1; i < DECISION_MAX; i++) {
+        if (decision->text_ids[i] && scenario_text_get_text(decision->text_ids[i]) &&
+            *scenario_text_get_text(decision->text_ids[i])) {
+            count++;
+        }
+    }
+    return count;
+}
+
 void scenario_events_clear(void)
 {
     scenario_event_t *current;

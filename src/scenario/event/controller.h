@@ -26,6 +26,8 @@ unsigned int scenario_decision_get_new(uint32_t initial_text_ids[DECISION_MAX], 
 scenario_decision_t *scenario_decision_get(unsigned int id);
 const scenario_decision_t *scenario_decision_get_visible(int index);
 int scenario_decision_count_visible(void);
+int scenario_decision_get_option(const scenario_decision_t *decision, int index);
+int scenario_decision_count_options(const scenario_decision_t *decision);
 
 void scenario_events_init(void);
 
