@@ -195,3 +195,15 @@ int string_compare(const uint8_t *a, const uint8_t *b)
     }
     return tolower(*a) - tolower(*b);
 }
+
+int string_append(uint8_t *dst, const uint8_t *src, size_t dst_size)
+{
+    if (!dst || dst_size == 0) {
+        return 0;
+    }
+    size_t length = (size_t) string_length(dst);
+    if (!src || length + 1 >= dst_size) {
+        return (int) length;
+    }
+    return (int) (string_copy(src, dst + length, dst_size - length) - dst);
+}
