@@ -20,7 +20,7 @@ static grid_box_type decision_buttons = {
     .y = 96,
     .width = 40 * BLOCK_SIZE,
     .height = 28 * BLOCK_SIZE,
-    .item_height = 16,
+    .item_height = 30,
     .item_margin.vertical = 2,
     .item_margin.horizontal = 8,
     .extend_to_hidden_scrollbar = 1,
@@ -36,8 +36,7 @@ static struct {
 static void init(void (*callback)(int))
 {
     data.callback = callback;
-    grid_box_init(&decision_buttons, scenario_decision_count() - 2);
-    grid_box_request_refresh(&decision_buttons);
+    grid_box_init(&decision_buttons, scenario_decision_count_active());
 }
 
 static void close(void)
@@ -52,7 +51,7 @@ static void draw_background(void)
 
 static void draw_decision(const grid_box_item *item)
 {
-    scenario_decision_t *decision = scenario_decision_get(item->index + 1);
+    const scenario_decision_t *decision = scenario_decision_get_active(item->index);
 
     large_label_draw(item->x, item->y, item->width / BLOCK_SIZE, item->is_focused);
     if (item->is_focused) {
@@ -74,22 +73,7 @@ static void draw_foreground(void)
     outer_panel_draw(16, 16, 42, 33);
 
     grid_box_request_refresh(&decision_buttons);
-
     grid_box_draw(&decision_buttons);
-
-//    int y_offset = DETAILS_Y_OFFSET;
-//    for (unsigned int i = 0; i < MAX_VISIBLE_ROWS; i++) {
-//        if (i < data.list_size) {
-//            large_label_draw(buttons[i].x, buttons[i].y, buttons[i].width / 16, data.focus_button_id == i + 1 ? 1 : 0);
-//            if (data.focus_button_id == (i + 1)) {
-//                button_border_draw(BUTTON_LEFT_PADDING, y_offset, BUTTON_WIDTH, DETAILS_ROW_HEIGHT, 1);
-//            }
-//
-//            text_draw(data.list[i].name, 48, y_offset + 8, FONT_NORMAL_PLAIN, COLOR_BLACK);
-//        }
-//
-//        y_offset += DETAILS_ROW_HEIGHT;
-//    }
 
     lang_text_draw_centered(13, 3, 48, BLOCK_SIZE * 32, 38 * BLOCK_SIZE, FONT_NORMAL_BLACK);
 
@@ -109,13 +93,16 @@ static void handle_input(const mouse *m, const hotkeys *h)
 
 static void button_decision(const grid_box_item *item)
 {
-    data.callback(item->index + 1); // the index is the same as the id of the decision, no need to fetch the decision first
+    const scenario_decision_t *decision = scenario_decision_get_active(item->index);
+    if (decision) {
+        data.callback(decision->id);
+    }
     close();
 }
 
 static void get_decision_tooltip(const grid_box_item *item, tooltip_context *c)
 {
-    scenario_decision_t *decision = scenario_decision_get(item->index + 1);
+    const scenario_decision_t *decision = scenario_decision_get_active(item->index);
     if (!decision) {
         return;
     }

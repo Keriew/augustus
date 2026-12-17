@@ -251,9 +251,37 @@ int scenario_decision_count_options(const scenario_decision_t *decision)
     return count;
 }
 
-int scenario_decision_count(void)
+const scenario_decision_t *scenario_decision_get_active(int index)
 {
-    return scenario_decisions.size;
+    const scenario_decision_t *decision;
+    array_foreach(scenario_decisions, decision)
+    {
+        if (scenario_decisions.in_use(decision)) {
+            if (index == 0) {
+                return scenario_decision_get(decision->id);
+            }
+            index--;
+        }
+    }
+    return 0;
+}
+
+int scenario_decision_count_active(void)
+{
+    int count = 0;
+    const scenario_decision_t *decision;
+    array_foreach(scenario_decisions, decision)
+    {
+        if (scenario_decisions.in_use(decision)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+static int decision_in_use_callback(const scenario_decision_t *decision)
+{
+    return decision->id > 0 && decision->id < scenario_decisions.size;
 }
 
 void scenario_events_clear(void)
@@ -273,7 +301,7 @@ void scenario_events_clear(void)
     if (!array_init(scenario_texts, SCENARIO_TEXTS_SIZE_STEP, new_text, 0)) {
         log_error("Unable to allocate enough memory for the scenario texts array. The game will now crash.", 0, 0);
     }
-    if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, 0)) {
+    if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, decision_in_use_callback)) {
         log_error("Unable to allocate enough memory for the scenario decisions array. The game will now crash.", 0, 0);
     }
 
@@ -636,7 +664,7 @@ static void decisions_load_state(buffer *buf)
 {
     size_t array_size = buffer_load_dynamic_array(buf);
 
-    if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, 0) ||
+    if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, decision_in_use_callback) ||
         !array_expand(scenario_decisions, array_size)) {
         log_error("Unable to allocate enough memory for the scenario decisions array. The game will now crash.", 0, 0);
     }
