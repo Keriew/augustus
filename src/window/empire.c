@@ -2842,6 +2842,7 @@ static void handle_input(const mouse *m, const hotkeys *h)
     // Allow right-dragging regardless of map size or the selected object.
     if (m->right.went_down && is_map(m)) {
         scroll_drag_start(0);
+        data.is_scrolling = 1;
     }
     if (m->right.went_up && scroll_drag_end()) {
         return; // A completed drag must not also deselect or leave the map.
@@ -2991,10 +2992,6 @@ static void handle_input(const mouse *m, const hotkeys *h)
                 }
             }
             return; // sidebar handling went through earlier - prevent clicks falling through to map
-        }
-        if (m->right.went_down) {
-            scroll_drag_start(0);
-            data.is_scrolling = 1;
         }
         if (m->right.went_up) {
             if (input_go_back_requested(m, h)) {
