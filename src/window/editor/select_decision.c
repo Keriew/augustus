@@ -36,7 +36,7 @@ static struct {
 static void init(void (*callback)(int))
 {
     data.callback = callback;
-    grid_box_init(&decision_buttons, scenario_decision_count());
+    grid_box_init(&decision_buttons, scenario_decision_count() - 2);
 }
 
 static void close(void)
@@ -47,6 +47,10 @@ static void close(void)
 static void draw_background(void)
 {
     window_editor_map_draw_all();
+
+    graphics_in_dialog();
+    grid_box_request_refresh(&decision_buttons);
+    graphics_reset_dialog();
 }
 
 static void draw_decision(const grid_box_item *item)
@@ -58,9 +62,12 @@ static void draw_decision(const grid_box_item *item)
         button_border_draw(item->x, item->y, item->width, item->height, 1);
     }
 
-    text_draw_ellipsized(
-        decision ? scenario_text_get_text(decision->text_ids[0]) : translation_for(TR_SELECT_DECISION_NOT_FOUND),
-        item->x + 16, item->y + 8, item->width - 2 * 16, FONT_NORMAL_PLAIN, COLOR_BLACK);
+    const uint8_t *text = 0;
+    if (!decision || !(text = scenario_text_get_text(decision->text_ids[0]))) {
+        text = translation_for(TR_SELECT_DECISION_NOT_FOUND);
+    }
+
+    text_draw_ellipsized(text, item->x + 16, item->y + 8, item->width - 2 * 16, FONT_NORMAL_PLAIN, COLOR_BLACK);
 }
 
 static void draw_foreground(void)
