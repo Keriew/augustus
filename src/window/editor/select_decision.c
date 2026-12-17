@@ -16,7 +16,7 @@ static void button_decision(const grid_box_item *item);
 static void get_decision_tooltip(const grid_box_item *item, tooltip_context *c);
 
 static grid_box_type decision_buttons = {
-    .x = 16,
+    .x = 32,
     .y = 96,
     .width = 40 * BLOCK_SIZE,
     .height = 28 * BLOCK_SIZE,
@@ -37,6 +37,7 @@ static void init(void (*callback)(int))
 {
     data.callback = callback;
     grid_box_init(&decision_buttons, scenario_decision_count() - 2);
+    grid_box_request_refresh(&decision_buttons);
 }
 
 static void close(void)
@@ -47,19 +48,15 @@ static void close(void)
 static void draw_background(void)
 {
     window_editor_map_draw_all();
-
-    graphics_in_dialog();
-    grid_box_request_refresh(&decision_buttons);
-    graphics_reset_dialog();
 }
 
 static void draw_decision(const grid_box_item *item)
 {
     scenario_decision_t *decision = scenario_decision_get(item->index + 1);
 
-    large_label_draw(item->x, item->y, item->width, item->is_focused);
+    large_label_draw(item->x, item->y, item->width / BLOCK_SIZE, item->is_focused);
     if (item->is_focused) {
-        button_border_draw(item->x, item->y, item->width, item->height, 1);
+        button_border_draw(item->x, item->y, (item->width / BLOCK_SIZE) * 16, item->height, 1);
     }
 
     const uint8_t *text = 0;
@@ -75,6 +72,8 @@ static void draw_foreground(void)
     graphics_in_dialog();
 
     outer_panel_draw(16, 16, 42, 33);
+
+    grid_box_request_refresh(&decision_buttons);
 
     grid_box_draw(&decision_buttons);
 
