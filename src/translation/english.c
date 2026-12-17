@@ -2414,7 +2414,10 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TIME_LEFT, "Time left"},
     {TR_DIALOG_RESET_DEFAULTS, "Reset defaults"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Are you sure?"},
-    {TR_DIALOG_IMPERIAL_DECISION, "Imperial decision"}
+    {TR_DIALOG_IMPERIAL_DECISION, "Imperial decision"},
+    {TR_CONDITION_TYPE_DECISION_MADE, "Check decision made"},
+    {TR_PARAMETER_TYPE_DECISION, "Decision"},
+    {TR_SELECT_DECISION_NOT_FOUND, "Decision not found, something went wrong!"}
 };
 
 void translation_english(const translation_string **strings, int *num_strings)

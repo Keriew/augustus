@@ -63,6 +63,7 @@ typedef enum {
     CONDITION_TYPE_DESIRABILITY_IN_AREA = 31,
     CONDITION_TYPE_POPULATION_IN_AREA = 32,
     CONDITION_TYPE_FIGURES_IN_AREA = 33,
+    CONDITION_TYPE_DECISION_MADE = 34,
     CONDITION_TYPE_MAX,
     // helper constants
     CONDITION_TYPE_MIN = CONDITION_TYPE_TIME_PASSED,
@@ -187,6 +188,7 @@ typedef struct {
     int parameter3;
     int parameter4;
     int parameter5;
+    int extra_info; // saved, but not a parameter and therefore not displayed
     int parent_event_id; // not saved to savefile or scenario file, assigned during load for reference
 } scenario_action_t;
 

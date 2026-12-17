@@ -70,6 +70,7 @@ static struct {
     int total_decisions;
     unsigned int selected_resource;
     unsigned int selected_request_id;
+    unsigned int selected_decision_id;
 } data;
 
 static void init(void)
@@ -260,7 +261,15 @@ static void confirm_send_goods(int accepted, int checked)
 
 static void select_option(int selection)
 {
+    if (!selection) {
+        return;
+    }
 
+    scenario_decision_t *decision = scenario_decision_get(data.selected_decision_id);
+    decision->decision = selection - 1;
+    decision->time_left = 0;
+    data.total_decisions -= 1;
+    grid_box_update_total_items(&request_buttons, data.total_requests + data.total_decisions);
 }
 
 static void button_request(const grid_box_item *item)
@@ -277,6 +286,8 @@ static void button_request(const grid_box_item *item)
             options[index - 1].desc_type = OPTION_MENU_DESC_STRING;
             options[index - 1].desc.str = scenario_text_get_text(decision->text_ids[index]);
         }
+
+        data.selected_decision_id = decision->id;
 
         window_option_popup_show(TR_DIALOG_IMPERIAL_DECISION, scenario_text_get_text(decision->text_ids[0]),
             options, num_options, select_option, 0, 0, OPTION_MENU_SMALL_ROW);

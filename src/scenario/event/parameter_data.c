@@ -222,6 +222,11 @@ static scenario_condition_data_t scenario_condition_data[CONDITION_TYPE_MAX] = {
                                         .xml_parm3 = {.name = "category",      .type = PARAMETER_TYPE_FIGURE_CATEGORY,    .min_limit = 0,    .max_limit = (1 << FIGURE_MAX_CATEGORIES) - 1, .key = TR_PARAMETER_TYPE_FIGURE_CATEGORY },
                                         .xml_parm4 = {.name = "check",               .type = PARAMETER_TYPE_CHECK,            .min_limit = 1,         .max_limit = 6,             .key = TR_PARAMETER_TYPE_CHECK },
                                         .xml_parm5 = {.name = "formula",             .type = PARAMETER_TYPE_FORMULA,          .min_limit = NEGATIVE_UNLIMITED,         .max_limit = UNLIMITED,       .key = TR_PARAMETER_TYPE_FORMULA }, },
+    [CONDITION_TYPE_DECISION_MADE] = {.type = CONDITION_TYPE_DECISION_MADE,
+                                        .xml_attr = {.name = "check_decision",      .type = PARAMETER_TYPE_TEXT,             .key = TR_CONDITION_TYPE_DECISION_MADE},
+                                        .xml_parm1 = {.name = "decision",            .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION },
+                                        .xml_parm2 = {.name = "check",               .type = PARAMETER_TYPE_CHECK,            .min_limit = 1,         .max_limit = 6,             .key = TR_PARAMETER_TYPE_CHECK },
+                                        .xml_parm3 = {.name = "value",               .type = PARAMETER_TYPE_FORMULA,          .min_limit = 0,         .max_limit = UNLIMITED,     .key = TR_PARAMETER_TYPE_FORMULA }, },
 };
 
 scenario_condition_data_t *scenario_events_parameter_data_get_conditions_xml_attributes(condition_types type)
@@ -1690,6 +1695,18 @@ void scenario_events_parameter_data_get_display_string_for_value(parameter_type 
                 }
             }
             result_text = string_copy(text, result_text, maxlength);
+            return;
+        }
+        case PARAMETER_TYPE_DECISION:
+        {
+            const scenario_decision_t *decision = scenario_decision_get(value);
+            if (!decision) {
+                return;
+            }
+            const uint8_t *text_string = scenario_text_get_text(decision->text_ids[0]);
+            if (text_string) {
+                result_text = string_copy(text_string, result_text, maxlength);
+            }
             return;
         }
         default:

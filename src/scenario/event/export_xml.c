@@ -166,11 +166,11 @@ static int export_parse_attribute_with_resolved_type(xml_data_attribute_t *attr,
             int value = window_editor_select_city_trade_route_decode_resource_id(target);
             return export_attribute_number(attr, value);
         }
-        case PARAMETER_TYPE_REQUEST:
-            return export_attribute_number(attr, target);
         case PARAMETER_TYPE_FUTURE_CITY:
         case PARAMETER_TYPE_CITY:
             return export_attribute_future_city(attr, target);
+        case PARAMETER_TYPE_REQUEST:
+        case PARAMETER_TYPE_DECISION:
         case PARAMETER_TYPE_MIN_MAX_NUMBER:
         case PARAMETER_TYPE_NUMBER:
         case PARAMETER_TYPE_GRID_SLICE:
