@@ -13,6 +13,7 @@
 #include "input/input.h"
 #include "scenario/event/parameter_data.h"
 #include "window/editor/map.h"
+#include "window/editor/scenario_action_edit.h"
 #include "window/numeric_input.h"
 
 #define MAX_BUTTONS 14
@@ -140,6 +141,7 @@ static void button_click(const generic_button *button)
     data.action->parameter3 = scenario_events_parameter_data_get_default_value_for_parameter(&data.list[param1]->xml_parm3);
     data.action->parameter4 = scenario_events_parameter_data_get_default_value_for_parameter(&data.list[param1]->xml_parm4);
     data.action->parameter5 = scenario_events_parameter_data_get_default_value_for_parameter(&data.list[param1]->xml_parm5);
+    window_editor_scenario_action_edit_update_decision(data.action);
     window_go_back();
 }
 

@@ -1,6 +1,7 @@
 #include "action_handler.h"
 
 #include "game/resource.h"
+#include "game/save_version.h"
 #include "scenario/allowed_building.h"
 #include "scenario/event/action_types.h"
 
@@ -119,6 +120,8 @@ int scenario_action_type_execute(scenario_action_t *action)
             return scenario_action_type_kill_walkers_in_area_execute(action);
         case ACTION_TYPE_SEND_CITY_WARNING:
             return scenario_action_type_send_city_warning_execute(action);
+        case ACTION_TYPE_ADD_DECISION:
+            return scenario_action_type_add_decision_execute(action);
         default:
             return 0;
     }
@@ -140,10 +143,11 @@ void scenario_action_type_save_state(buffer *buf, const scenario_action_t *actio
     buffer_write_i32(buf, action->parameter3);
     buffer_write_i32(buf, action->parameter4);
     buffer_write_i32(buf, action->parameter5);
+    buffer_write_i32(buf, action->extra_info);
 }
 
 unsigned int scenario_action_type_load_state(buffer *buf, scenario_action_t *action, int *link_type, int32_t *link_id,
-    int is_new_version)
+    int version)
 {
     *link_type = buffer_read_i16(buf);
     *link_id = buffer_read_i32(buf);
@@ -153,6 +157,9 @@ unsigned int scenario_action_type_load_state(buffer *buf, scenario_action_t *act
     action->parameter3 = buffer_read_i32(buf);
     action->parameter4 = buffer_read_i32(buf);
     action->parameter5 = buffer_read_i32(buf);
+    if (version > SCENARIO_LAST_NO_DECISIONS) {
+        action->extra_info = buffer_read_i32(buf);
+    }
 
     if (action->type == ACTION_TYPE_CHANGE_RESOURCE_PRODUCED) {
         action->parameter1 = resource_remap(action->parameter1);
@@ -169,7 +176,7 @@ unsigned int scenario_action_type_load_state(buffer *buf, scenario_action_t *act
     } else if (action->type == ACTION_TYPE_TRADE_SET_SELL_PRICE_ONLY) {
         action->parameter1 = resource_remap(action->parameter1);
     } else if (action->type == ACTION_TYPE_CHANGE_ALLOWED_BUILDINGS) {
-        if (!is_new_version) {
+        if (version <= SCENARIO_LAST_STATIC_ORIGINAL_DATA) {
             int original_id = action->parameter1;
             return scenario_action_type_load_allowed_building(action, original_id, 0) ? original_id : 0;
         }

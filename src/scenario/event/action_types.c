@@ -1114,3 +1114,16 @@ int scenario_action_type_send_city_warning_execute(scenario_action_t *action)
 
     return 1;
 }
+
+int scenario_action_type_add_decision_execute(scenario_action_t *action)
+{
+    unsigned int stem_text_id = action->parameter1;
+    unsigned int decision_id = action->extra_info;
+    int timer = scenario_formula_evaluate_formula(action->parameter5);
+
+    scenario_decision_t *decision = scenario_decision_get(decision_id);
+    // intialize timer, text_ids already initialized when action was created
+    decision->time_left = timer;
+
+    return 1;
+}

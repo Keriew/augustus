@@ -63,6 +63,7 @@ typedef enum {
     CONDITION_TYPE_DESIRABILITY_IN_AREA = 31,
     CONDITION_TYPE_POPULATION_IN_AREA = 32,
     CONDITION_TYPE_FIGURES_IN_AREA = 33,
+    CONDITION_TYPE_DECISION_MADE = 34,
     CONDITION_TYPE_MAX,
     // helper constants
     CONDITION_TYPE_MIN = CONDITION_TYPE_TIME_PASSED,
@@ -126,6 +127,7 @@ typedef enum {
     ACTION_TYPE_CHANGE_ROUTE_RESOURCE_COST = 54,
     ACTION_TYPE_KILL_WALKERS_IN_AREA = 55,
     ACTION_TYPE_SEND_CITY_WARNING = 56,
+    ACTION_TYPE_ADD_DECISION = 57,
     ACTION_TYPE_MAX,
     // helper constants
     ACTION_TYPE_MIN = ACTION_TYPE_ADJUST_FAVOR,
@@ -155,6 +157,15 @@ enum {
     POP_CLASS_SLUMS = 4
 };
 
+typedef enum {
+    DECISION_NOT_MADE = 0,
+    DECISION_OPTION_1 = 1,
+    DECISION_OPTION_2 = 2,
+    DECISION_OPTION_3 = 3,
+    DECISION_MAX = 4,
+    DECISION_MIN = DECISION_NOT_MADE
+} scenario_decision_evaluation;
+
 typedef struct {
     condition_types type;
     int parameter1;
@@ -177,6 +188,7 @@ typedef struct {
     int parameter3;
     int parameter4;
     int parameter5;
+    int extra_info; // saved, but not a parameter and therefore not displayed
     int parent_event_id; // not saved to savefile or scenario file, assigned during load for reference
 } scenario_action_t;
 
@@ -208,5 +220,13 @@ typedef struct {
     unsigned int id; // this number should correspond to the index in array
     uint8_t text[MAX_SCENARIO_TEXT_LENGTH]; // the actual text which is used in the action/condition
 } scenario_text_t;
+
+typedef struct {
+    unsigned int id; // this number should correspond to the index in array
+    scenario_decision_evaluation decision; // the option the player chose, DECISION_NOT_MADE if not decided yet
+    int time_left; // timer to track time until decision is made by game
+    unsigned int text_ids[DECISION_MAX]; /* a list where the scenario_texts are linked to the decision via their ids
+    f.e. text_ids[0] = "Which option do you choose?" text_ids[1] = "Option1" ... text_ids[DECISION_OPTION_3] = "Option3" */
+} scenario_decision_t;
 
 #endif // SCENARIO_EVENT_DATA_H

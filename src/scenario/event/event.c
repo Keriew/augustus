@@ -158,6 +158,7 @@ void scenario_event_link_action(scenario_event_t *event, scenario_action_t *acti
     new_action->parameter3 = action->parameter3;
     new_action->parameter4 = action->parameter4;
     new_action->parameter5 = action->parameter5;
+    new_action->extra_info = action->extra_info;
     new_action->parent_event_id = event->id;
 }
 
