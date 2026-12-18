@@ -157,7 +157,7 @@ unsigned int scenario_action_type_load_state(buffer *buf, scenario_action_t *act
     action->parameter3 = buffer_read_i32(buf);
     action->parameter4 = buffer_read_i32(buf);
     action->parameter5 = buffer_read_i32(buf);
-    if (SCENARIO_LAST_STATIC_ORIGINAL_DATA > SCENARIO_LAST_NO_DECISIONS) {
+    if (version > SCENARIO_LAST_NO_DECISIONS) {
         action->extra_info = buffer_read_i32(buf);
     }
 
