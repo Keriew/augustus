@@ -188,7 +188,6 @@ typedef struct {
     int parameter3;
     int parameter4;
     int parameter5;
-    int extra_info; // saved, but not a parameter and therefore not displayed
     int parent_event_id; // not saved to savefile or scenario file, assigned during load for reference
 } scenario_action_t;
 

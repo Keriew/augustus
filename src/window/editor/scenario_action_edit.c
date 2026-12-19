@@ -81,7 +81,6 @@ static struct {
     scenario_action_t *action;
     scenario_action_data_t *xml_info;
     resource_type available_resources[RESOURCE_MAX];
-    scenario_decision_t *decision;
 } data;
 
 static uint8_t *translation_for_param_value(parameter_type type, int value)
@@ -91,25 +90,9 @@ static uint8_t *translation_for_param_value(parameter_type type, int value)
     return data.display_text;
 }
 
-void window_editor_scenario_action_edit_update_decision(scenario_action_t *action)
-{
-    data.decision = 0;
-    if (action->type == ACTION_TYPE_ADD_DECISION) {
-        scenario_decision_t *decision = scenario_decision_get(action->extra_info);
-        if (decision) {
-            data.decision = decision;
-        } else {
-            unsigned int id = scenario_decision_get_new((uint32_t[DECISION_MAX]){0, 0, 0, 0}, -1);
-            data.decision = scenario_decision_get(id);
-            action->extra_info = data.decision->id;
-        }
-    }
-}
-
 static void init(scenario_action_t *action)
 {
     data.action = action;
-    window_editor_scenario_action_edit_update_decision(action);
     memset(data.formula, 0, MAX_FORMULA_LENGTH);
     data.formula_index = 0;  // Reset formula index when switching actions
     memset(data.text, 0, MAX_SCENARIO_TEXT_LENGTH);
@@ -567,10 +550,6 @@ static void set_text_value(const uint8_t *text)
         // Update existing text
         scenario_text_change(data.text_index, data.text);
         set_param_value(data.text_index);
-    }
-    if (data.action->type == ACTION_TYPE_ADD_DECISION) {
-        // set the text ids for decisions
-        data.decision->text_ids[data.parameter_being_edited - 1] = data.text_index;
     }
     window_invalidate();
 }
