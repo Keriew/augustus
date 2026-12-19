@@ -2418,7 +2418,9 @@ static translation_string all_strings[] = {
     {TR_CONDITION_TYPE_DECISION_MADE, "Check decision made"},
     {TR_PARAMETER_TYPE_DECISION, "Decision"},
     {TR_SELECT_DECISION_NOT_FOUND, "Decision not found, something went wrong!"},
-    {TR_CONDITION_TYPE_DECISION_EXPIRED, "Decision did expire"}
+    {TR_CONDITION_TYPE_DECISION_EXPIRED, "Decision did expire"},
+    {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Imperial decision"},
+    {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "A new decision has arrived! You're now tasked with deciding as soon as possible. All decisions can be found in the imperial advisor alongside requests."}
 };
 
 void translation_english(const translation_string **strings, int *num_strings)
