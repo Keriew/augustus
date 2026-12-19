@@ -21,7 +21,7 @@
 #include <math.h>
 #include <stdio.h>
 
-#define XML_TOTAL_ELEMENTS 97
+#define XML_TOTAL_ELEMENTS 98
 #define ERROR_MESSAGE_LENGTH 200
 
 static struct {
@@ -164,6 +164,7 @@ static const xml_parser_element xml_elements[XML_TOTAL_ELEMENTS] = {
     { "send_warning", xml_import_create_action, 0, "actions"},
     { "add_decision", xml_import_create_action, 0, "actions"},
     { "check_decision", xml_import_create_condition, 0, "conditions|group"},
+    { "check_decision_expired", xml_import_create_condition, 0, "conditions|group"},
 };
 
 static int xml_import_start_scenario_events(void)

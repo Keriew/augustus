@@ -743,3 +743,15 @@ int scenario_condition_type_decision_made_met(const scenario_condition_t *condit
 
     return comparison_helper_compare_values(comparison, decision->decision, option);
 }
+
+int scenario_condition_type_decision_expired_met(const scenario_condition_t *condition)
+{
+    int stem_text_id = condition->parameter1;
+
+    const scenario_decision_t *decision = scenario_decision_get_from_stem(stem_text_id);
+    if (!decision || decision->decision != DECISION_EXPIRED || decision->time_left > 0) {
+        return 0;
+    }
+
+    return 1;
+}

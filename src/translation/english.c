@@ -2417,7 +2417,8 @@ static translation_string all_strings[] = {
     {TR_DIALOG_IMPERIAL_DECISION, "Imperial decision"},
     {TR_CONDITION_TYPE_DECISION_MADE, "Check decision made"},
     {TR_PARAMETER_TYPE_DECISION, "Decision"},
-    {TR_SELECT_DECISION_NOT_FOUND, "Decision not found, something went wrong!"}
+    {TR_SELECT_DECISION_NOT_FOUND, "Decision not found, something went wrong!"},
+    {TR_CONDITION_TYPE_DECISION_EXPIRED, "Decision did expire"}
 };
 
 void translation_english(const translation_string **strings, int *num_strings)

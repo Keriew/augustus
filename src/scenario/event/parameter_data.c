@@ -227,6 +227,9 @@ static scenario_condition_data_t scenario_condition_data[CONDITION_TYPE_MAX] = {
                                         .xml_parm1 = {.name = "decision",            .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION },
                                         .xml_parm2 = {.name = "check",               .type = PARAMETER_TYPE_CHECK,            .min_limit = 1,         .max_limit = 6,             .key = TR_PARAMETER_TYPE_CHECK },
                                         .xml_parm3 = {.name = "value",               .type = PARAMETER_TYPE_FORMULA,          .min_limit = 0,         .max_limit = UNLIMITED,     .key = TR_PARAMETER_TYPE_FORMULA }, },
+    [CONDITION_TYPE_DECISION_EXPIRED] = {.type = CONDITION_TYPE_DECISION_EXPIRED,
+                                        .xml_attr = {.name = "check_decision_expired",      .type = PARAMETER_TYPE_TEXT,             .key = TR_CONDITION_TYPE_DECISION_EXPIRED},
+                                        .xml_parm1 = {.name = "decision",            .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION }, },
 };
 
 scenario_condition_data_t *scenario_events_parameter_data_get_conditions_xml_attributes(condition_types type)

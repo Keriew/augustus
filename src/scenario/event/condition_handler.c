@@ -97,6 +97,8 @@ int scenario_condition_type_is_met(scenario_condition_t *condition)
             return scenario_condition_type_figures_in_area_met(condition);
         case CONDITION_TYPE_DECISION_MADE:
             return scenario_condition_type_decision_made_met(condition);
+        case CONDITION_TYPE_DECISION_EXPIRED:
+            return scenario_condition_type_decision_expired_met(condition);
         default:
             // If we cannot figure condition type (such as with deleted conditions) then default to passed.
             return 1;
