@@ -29,6 +29,7 @@ int scenario_decision_count_visible(void);
 int scenario_decision_count(void);
 int scenario_decision_get_option(const scenario_decision_t *decision, int index);
 int scenario_decision_count_options(const scenario_decision_t *decision);
+void scenario_decisions_clear(void);
 /**
  * @brief Clears the decision array and refills it by looping through all actions (only to be used in editor)
  */

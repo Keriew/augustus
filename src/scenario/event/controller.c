@@ -251,13 +251,17 @@ int scenario_decision_count_options(const scenario_decision_t *decision)
     return count;
 }
 
-void scenario_decision_fill_from_actions(void)
+void scenario_decisions_clear(void)
 {
-    // clear all decisions
     if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, 0)) {
         log_error("Unable to allocate enough memory for the scenario decisions array. The game will now crash.", 0, 0);
     }
     array_advance(scenario_decisions); // Reserve ID 0 as invalid
+}
+
+void scenario_decision_fill_from_actions(void)
+{
+    scenario_decisions_clear();
 
     // loop through all actions and create decisions for them
     scenario_event_t *current;
@@ -298,13 +302,11 @@ void scenario_events_clear(void)
     if (!array_init(scenario_texts, SCENARIO_TEXTS_SIZE_STEP, new_text, 0)) {
         log_error("Unable to allocate enough memory for the scenario texts array. The game will now crash.", 0, 0);
     }
-    if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, 0)) {
-        log_error("Unable to allocate enough memory for the scenario decisions array. The game will now crash.", 0, 0);
-    }
+
+    scenario_decisions_clear();
 
     array_advance(scenario_formulas); // Reserve ID 0 as invalid
     array_advance(scenario_texts); // Reserve ID 0 as invalid
-    array_advance(scenario_decisions); // Reserve ID 0 as invalid
 }
 
 scenario_event_t *scenario_event_get(int event_id)
