@@ -266,7 +266,7 @@ static void select_option(int selection)
     }
 
     scenario_decision_t *decision = scenario_decision_get(data.selected_decision_id);
-    decision->decision = selection - 1;
+    decision->decision = selection;
     decision->time_left = 0;
     data.total_decisions -= 1;
     grid_box_update_total_items(&request_buttons, data.total_requests + data.total_decisions);

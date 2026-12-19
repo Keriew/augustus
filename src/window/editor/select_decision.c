@@ -36,7 +36,8 @@ static struct {
 static void init(void (*callback)(int))
 {
     data.callback = callback;
-    grid_box_init(&decision_buttons, scenario_decision_count() - 2);
+    scenario_decision_fill_from_actions();
+    grid_box_init(&decision_buttons, scenario_decision_count() - 1); // subtract 1 since index 0 is reserved
 }
 
 static void close(void)
