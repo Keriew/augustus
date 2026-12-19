@@ -25,6 +25,7 @@ int scenario_formula_evaluate_formula(unsigned int id);
 unsigned int scenario_decision_get_new(uint32_t initial_text_ids[DECISION_MAX], int time_left);
 scenario_decision_t *scenario_decision_get(unsigned int id);
 const scenario_decision_t *scenario_decision_get_visible(int index);
+const scenario_decision_t *scenario_decision_get_from_stem(int stem_text_id);
 int scenario_decision_count_visible(void);
 int scenario_decision_count(void);
 int scenario_decision_get_option(const scenario_decision_t *decision, int index);

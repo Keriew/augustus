@@ -94,7 +94,11 @@ static void handle_input(const mouse *m, const hotkeys *h)
 
 static void button_decision(const grid_box_item *item)
 {
-    data.callback(item->index + 1); // the index is the same as the id of the decision, no need to fetch the decision first
+    scenario_decision_t *decision = scenario_decision_get(item->index + 1);
+    if (!decision || !scenario_text_get_text(decision->text_ids[0])) {
+        return;
+    }
+    data.callback(decision->text_ids[0]); // the parameter holds the text index of the stem since it's singular and not reassigned contrary to the decision id (which is reassigned)
     close();
 }
 

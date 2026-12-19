@@ -280,6 +280,18 @@ void scenario_decision_fill_from_actions(void)
     }
 }
 
+const scenario_decision_t *scenario_decision_get_from_stem(int stem_text_id)
+{
+    const scenario_decision_t *decision;
+    array_foreach(scenario_decisions, decision)
+    {
+        if (decision->text_ids[0] == stem_text_id) {
+            return decision;
+        }
+    }
+    return 0;
+}
+
 int scenario_decision_count(void)
 {
     return scenario_decisions.size;

@@ -1673,7 +1673,9 @@ void scenario_events_parameter_data_get_display_string_for_value(parameter_type 
             return;
         }
         case PARAMETER_TYPE_CUSTOM_TEXT:
+        case PARAMETER_TYPE_DECISION:
         {
+            // for decisions the parameter holds the scenario text id of the stem so it's the same as custom texts
             const uint8_t *text_string = scenario_text_get_text(value);
             if (text_string) {
                 result_text = string_copy(text_string, result_text, maxlength);
@@ -1695,18 +1697,6 @@ void scenario_events_parameter_data_get_display_string_for_value(parameter_type 
                 }
             }
             result_text = string_copy(text, result_text, maxlength);
-            return;
-        }
-        case PARAMETER_TYPE_DECISION:
-        {
-            const scenario_decision_t *decision = scenario_decision_get(value);
-            if (!decision) {
-                return;
-            }
-            const uint8_t *text_string = scenario_text_get_text(decision->text_ids[0]);
-            if (text_string) {
-                result_text = string_copy(text_string, result_text, maxlength);
-            }
             return;
         }
         default:

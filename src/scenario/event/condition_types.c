@@ -732,11 +732,11 @@ int scenario_condition_type_figures_in_area_met(const scenario_condition_t *cond
 
 int scenario_condition_type_decision_made_met(const scenario_condition_t *condition)
 {
-    int decision_id = condition->parameter1;
+    int stem_text_id = condition->parameter1;
     int comparison = condition->parameter2;
     int option = scenario_formula_evaluate_formula(condition->parameter3);
 
-    scenario_decision_t *decision = scenario_decision_get(decision_id);
+    const scenario_decision_t *decision = scenario_decision_get_from_stem(stem_text_id);
     if (!decision) {
         return 0;
     }
