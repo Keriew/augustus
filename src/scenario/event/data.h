@@ -162,8 +162,9 @@ typedef enum {
     DECISION_OPTION_1 = 1,
     DECISION_OPTION_2 = 2,
     DECISION_OPTION_3 = 3,
-    DECISION_MAX = 4,
-    DECISION_MIN = DECISION_NOT_MADE
+    DECISION_EXPIRED = 4,
+    DECISION_MIN = DECISION_NOT_MADE,
+    DECISION_MAX = DECISION_EXPIRED
 } scenario_decision_evaluation;
 
 typedef struct {

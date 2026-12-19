@@ -1123,8 +1123,20 @@ int scenario_action_type_add_decision_execute(scenario_action_t *action)
     unsigned int option_3_text_id = action->parameter4;
     unsigned int initial_text_ids[] = {stem_text_id, option_1_text_id, option_2_text_id, option_3_text_id};
     int timer = scenario_formula_evaluate_formula(action->parameter5);
+    timer *= 16; // conversion from months to days
+    if (timer <= 0) {
+        timer = 1;
+    }
 
-    scenario_decision_get_new(initial_text_ids, timer);
+    scenario_decision_t *decision = (scenario_decision_t *)scenario_decision_get_from_stem(stem_text_id);
+    if (!decision) {
+        scenario_decision_get_new(initial_text_ids, timer);
+    } else {
+        decision->time_left = timer;
+        decision->decision = DECISION_NOT_MADE;
+        // this only happens with repeating decisions so texts don't have to be updated
+    }
+    // send message
 
     return 1;
 }

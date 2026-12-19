@@ -739,10 +739,18 @@ void scenario_events_process_all(void)
 scenario_event_t *scenario_events_get_using_custom_variable(int custom_variable_id)
 {
     scenario_event_t *current;
+    scenario_decision_t *decision;
     array_foreach(scenario_events, current) {
         if (scenario_event_uses_custom_variable(current, custom_variable_id)) {
             return current;
         }
+    }
+    array_foreach(scenario_decisions, decision) {
+        if (!decision || decision->time_left) {
+            continue;
+        }
+        // check decision expiration
+        decision->decision = DECISION_EXPIRED;
     }
     return 0;
 }
@@ -750,9 +758,16 @@ scenario_event_t *scenario_events_get_using_custom_variable(int custom_variable_
 void scenario_events_progress_paused(int days_passed)
 {
     scenario_event_t *current;
+    scenario_decision_t *decision;
     array_foreach(scenario_events, current)
     {
         scenario_event_decrease_pause_time(current, days_passed);
+    }
+    array_foreach(scenario_decisions, decision) {
+        if (!decision || decision->time_left < 0) {
+            continue;
+        }
+        decision->time_left -= 1;
     }
 }
 
