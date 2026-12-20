@@ -10,6 +10,8 @@
 #include "core/calc.h"
 #include "core/log.h"
 #include "empire/city.h"
+#include "figure/action.h"
+#include "figure/figure.h"
 #include "map/building_tiles.h"
 #include "map/grid.h"
 #include "map/orientation.h"
@@ -199,6 +201,81 @@ typedef struct {
 } monument_delivery;
 
 array(monument_delivery) monument_deliveries;
+
+static int delivery_walker_is_valid(int figure_id)
+{
+    if (figure_id <= 0 || (unsigned int) figure_id >= figure_count()) {
+        return 0;
+    }
+
+    figure *walker = figure_get(figure_id);
+    if (figure_is_dead(walker)) {
+        return 0;
+    }
+
+    switch (walker->type) {
+        case FIGURE_CART_PUSHER:
+        case FIGURE_WORK_CAMP_ARCHITECT:
+        case FIGURE_WORK_CAMP_WORKER:
+            return 1;
+        case FIGURE_WORK_CAMP_SLAVE: {
+            if (walker->action_state == FIGURE_ACTION_210_WORK_CAMP_SLAVE_GOING_TO_MONUMENT ||
+                walker->action_state == FIGURE_ACTION_211_WORK_CAMP_SLAVE_DELIVERING_RESOURCES) {
+                return 1;
+            }
+            if (walker->action_state != FIGURE_ACTION_209_WORK_CAMP_SLAVE_FOLLOWING) {
+                return 0;
+            }
+
+            int leader_id = walker->leading_figure_id;
+            for (unsigned int depth = 0; depth < figure_count(); depth++) {
+                if (leader_id <= 0 || (unsigned int) leader_id >= figure_count()) {
+                    return 0;
+                }
+
+                figure *leader = figure_get(leader_id);
+                if (figure_is_dead(leader)) {
+                    if ((leader->type == FIGURE_WORK_CAMP_WORKER &&
+                            leader->action_state == FIGURE_ACTION_216_WORK_CAMP_WORKER_ENTERING_MONUMENT) ||
+                        (leader->type == FIGURE_WORK_CAMP_SLAVE &&
+                            (leader->action_state == FIGURE_ACTION_210_WORK_CAMP_SLAVE_GOING_TO_MONUMENT ||
+                                leader->action_state == FIGURE_ACTION_211_WORK_CAMP_SLAVE_DELIVERING_RESOURCES))) {
+                        return 1;
+                    }
+                    return 0;
+                }
+                if (leader->type == FIGURE_WORK_CAMP_WORKER) {
+                    return 1;
+                }
+                if (leader->type != FIGURE_WORK_CAMP_SLAVE) {
+                    return 0;
+                }
+                if (leader->action_state == FIGURE_ACTION_210_WORK_CAMP_SLAVE_GOING_TO_MONUMENT ||
+                    leader->action_state == FIGURE_ACTION_211_WORK_CAMP_SLAVE_DELIVERING_RESOURCES) {
+                    return 1;
+                }
+                if (leader->action_state != FIGURE_ACTION_209_WORK_CAMP_SLAVE_FOLLOWING) {
+                    return 0;
+                }
+                leader_id = leader->leading_figure_id;
+            }
+            return 0;
+        }
+        default:
+            return 0;
+    }
+}
+
+static void remove_invalid_deliveries(void)
+{
+    monument_delivery *delivery;
+    array_foreach(monument_deliveries, delivery) {
+        if (delivery->destination_id && !delivery_walker_is_valid(delivery->walker_id)) {
+            delivery->destination_id = 0;
+        }
+    }
+    array_trim(monument_deliveries);
+}
 
 static monument_building_type get_monument_building_type(building_type type)
 {
@@ -916,6 +993,8 @@ void building_monument_delivery_load_state(buffer *buf, int includes_delivery_bu
     for (int i = 0; i < deliveries_to_load; i++) {
         delivery_load(buf, array_next(monument_deliveries), delivery_buf_size);
     }
+    // Validate restored entries once; live slaves can outlast their leader.
+    remove_invalid_deliveries();
 }
 
 int building_monument_is_construction_halted(building *b)
