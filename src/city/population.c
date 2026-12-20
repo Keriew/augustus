@@ -106,7 +106,7 @@ static void add_to_census(int num_people)
 
 static void add_to_census_undo(void)
 {
-    for (int age = 0; age <= 100; age++) {
+    for (int age = 0; age < 100; age++) {
         city_data.population.at_age[age] += data.undo_people_at_age[age];
         data.undo_people_at_age[age] = 0;
     }
