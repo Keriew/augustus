@@ -1136,7 +1136,7 @@ int scenario_action_type_add_decision_execute(scenario_action_t *action)
         decision->decision = DECISION_NOT_MADE;
         // this only happens with repeating decisions so texts don't have to be updated
     }
-    city_message_post(1, MESSAGE_IMPERIAL_DECISION, 0, 0);
+    city_message_post(1, MESSAGE_IMPERIAL_DECISION, timer, 0);
 
     return 1;
 }

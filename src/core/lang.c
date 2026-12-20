@@ -327,7 +327,7 @@ void load_augustus_messages(void)
 
     m = &data.message_entries[i];
     set_message_parameters(m, TR_CITY_MESSAGE_TITLE_NEW_DECISION,
-        TR_CITY_MESSAGE_TEXT_NEW_DECISION, 0, MESSAGE_TYPE_GENERAL);
+        TR_CITY_MESSAGE_TEXT_NEW_DECISION, 0, MESSAGE_TYPE_IMPERIAL_DECISION);
     m->video.text = (uint8_t *) "smk/Urgent_message2.smk";
     i += 1;
 }
