@@ -121,7 +121,7 @@ static void calculate_buffer_offsets(int scenario_version)
 
     buffer_offsets.random_events = next_start_offset;
     if (scenario_version > SCENARIO_LAST_NO_QUARRY_COLLAPSE) {
-        next_start_offset = buffer_offsets.random_events + 38;
+        next_start_offset = buffer_offsets.random_events + 40;
     } else {
         next_start_offset = buffer_offsets.random_events + 36;
     }

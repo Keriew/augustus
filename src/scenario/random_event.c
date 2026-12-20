@@ -17,7 +17,7 @@
 #include "scenario/property.h"
 
 enum {
-    //NONE = 0                      // 98   98/128*100=76.56%   //before 102/128*100=79.69
+    //NONE = 0                      // 98   98/128*100=76.56%   //before 102/128*100=79.69%
     EVENT_ROME_RAISES_WAGES = 1,    // 3    3/128*100=2.34%
     EVENT_ROME_LOWERS_WAGES = 2,    // 3    3/128*100=2.34%
     EVENT_LAND_TRADE_DISRUPTED = 3, // 5    5/128*100=3.91%
