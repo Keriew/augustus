@@ -188,7 +188,6 @@ static void init_roaming(figure *f, int roam_dir, int x, int y)
 
 static int determine_road_access(int x, int y, int size, building_type type, map_point *road)
 {
-    int building_orientation = 0;
     switch (type) {
         case BUILDING_WAREHOUSE:
             return map_has_road_access_warehouse(x, y, road);

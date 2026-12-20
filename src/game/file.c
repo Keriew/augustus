@@ -218,7 +218,7 @@ static void initialize_scenario_data(const uint8_t *scenario_name)
     image_load_enemy(scenario_property_enemy());
 
     city_data_init_scenario();
-
+    city_resource_determine_available(1);
     setting_set_default_game_speed();
     game_state_unpause();
 

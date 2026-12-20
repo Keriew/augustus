@@ -2471,6 +2471,13 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Seichtes Wasser"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Marschland"},
     {TR_PARAMETER_TERRAIN_BEACH, "Strand"},
+    {TR_CONFIG_ADVANCED_TAX_WAGE_SENTIMENT_CONTRIBUTION, "Fortgeschrittene Steuer- und Lohnverteilungslogik"},
+    {TR_BUILDING_WINDOW_HOUSE_HAPPINESS, "Zufriedenheit"},
+    {TR_RETURN_TO_FORT, "Zurück zum Fort"},
+    {TR_RETURN_TO_POSITION, "Zurück zur Position"},
+    {TR_CALL_ALL_LEGIONS, "Alle Legionen wiederaufstellen"},
+    {TR_DIALOG_RESET_DEFAULTS, "Zurücksetzen"},
+    {TR_DIALOG_RESET_DEFAULTS_DESC, "Sind Sie sicher?"},
 };
 
 void translation_german(const translation_string **strings, int *num_strings)

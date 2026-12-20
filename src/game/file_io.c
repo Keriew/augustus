@@ -490,6 +490,11 @@ static void get_version_data(savegame_version_data *version_data, savegame_versi
         if (version > SAVE_GAME_LAST_NO_FIXED_CITY_DATA_SIZE) {
             version_data->piece_sizes.city_data += 16 + 12 + 8 + 8;
         }
+
+        if (version > SAVE_GAME_LAST_NO_QUARRY_COLLAPSE) {
+            version_data->piece_sizes.city_data += 2;
+        }
+
     }
     if (version <= SAVE_GAME_LAST_STATIC_SCENARIO_OBJECTS) {
         // Bug - this should have acconted the new resource types, but since it hasn't before,
