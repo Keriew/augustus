@@ -25,6 +25,22 @@ static void button_edit_request(const grid_box_item *item);
 static void button_new_request(const generic_button *button);
 static void draw_request_button(const grid_box_item *item);
 
+static const uint8_t *request_resource_text(resource_type resource)
+{
+    switch (resource) {
+        case RESOURCE_RANDOM:
+            return translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM);
+        case RESOURCE_RANDOM_FOOD:
+            return translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD);
+        case RESOURCE_RANDOM_RAW_MATERIAL:
+            return translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL);
+        case RESOURCE_RANDOM_GOODS:
+            return translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS);
+        default:
+            return resource_get_data(resource)->text;
+    }
+}
+
 static struct {
     const scenario_request **requests;
     unsigned int total_requests;
@@ -141,12 +157,14 @@ static void draw_request_button(const grid_box_item *item)
     text_draw_number(request->year, '+', " ", item->x + 5, item->y + 7, FONT_NORMAL_BLACK, 0);
     lang_text_draw_year(scenario_property_start_year() + request->year, item->x + 40, item->y + 7, FONT_NORMAL_BLACK);
 
-    int image_id = resource_get_data(request->resource)->image.editor.icon;
-    const image *img = image_get(image_id);
-    int base_width = (25 - img->original.width) / 2;   //centering resource icon
-    int base_height = (item->height - img->original.height) / 2;
-    image_draw(image_id, 150 + base_width, item->y + base_height, COLOR_MASK_NONE, SCALE_NONE);
-    text_draw(resource_get_data(request->resource)->text, 180, item->y + 7, FONT_SMALL_PLAIN, 0);
+    if (request->resource < RESOURCE_ALL) {
+        int image_id = resource_get_data(request->resource)->image.editor.icon;
+        const image *img = image_get(image_id);
+        int base_width = (25 - img->original.width) / 2;   //centering resource icon
+        int base_height = (item->height - img->original.height) / 2;
+        image_draw(image_id, 150 + base_width, item->y + base_height, COLOR_MASK_NONE, SCALE_NONE);
+    }
+    text_draw(request_resource_text(request->resource), 180, item->y + 7, FONT_SMALL_PLAIN, 0);
 
     int width = text_draw_number(request->amount.min, '@', " ", 250, item->y + 7, FONT_NORMAL_BLACK, 0);
     if (request->amount.max > request->amount.min) {

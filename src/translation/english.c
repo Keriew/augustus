@@ -2417,6 +2417,10 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_BEACH, "Beach"},
     {TR_DIALOG_RESET_DEFAULTS, "Reset defaults"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Are you sure?"},
+    {TR_PARAMETER_VALUE_RESOURCE_RANDOM, "Rnd resource"},
+    {TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD, "Rnd food"},
+    {TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL, "Rnd raw"},
+    {TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS, "Rnd goods"},
 };
 
 void translation_english(const translation_string **strings, int *num_strings)

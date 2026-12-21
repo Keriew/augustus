@@ -38,6 +38,7 @@ static struct {
 static int xml_import_start_scenario_events(void);
 static int xml_import_start_event(void);
 static void xml_import_end_event(void);
+static int xml_import_special_parse_monument_resource(xml_data_attribute_t *attr, int *target);
 static int xml_import_start_group(void);
 static void xml_import_end_group(void);
 static int xml_import_create_condition(void);
@@ -556,8 +557,9 @@ static int xml_import_special_parse_attribute_with_resolved_type(xml_data_attrib
             return xml_import_special_parse_min_max_number(attr, target);
         case PARAMETER_TYPE_RESOURCE:
         case PARAMETER_TYPE_RESOURCE_ALL:
-        case PARAMETER_TYPE_RESOURCE_MONUMENT:
             return xml_import_special_parse_resource(attr, target);
+        case PARAMETER_TYPE_RESOURCE_MONUMENT:
+            return xml_import_special_parse_monument_resource(attr, target);
         case PARAMETER_TYPE_ROUTE:
             return xml_import_special_parse_route(attr, target);
         case PARAMETER_TYPE_CUSTOM_MESSAGE:
@@ -689,6 +691,22 @@ static int xml_import_special_parse_resource(xml_data_attribute_t *attr, int *ta
     }
 
     const char *value = xml_parser_get_attribute_string(attr->name);
+    if (xml_parser_compare_multiple("random", value)) {
+        *target = RESOURCE_RANDOM;
+        return 1;
+    }
+    if (xml_parser_compare_multiple("random_food", value)) {
+        *target = RESOURCE_RANDOM_FOOD;
+        return 1;
+    }
+    if (xml_parser_compare_multiple("random_raw_material", value)) {
+        *target = RESOURCE_RANDOM_RAW_MATERIAL;
+        return 1;
+    }
+    if (xml_parser_compare_multiple("random_goods", value)) {
+        *target = RESOURCE_RANDOM_GOODS;
+        return 1;
+    }
     for (resource_type i = RESOURCE_NONE; i < RESOURCE_ALL; i++) { // starting at RESOURCE_NONE to cover Architects
         const char *resource_name = i ? resource_get_data(i)->xml_attr_name : "architects";
         if (xml_parser_compare_multiple(resource_name, value)) {
@@ -698,6 +716,34 @@ static int xml_import_special_parse_resource(xml_data_attribute_t *attr, int *ta
     }
 
     xml_import_log_error("Could not find a matching resource.");
+    return 0;
+}
+
+static int xml_import_special_parse_monument_resource(xml_data_attribute_t *attr, int *target)
+{
+    if (!attr->name) {
+        return 0;
+    }
+
+    if (!xml_parser_has_attribute(attr->name)) {
+        xml_import_log_error("Missing attribute.");
+        return 0;
+    }
+
+    const char *value = xml_parser_get_attribute_string(attr->name);
+    if (xml_parser_compare_multiple("architects", value)) {
+        *target = RESOURCE_NONE;
+        return 1;
+    }
+    for (resource_type i = RESOURCE_MIN; i < RESOURCE_MAX; i++) {
+        const char *resource_name = resource_get_data(i)->xml_attr_name;
+        if (xml_parser_compare_multiple(resource_name, value)) {
+            *target = i;
+            return 1;
+        }
+    }
+
+    xml_import_log_error("Could not find a matching monument resource.");
     return 0;
 }
 

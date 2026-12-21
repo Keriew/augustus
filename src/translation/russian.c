@@ -2418,6 +2418,10 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_BEACH, "Пляж"},
     {TR_DIALOG_RESET_DEFAULTS, "Сбросить по умолчанию"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Вы уверены?"},
+    {TR_PARAMETER_VALUE_RESOURCE_RANDOM, "Случ.ресурс"},
+    {TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD, "Случ.еда"},
+    {TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL, "Случ.сырье"},
+    {TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS, "Случ.товар"},
 };
 
 void translation_russian(const translation_string **strings, int *num_strings)

@@ -43,6 +43,13 @@ static int request_in_use(const scenario_request *request)
 
 static void make_request_visible_and_send_message(scenario_request *request)
 {
+    if (request->resource >= RESOURCE_RANDOM && request->resource <= RESOURCE_RANDOM_GOODS) {
+        request->resource = city_resource_resolve_random(request->resource);
+        if (request->resource == RESOURCE_NONE) {
+            log_error("Could not select a random resource for emperor request.", 0, 0);
+            return;
+        }
+    }
     request->visible = 1;
     request->amount.requested = random_between_from_stdlib(request->amount.min, request->amount.max);
     int config_setting = config_get(CONFIG_GP_CH_STORAGE_REQUESTS_RESPECT_MAINTAIN);
