@@ -150,6 +150,10 @@ static void init(int id)
     const scenario_request *request = scenario_request_get(id);
     data.is_new_request = request->resource == RESOURCE_NONE;
     data.request = *request;
+    if (!request->visible && request->state != REQUEST_STATE_RECEIVED &&
+        request->state != REQUEST_STATE_IGNORED && request->random_resource != RESOURCE_NONE) {
+        data.request.resource = request->random_resource;
+    }
     bound_request_values();
 
     data.section_title_width = get_largest_section_title_width();

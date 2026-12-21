@@ -154,17 +154,22 @@ static void draw_request_button(const grid_box_item *item)
 {
     button_border_draw(item->x, item->y, item->width, item->height, item->is_focused);
     const scenario_request *request = data.requests[item->index];
+    resource_type displayed_resource = request->resource;
+    if (!request->visible && request->state != REQUEST_STATE_RECEIVED &&
+        request->state != REQUEST_STATE_IGNORED && request->random_resource != RESOURCE_NONE) {
+        displayed_resource = request->random_resource;
+    }
     text_draw_number(request->year, '+', " ", item->x + 5, item->y + 7, FONT_NORMAL_BLACK, 0);
     lang_text_draw_year(scenario_property_start_year() + request->year, item->x + 40, item->y + 7, FONT_NORMAL_BLACK);
 
-    if (request->resource < RESOURCE_ALL) {
-        int image_id = resource_get_data(request->resource)->image.editor.icon;
+    if (displayed_resource < RESOURCE_ALL) {
+        int image_id = resource_get_data(displayed_resource)->image.editor.icon;
         const image *img = image_get(image_id);
         int base_width = (25 - img->original.width) / 2;   //centering resource icon
         int base_height = (item->height - img->original.height) / 2;
         image_draw(image_id, 150 + base_width, item->y + base_height, COLOR_MASK_NONE, SCALE_NONE);
     }
-    text_draw(request_resource_text(request->resource), 180, item->y + 7, FONT_SMALL_PLAIN, 0);
+    text_draw(request_resource_text(displayed_resource), 180, item->y + 7, FONT_SMALL_PLAIN, 0);
 
     int width = text_draw_number(request->amount.min, '@', " ", 250, item->y + 7, FONT_NORMAL_BLACK, 0);
     if (request->amount.max > request->amount.min) {
