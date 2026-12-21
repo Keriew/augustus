@@ -43,8 +43,8 @@ UI API standrardisation mentioned above - should be done in a separate PR.
 */
 
 #define TAB_VIEW_MIN_TAB_WIDTH 50
-#define TAB_VIEW_MIN_WIDTH 200 
-#define TAB_VIEW_MIN_HEIGHT 200 
+#define TAB_VIEW_MIN_WIDTH 200
+#define TAB_VIEW_MIN_HEIGHT 200
 #define TAB_DEFAULT_MARGIN 10
 
 
@@ -233,7 +233,7 @@ int tab_view_layout(tab_view *view)
             }
             available_for_tabs = view->width - single_gap * (tab_count - 1);
             // there might be a remainder if total_gap is not perfectly divisible
-            int remainder = abs(total_gap - single_gap * (tab_count - 1));
+            //int remainder = abs(total_gap - single_gap * (tab_count - 1)); // commented this out just in case anyone wants to look at it in a debugger in the future
             // im literally only making it a variable so it can be easily seen in the debugger, dw about it
         }
 
@@ -242,7 +242,7 @@ int tab_view_layout(tab_view *view)
         }
 
     } else {
-        // Fixed width for all tabs set via user_data. 
+        // Fixed width for all tabs set via user_data.
         int sum_tab_w = 0;
         for (int i = 0; i < tab_count; i++) {
             int custom_width = (int) (intptr_t) view->tabs[i].user_data; // user_data holds custom width

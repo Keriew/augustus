@@ -2397,6 +2397,16 @@ static translation_string all_strings[] = {
     {TR_UI_LEDGER_TT_BALANCE, "Сортировать по балансу"},
     {TR_UI_LEDGER_DISABLED_1, "Эта функция пока недоступна."},
     {TR_UI_LEDGER_DISABLED_2, "Ваши писцы усердно трудятся над этой функцией, но им нужно еще немного времени."},
+    {TR_EDITOR_SCENARIO_EVENTS_MINE_COLLAPSED, "Обрушение рудников"},
+    {TR_CITY_MESSAGE_TITLE_MINE_COLLAPSED, "Обрушение рудника"},
+    {TR_CITY_MESSAGE_TEXT_MINE_COLLAPSED, "Произошло ужасное событие. На одном из наших рудников произошло обрушение! Причина крылась, вероятно, под землей, поэтому наши инженеры ничего не могли сделать."},
+    {TR_EDITOR_SCENARIO_EVENTS_PIT_COLLAPSED, "Затопление карьеров"},
+    {TR_CITY_MESSAGE_TITLE_PIT_COLLAPSED, "Затопление карьера"},
+    {TR_CITY_MESSAGE_TEXT_PIT_COLLAPSED, "Один из наших карьеров затопило. Нам пришлось разрушить его, чтобы с другими ничего не произошло."},
+    {TR_EDITOR_SCENARIO_EVENTS_QUARRY_COLLAPSED, "Обвал карьеров"},
+    {TR_CITY_MESSAGE_TITLE_QUARRY_COLLAPSED, "Обвал карьера"},
+    {TR_CITY_MESSAGE_TEXT_QUARRY_COLLAPSED, "Произошло ужасное событие. На одном из наших карьеров произошел обвал! Наши инженеры были бессильны предотвратить эту катастрофу."},
+    {TR_CONFIG_UI_SCROLL_CAMERA_UNLOCKED, "Расширить границы прокрутки камеры"},    
     {TR_EDITOR_TOOL_OUTSKIRTS, "Окраины"},
     {TR_EDITOR_TOOL_OUTSKIRTS_REMOVE, "Удалить окраины"},
     {TR_EDITOR_SELECT_LAND, "Выбрать землю"},
@@ -2494,6 +2504,8 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Мелководье"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Болото"},
     {TR_PARAMETER_TERRAIN_BEACH, "Пляж"},
+    {TR_DIALOG_RESET_DEFAULTS, "Сбросить по умолчанию"},
+    {TR_DIALOG_RESET_DEFAULTS_DESC, "Вы уверены?"},
 };
 
 void translation_russian(const translation_string **strings, int *num_strings)

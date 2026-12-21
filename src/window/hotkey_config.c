@@ -20,6 +20,7 @@
 #include "window/config.h"
 #include "window/hotkey_editor.h"
 #include "window/plain_message_dialog.h"
+#include "window/popup_dialog.h"
 
 #define TR_NONE -1
 #define GROUP_BUILDINGS 28
@@ -426,14 +427,27 @@ static void button_hotkey(const generic_button *button)
     window_hotkey_editor_show(widget->action, is_alternative, set_hotkey);
 }
 
-static void button_reset_defaults(const generic_button *button)
+static void confirm_reset_defaults(int accepted, int checked)
 {
+    if (!accepted) {
+        return;
+    }
+
     for (int action = 0; action < HOTKEY_MAX_ITEMS; action++) {
         for (int index = 0; index < 2; index++) {
             data.mappings[action][index] = *hotkey_default_for_action(action, index);
         }
     }
     window_invalidate();
+}
+
+static void button_reset_defaults(const generic_button *button)
+{
+    window_popup_dialog_show_confirmation(
+        translation_for(TR_DIALOG_RESET_DEFAULTS),
+        translation_for(TR_DIALOG_RESET_DEFAULTS_DESC),
+        0,
+        confirm_reset_defaults);
 }
 
 static void on_scroll(void)
