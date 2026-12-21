@@ -29,7 +29,6 @@ static void button_go_to_legion(const generic_button *button);
 static void button_return_to_fort(const generic_button *button);
 static void button_return_all_or_call_all(const generic_button *button);
 static void button_empire_service(const generic_button *button);
-static void button_return_all_to_fort(const generic_button *button);
 static void on_scroll(void);
 static unsigned int get_num_legions_not_at_fort(void);
 static unsigned int get_num_legions_with_saved_position(void);
