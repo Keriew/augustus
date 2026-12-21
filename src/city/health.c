@@ -14,9 +14,13 @@
 #include "core/calc.h"
 #include "core/random.h"
 #include "game/tutorial.h"
+#include "map/grid.h"
+#include "map/terrain.h"
 #include "scenario/property.h"
 
 #define SICKNESS_SPREAD_DIVISION_FACTOR 4
+#define MARSHLAND_HEALTH_RANGE 3
+#define MARSHLAND_SICKNESS_MALUS 5
 
 #define NUM_PLAGUE_BUILDINGS (sizeof(PLAGUE_BUILDINGS) / sizeof(building_type))
 static const building_type PLAGUE_BUILDINGS[] = { BUILDING_DOCK, BUILDING_WAREHOUSE, BUILDING_GRANARY };
@@ -303,7 +307,7 @@ int city_health_get_house_health_level(const building *b, int update_city_data)
     if (building_is_house(b->type)) {
         // House Level: What is the level of the house?
         house_health = calc_bound(b->subtype.house_level, 0, 10);
-        
+
         // Healthcare: Do they have access to a Clinic and/or Hospital?
         if (b->data.house.clinic && b->data.house.hospital) {
             house_health += 50; // Hospital + Clinic is best
@@ -363,6 +367,21 @@ int city_health_get_house_health_level(const building *b, int update_city_data)
     return house_health;
 }
 
+static void apply_marshland_sickness_malus(building *b)
+{
+    int x_min, y_min, x_max, y_max;
+    map_grid_get_area(b->x, b->y, b->size, MARSHLAND_HEALTH_RANGE, &x_min, &y_min, &x_max, &y_max);
+    for (int yy = y_min; yy <= y_max; yy++) {
+        for (int xx = x_min; xx <= x_max; xx++) {
+            if (map_terrain_is(map_grid_offset(xx, yy), TERRAIN_MARSHLAND)) {
+                b->sickness_level = calc_bound(
+                    b->sickness_level + MARSHLAND_SICKNESS_MALUS, 0, MAX_SICKNESS_LEVEL);
+                return; // one malus per cycle regardless of how many marsh tiles are near
+            }
+        }
+    }
+}
+
 void city_health_update(void)
 {
     int only_gather_stats = 0;
@@ -397,6 +416,7 @@ void city_health_update(void)
             if (!only_gather_stats) {
                 healthy_population += calc_adjust_with_percentage(b->house_population, house_health);
                 adjust_sickness_level_in_house(b, house_health, population_health_offset, hospital_coverage_bonus);
+                apply_marshland_sickness_malus(b);
             }
         }
     }
@@ -425,7 +445,6 @@ void city_health_update(void)
 int city_health_get_global_sickness_level(void)
 {
     int building_number = 0;
-    int building_sickness_level = 0;
     int max_sickness_level = 0;
 
     for (building_type type = BUILDING_HOUSE_SMALL_TENT; type <= BUILDING_HOUSE_LUXURY_PALACE; type++) {
@@ -434,7 +453,6 @@ int city_health_get_global_sickness_level(void)
             next_of_type = b->next_of_type;
             if (b->state == BUILDING_STATE_IN_USE && b->house_size && b->house_population) {
                 building_number++;
-                building_sickness_level += calc_bound(b->sickness_level, 0, MAX_SICKNESS_LEVEL);
 
                 if (b->sickness_level > max_sickness_level) {
                     max_sickness_level = b->sickness_level;
@@ -447,7 +465,6 @@ int city_health_get_global_sickness_level(void)
         building_type type = PLAGUE_BUILDINGS[i];
         for (building *b = building_first_of_type(type); b; b = b->next_of_type) {
             building_number++;
-            building_sickness_level += calc_bound(b->sickness_level, 0, MAX_SICKNESS_LEVEL);
             if (b->sickness_level > max_sickness_level) {
                 max_sickness_level = b->sickness_level;
             }

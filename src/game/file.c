@@ -14,6 +14,7 @@
 #include "city/message.h"
 #include "city/military.h"
 #include "city/mission.h"
+#include "city/resource.h"
 #include "city/victory.h"
 #include "city/view.h"
 #include "core/config.h"
@@ -36,6 +37,7 @@
 #include "figuretype/water.h"
 #include "game/animation.h"
 #include "game/campaign.h"
+#include "game/cheats.h"
 #include "game/difficulty.h"
 #include "game/file_io.h"
 #include "game/settings.h"
@@ -46,6 +48,7 @@
 #include "graphics/weather.h"
 #include "map/aqueduct.h"
 #include "map/bookmark.h"
+#include "map/bridge.h"
 #include "map/building.h"
 #include "map/desirability.h"
 #include "map/elevation.h"
@@ -128,6 +131,8 @@ static void clear_scenario_data(void)
 
     // clear grids
     map_image_clear();
+    map_marsh_image_clear();
+    map_beach_image_clear();
     map_building_clear();
     map_terrain_clear();
     map_aqueduct_clear();
@@ -152,6 +157,8 @@ static void initialize_scenario_data(const uint8_t *scenario_name)
     // initialize grids
     map_tiles_update_all_elevation();
     map_tiles_update_all_water();
+    map_tiles_update_all_marshland();
+    map_tiles_update_all_beach();
     map_tiles_update_all_earthquake();
     map_tiles_update_all_rocks();
     map_tiles_add_entry_exit_flags();
@@ -166,6 +173,12 @@ static void initialize_scenario_data(const uint8_t *scenario_name)
 
     // Load climate before to prevent climate related images blinking
     image_load_climate(scenario_property_climate(), 0, 0, 0);
+
+    // Reconstruct bridges first: map_natives_init wipes the terrain on tiles
+    // with TERRAIN_BUILDING whose image isn't a recognised native, which would
+    // include bridge tiles (whose image_grid still shows water). Reconstructing
+    // bridges sets map_building_at so the natives pass skips them.
+    map_bridge_recalculate_buildings_from_sprites();
 
     map_natives_init();
 
@@ -205,7 +218,7 @@ static void initialize_scenario_data(const uint8_t *scenario_name)
     image_load_enemy(scenario_property_enemy());
 
     city_data_init_scenario();
-
+    city_resource_determine_available(1);
     setting_set_default_game_speed();
     game_state_unpause();
 
@@ -276,6 +289,8 @@ static void initialize_saved_game(void)
 
     map_image_context_init();
     map_image_clear();
+    map_marsh_image_clear();
+    map_beach_image_clear();
     map_image_update_all();
 
     scenario_map_init();
@@ -290,7 +305,7 @@ static void initialize_saved_game(void)
     map_routing_update_land();
     building_maintenance_check_rome_access();
     building_granaries_calculate_stocks();
-    building_menu_update();
+    city_resource_determine_available(1);
     city_message_init_problem_areas();
 
     sound_city_init();
@@ -311,6 +326,8 @@ static void initialize_saved_game(void)
     map_natives_check_land(0);
 
     city_message_clear_scroll();
+
+    game_cheat_reset_markets_filled();
 
     setting_set_default_game_speed();
 

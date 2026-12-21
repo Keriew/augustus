@@ -209,7 +209,9 @@ static int provide_missionary_coverage(int x, int y)
             if (building_id) {
                 building *b = building_get(building_id);
                 if (b->type == BUILDING_NATIVE_HUT || b->type == BUILDING_NATIVE_HUT_ALT ||
-                    b->type == BUILDING_NATIVE_MEETING || b->type == BUILDING_NATIVE_WATCHTOWER) {
+                    b->type == BUILDING_NATIVE_HUT_ALT_2 || b->type == BUILDING_NATIVE_LARGE_HUT_ALT ||
+                    b->type == BUILDING_NATIVE_LARGE_HUT_ALT_2 || b->type == BUILDING_NATIVE_MEETING ||
+                    b->type == BUILDING_NATIVE_WATCHTOWER) {
                     b->sentiment.native_anger = 0;
                 }
             }
@@ -343,7 +345,7 @@ static void distribute_good(building *b, building *market, int stock_wanted, res
 
 static void collect_offerings_from_house(building *house, building *temple)
 {
-    // offerings are generated, not removed from house stores    
+    // offerings are generated, not removed from house stores
     if (house->days_since_offering >= MARS_OFFERING_FREQUENCY) {
         for (resource_type r = RESOURCE_MIN_FOOD; r < RESOURCE_MAX_FOOD; r++) {
             if (!resource_is_inventory(r)) {
@@ -371,13 +373,9 @@ static void distribute_market_resources(building *b, building *market)
         level++;
     }
     int max_food_stocks = 4 * b->house_highest_population;
-    int food_types_stored_max = 0;
     for (resource_type r = RESOURCE_MIN_FOOD; r < RESOURCE_MAX_FOOD; r++) {
         if (!resource_is_inventory(r)) {
             continue;
-        }
-        if (b->resources[r] >= max_food_stocks) {
-            food_types_stored_max++;
         }
     }
     const model_house *model = model_get_house(level);

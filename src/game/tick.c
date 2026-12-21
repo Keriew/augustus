@@ -103,6 +103,8 @@ static void advance_month(void)
     map_tiles_update_all_roads();
     map_tiles_update_all_highways();
     map_tiles_update_all_water();
+    map_tiles_update_all_marshland();
+    map_tiles_update_all_beach();
     map_routing_update_land_citizen();
     city_message_sort_and_compact();
 
@@ -129,9 +131,8 @@ static void advance_day(void)
     if (game_time_advance_day()) {
         advance_month();
     }
-
     if (game_time_day() == 0 || game_time_day() == 8) {
-        city_sentiment_update();
+        city_sentiment_update(1);
     }
     if (game_time_day() == 0 || game_time_day() == 7) {
         building_lighthouse_consume_timber();

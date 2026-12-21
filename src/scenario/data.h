@@ -105,6 +105,7 @@ extern struct scenario_t {
         int contaminated_water;
         int iron_mine_collapse;
         int clay_pit_flooded;
+        int quarry_collapse;
     } random_events;
 
     struct {
@@ -131,6 +132,11 @@ extern struct scenario_t {
         int hut;
         int meeting;
         int crops;
+        int well;
+        int large_hut_alt;
+        int hut_alt_2;
+        int large_hut_alt_2;
+        int palisade;
     } native_images;
 
     struct { // used to be stored in the settings file

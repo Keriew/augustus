@@ -33,6 +33,7 @@
 #include "window/hotkey_config.h"
 #include "window/main_menu.h"
 #include "window/plain_message_dialog.h"
+#include "window/popup_dialog.h"
 #include "window/select_list.h"
 #include "window/text_input.h"
 #include "window/user_path_setup.h"
@@ -377,6 +378,7 @@ static config_widget page_difficulty[] = {
     {TYPE_CHECKBOX, CONFIG_GP_CH_DISABLE_INFINITE_WOLVES_SPAWNING, TR_CONFIG_GP_CH_DISABLE_INFINITE_WOLVES_SPAWNING, NULL, 0, 1, ITEM_BASE_H, CHECKBOX_MARGIN},
     {TYPE_NUMERICAL_DESC, RANGE_MAX_GRAND_TEMPLES, TR_CONFIG_MAX_GRAND_TEMPLES, NULL, 0, 1, ITEM_BASE_H, 10},
     {TYPE_NUMERICAL_RANGE, RANGE_MAX_GRAND_TEMPLES, 0, display_text_max_grand_temples, 0, 1, ITEM_BASE_H, 2},
+    {TYPE_CHECKBOX, CONFIG_GP_CH_ADVANCED_TAX_WAGE_SENTIMENT_CONTRIBUTION, TR_CONFIG_ADVANCED_TAX_WAGE_SENTIMENT_CONTRIBUTION, NULL, 0, 1, ITEM_BASE_H, CHECKBOX_MARGIN},
     {TYPE_SPACE, 0, 0, NULL, 0, 1, ITEM_BASE_H, 0},
     {TYPE_SPACE, 0, 0, NULL, 0, 1, ITEM_BASE_H, 0}, //two spaces to visually match the padding to the general settings
     {TYPE_NONE}
@@ -2082,8 +2084,12 @@ static void button_hotkeys(const generic_button *button)
     window_hotkey_config_show(0);
 }
 
-static void button_reset_defaults(const generic_button *button)
+static void confirm_reset_defaults(int accepted, int checked)
 {
+    if (!accepted) {
+        return;
+    }
+
     for (int i = 0; i < CONFIG_MAX_ENTRIES; i++) {
         data.config_values[i].new_value = config_get_default_value(i);
     }
@@ -2093,6 +2099,15 @@ static void button_reset_defaults(const generic_button *button)
     }
     set_language(0);
     window_invalidate();
+}
+
+static void button_reset_defaults(const generic_button *button)
+{
+    window_popup_dialog_show_confirmation(
+        translation_for(TR_DIALOG_RESET_DEFAULTS),
+        translation_for(TR_DIALOG_RESET_DEFAULTS_DESC),
+        0,
+        confirm_reset_defaults);
 }
 
 static void button_close(const generic_button *button)
@@ -2179,7 +2194,7 @@ static void handle_input(const mouse *m, const hotkeys *h)
     handled |= generic_buttons_handle_mouse(md, 0, 0, bottom_buttons, data.has_changes ? NUM_BOTTOM_BUTTONS : NUM_BOTTOM_BUTTONS - 1, &data.bottom_focus_button);
     handled |= generic_buttons_handle_mouse(md, 0, 0, page_buttons, CONFIG_PAGES, &data.page_focus_button);
 
-    if (!handled && (m->right.went_up || h->escape_pressed)) {
+    if (!handled && (m->right.went_up || h->close_pressed)) {
         window_go_back();
     }
     if (prev_focus != data.focus_button) {

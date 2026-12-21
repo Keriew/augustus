@@ -70,7 +70,7 @@ int window_city_simulated_weather(weather_type weather)
         case WEATHER_RAIN:
             return config_get(CONFIG_UI_WT_PREVIEW_RAIN) || config_get(CONFIG_UI_WT_PREVIEW_HEAVY_RAIN);
         case WEATHER_SNOW:
-            return config_get(CONFIG_UI_WT_ENABLE_SNOW_CENTRAL);
+            return config_get(CONFIG_UI_WT_PREVIEW_SNOW);
         case WEATHER_SAND:
             return config_get(CONFIG_UI_WT_PREVIEW_SANDSTORM);
         default:
@@ -628,10 +628,15 @@ static void show_overlay_from_grid_offset(int grid_offset)
         case BUILDING_MISSION_POST:
         case BUILDING_NATIVE_HUT:
         case BUILDING_NATIVE_HUT_ALT:
+        case BUILDING_NATIVE_HUT_ALT_2:
         case BUILDING_NATIVE_MEETING:
+        case BUILDING_NATIVE_LARGE_HUT_ALT:
+        case BUILDING_NATIVE_LARGE_HUT_ALT_2:
         case BUILDING_NATIVE_WATCHTOWER:
         case BUILDING_NATIVE_MONUMENT:
         case BUILDING_NATIVE_DECORATION:
+        case BUILDING_NATIVE_WELL:
+        case BUILDING_NATIVE_PALISADE:
             overlay = OVERLAY_NATIVE;
             break;
         case BUILDING_WAREHOUSE:

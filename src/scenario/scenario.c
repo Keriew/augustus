@@ -120,7 +120,11 @@ static void calculate_buffer_offsets(int scenario_version)
     next_start_offset = buffer_offsets.emperor_change + 8;
 
     buffer_offsets.random_events = next_start_offset;
-    next_start_offset = buffer_offsets.random_events + 36;
+    if (scenario_version > SCENARIO_LAST_NO_QUARRY_COLLAPSE) {
+        next_start_offset = buffer_offsets.random_events + 40;
+    } else {
+        next_start_offset = buffer_offsets.random_events + 36;
+    }
 
     buffer_offsets.fishing = next_start_offset;
     next_start_offset = buffer_offsets.fishing + MAX_FISH_POINTS * 4;
@@ -172,6 +176,10 @@ static void calculate_buffer_offsets(int scenario_version)
         next_start_offset = buffer_offsets.native_buildings + 12;
     }
 
+    if (scenario_version > SCENARIO_LAST_NO_MORE_NATIVE_BUILDINGS) {
+        next_start_offset += 20; // 5 new native image fields × 4 bytes
+    }
+
     if (scenario_version > SCENARIO_LAST_NO_CUSTOM_MESSAGES) {
         buffer_offsets.introduction = next_start_offset;
         next_start_offset = buffer_offsets.introduction + 4;
@@ -211,6 +219,10 @@ int scenario_get_state_buffer_size_by_savegame_version(int savegame_version)
         calculate_buffer_offsets(SCENARIO_LAST_NO_EXTRA_NATIVE_BUILDINGS);
     } else if (savegame_version <= SAVE_GAME_LAST_NO_FORMULAS_AND_MODEL_DATA) {
         calculate_buffer_offsets(SCENARIO_LAST_NO_FORMULAS_AND_MODEL_DATA);
+    } else if (savegame_version <= SAVE_GAME_LAST_NO_MORE_NATIVE_BUILDINGS) {
+        calculate_buffer_offsets(SCENARIO_LAST_NO_MORE_NATIVE_BUILDINGS);
+    } else if (savegame_version <= SAVE_GAME_LAST_NO_QUARRY_COLLAPSE) {
+        calculate_buffer_offsets(SCENARIO_LAST_NO_QUARRY_COLLAPSE);
     } else {
         calculate_buffer_offsets(SCENARIO_CURRENT_VERSION);
     }
@@ -282,6 +294,7 @@ void scenario_save_state(buffer *buf)
     buffer_write_i32(buf, scenario.random_events.contaminated_water);
     buffer_write_i32(buf, scenario.random_events.iron_mine_collapse);
     buffer_write_i32(buf, scenario.random_events.clay_pit_flooded);
+    buffer_write_i32(buf, scenario.random_events.quarry_collapse);
 
     for (int i = 0; i < MAX_FISH_POINTS; i++) {
         buffer_write_i16(buf, scenario.fishing_points[i].x);
@@ -361,6 +374,11 @@ void scenario_save_state(buffer *buf)
     buffer_write_i32(buf, scenario.native_images.monument);
     buffer_write_i32(buf, scenario.native_images.watchtower);
 
+    buffer_write_i32(buf, scenario.native_images.well);
+    buffer_write_i32(buf, scenario.native_images.large_hut_alt);
+    buffer_write_i32(buf, scenario.native_images.hut_alt_2);
+    buffer_write_i32(buf, scenario.native_images.large_hut_alt_2);
+    buffer_write_i32(buf, scenario.native_images.palisade);
 
     buffer_write_i32(buf, scenario.intro_custom_message_id);
 
@@ -450,7 +468,9 @@ void scenario_load_state(buffer *buf, int version)
     scenario.random_events.contaminated_water = buffer_read_i32(buf);
     scenario.random_events.iron_mine_collapse = buffer_read_i32(buf);
     scenario.random_events.clay_pit_flooded = buffer_read_i32(buf);
-
+    if (version > SCENARIO_LAST_NO_QUARRY_COLLAPSE) {
+        scenario.random_events.quarry_collapse = buffer_read_i32(buf);
+    }
     for (int i = 0; i < MAX_FISH_POINTS; i++) {
         scenario.fishing_points[i].x = buffer_read_i16(buf);
     }
@@ -544,6 +564,19 @@ void scenario_load_state(buffer *buf, int version)
         scenario.native_images.decoration = buffer_read_i32(buf);
         scenario.native_images.monument = buffer_read_i32(buf);
         scenario.native_images.watchtower = buffer_read_i32(buf);
+    }
+    if (version > SCENARIO_LAST_NO_MORE_NATIVE_BUILDINGS) {
+        scenario.native_images.well = buffer_read_i32(buf);
+        scenario.native_images.large_hut_alt = buffer_read_i32(buf);
+        scenario.native_images.hut_alt_2 = buffer_read_i32(buf);
+        scenario.native_images.large_hut_alt_2 = buffer_read_i32(buf);
+        scenario.native_images.palisade = buffer_read_i32(buf);
+    } else {
+        scenario.native_images.well = 0;
+        scenario.native_images.large_hut_alt = 0;
+        scenario.native_images.hut_alt_2 = 0;
+        scenario.native_images.large_hut_alt_2 = 0;
+        scenario.native_images.palisade = 0;
     }
 
     scenario.intro_custom_message_id = 0;
