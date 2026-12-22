@@ -386,12 +386,12 @@ resource_type city_resource_resolve_random(resource_type resource)
     }
 
     city_resource_determine_available(1);
-    const resource_list *potential = city_resource_get_potential();
+    const resource_list *potential_resources = city_resource_get_potential();
     resource_type candidates[RESOURCE_MAX];
     unsigned int candidate_count = 0;
 
-    for (unsigned int i = 0; i < potential->size; i++) {
-        resource_type candidate = potential->items[i];
+    for (unsigned int i = 0; i < potential_resources->size; i++) {
+        resource_type candidate = potential_resources->items[i];
         if (!resource_is_storable(candidate)) {
             continue;
         }
