@@ -489,7 +489,7 @@ static void request_load(buffer *list, scenario_request *request, int version)
         request->repeat.interval.min = 0;
         request->repeat.interval.max = 0;
     }
-    if (version > SCENARIO_LAST_NO_RANDOM_RESOURCE_REPEATS) {
+    if (version > SCENARIO_LAST_NO_RANDOM_RESOURCES) {
         request->random_resource = resource_remap(buffer_read_i16(list));
     } else {
         request->random_resource = RESOURCE_NONE;
