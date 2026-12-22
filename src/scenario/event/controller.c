@@ -528,7 +528,7 @@ static void load_link_action(scenario_action_t *action, int link_type, int32_t l
     }
 }
 
-static void actions_load_state(buffer *buf, int version)
+static void actions_load_state(buffer *buf, int is_new_version)
 {
     size_t array_size = buffer_load_dynamic_array(buf);
 
@@ -536,7 +536,7 @@ static void actions_load_state(buffer *buf, int version)
     int32_t link_id = 0;
     for (unsigned int i = 0; i < array_size; i++) {
         scenario_action_t action = { 0 };
-        int original_id = scenario_action_type_load_state(buf, &action, &link_type, &link_id, version);
+        int original_id = scenario_action_type_load_state(buf, &action, &link_type, &link_id, is_new_version);
         load_link_action(&action, link_type, link_id);
         if (original_id) {
             unsigned int index = 1;
@@ -709,7 +709,7 @@ void scenario_events_load_state(buffer *buf_events, buffer *buf_conditions, buff
     } else {
         conditions_load_state_old_version(buf_conditions);
     }
-    actions_load_state(buf_actions, scenario_version);
+    actions_load_state(buf_actions, scenario_version > SCENARIO_LAST_STATIC_ORIGINAL_DATA);
     if (scenario_version > SCENARIO_LAST_NO_FORMULAS_AND_MODEL_DATA) {
         formulas_load_state(buf_formulas);
     }
