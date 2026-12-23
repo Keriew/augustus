@@ -556,6 +556,27 @@ void figure_cartpusher_action(figure *f)
     update_image(f);
 }
 
+static int granary_delivery_target(const figure *f, int network, map_point *dst)
+{
+    int target = building_granary_for_storing(f->x, f->y, f->resource_id, network, 0, 0, dst);
+    if (!target) {
+        target = building_warehouse_for_storing(0, f->x, f->y, f->resource_id, network, 0, dst);
+    }
+    if (!target && city_resource_is_stockpiled(f->resource_id)) {
+        target = building_granary_for_storing(f->x, f->y, f->resource_id, network, 1, 0, dst);
+    }
+    return target;
+}
+
+static int warehouse_food_target(const figure *f, int network, map_point *dst)
+{
+    int target = building_granary_for_storing(f->x, f->y, f->resource_id, network, 0, 0, dst);
+    if (!target) {
+        target = building_getting_granary_for_storing(f->x, f->y, f->resource_id, network, dst);
+    }
+    return target;
+}
+
 static void determine_granaryman_destination(figure *f, int road_network_id, int remove_resources)
 {
     f->is_ghost = 0;
@@ -581,43 +602,15 @@ static void determine_granaryman_destination(figure *f, int road_network_id, int
         }
         return;
     }
-    // delivering resource
-    // priority 1: another granary
-    dst_building_id = building_granary_for_storing(f->x, f->y, f->resource_id, road_network_id, 0, 0, &dst);
-    if (dst_building_id) {
-        set_destination(f, FIGURE_ACTION_51_WAREHOUSEMAN_DELIVERING_RESOURCE, dst_building_id, dst.x, dst.y);
-        if (remove_resources) {
-            f->loads_sold_or_carrying = building_granary_try_remove_resource(granary, f->resource_id, loads_to_remove);
-            if (f->loads_sold_or_carrying == 0) {
-                f->state = FIGURE_STATE_DEAD;
-                f->is_ghost = 1; // no resources left, stand idle
-            }
-        }
-        return;
-    }
-    // priority 2: warehouse
-    dst_building_id = building_warehouse_for_storing(0, f->x, f->y, f->resource_id, road_network_id, 0, &dst);
-    if (dst_building_id) {
-        set_destination(f, FIGURE_ACTION_51_WAREHOUSEMAN_DELIVERING_RESOURCE, dst_building_id, dst.x, dst.y);
-        if (remove_resources) {
-            f->loads_sold_or_carrying = building_granary_try_remove_resource(granary, f->resource_id, loads_to_remove);
-            if (f->loads_sold_or_carrying == 0) {
-                f->state = FIGURE_STATE_DEAD;
-                f->is_ghost = 1; // no resources left, stand idle
-            }
-        }
-        return;
-    }
-    // priority 3: granary even though resource is on stockpile
-    dst_building_id = building_granary_for_storing(f->x, f->y, f->resource_id, road_network_id, 1, 0, &dst);
+    dst_building_id = granary_delivery_target(f, road_network_id, &dst);
     if (dst_building_id) {
         set_destination(f, FIGURE_ACTION_51_WAREHOUSEMAN_DELIVERING_RESOURCE, dst_building_id, dst.x, dst.y);
         if (remove_resources) {
             f->loads_sold_or_carrying = building_granary_try_remove_resource(granary, f->resource_id, loads_to_remove);
         }
-        if (f->loads_sold_or_carrying == 0) {
+        if (!f->loads_sold_or_carrying) {
             f->state = FIGURE_STATE_DEAD;
-            f->is_ghost = 1; // no resources left, stand idle
+            f->is_ghost = 1;
         }
         return;
     }
@@ -712,28 +705,13 @@ static void determine_warehouseman_destination(figure *f, int road_network_id, i
         }
         return;
     }
-    // priority 3: food to granary
-    dst_building_id = building_granary_for_storing(f->x, f->y, f->resource_id,
-        road_network_id, 0, 0, &dst);
+    // priorities 3 and 4: accepting and getting granaries
+    dst_building_id = warehouse_food_target(f, road_network_id, &dst);
     if (dst_building_id) {
         set_destination(f, FIGURE_ACTION_51_WAREHOUSEMAN_DELIVERING_RESOURCE, dst_building_id, dst.x, dst.y);
-        if (remove_resources) {
-            if (!remove_resource_from_warehouse(f, 1)) {
-                f->state = FIGURE_STATE_DEAD;
-                f->is_ghost = 1;
-            }
-        }
-        return;
-    }
-    // priority 4: food to getting granary
-    dst_building_id = building_getting_granary_for_storing(f->x, f->y, f->resource_id, road_network_id, &dst);
-    if (dst_building_id) {
-        set_destination(f, FIGURE_ACTION_51_WAREHOUSEMAN_DELIVERING_RESOURCE, dst_building_id, dst.x, dst.y);
-        if (remove_resources) {
-            if (!remove_resource_from_warehouse(f, 1)) {
-                f->state = FIGURE_STATE_DEAD;
-                f->is_ghost = 1;
-            }
+        if (remove_resources && !remove_resource_from_warehouse(f, 1)) {
+            f->state = FIGURE_STATE_DEAD;
+            f->is_ghost = 1;
         }
         return;
     }
@@ -802,6 +780,58 @@ static void warehouseman_initial_action(figure *f, int road_network_id, int remo
     f->image_offset = 0;
 }
 
+static void unload_at_home(figure *f, building *home)
+{
+    // A pickup keeps the supplier as its destination, even on the way home.
+    int returning_excess = f->destination_building_id == home->id &&
+        (home->type == BUILDING_GRANARY || home->type == BUILDING_WAREHOUSE);
+    int respect_orders = !returning_excess || !building_storage_get_empty_all(home->id) || home->has_plague;
+    int stored = home->type == BUILDING_GRANARY
+        ? building_granary_try_add_resource(home, f->resource_id, f->loads_sold_or_carrying, 0, respect_orders)
+        : building_warehouse_try_add_resource(home, f->resource_id, f->loads_sold_or_carrying, respect_orders);
+    f->loads_sold_or_carrying -= stored;
+    if (!returning_excess || !f->loads_sold_or_carrying) {
+        f->state = FIGURE_STATE_DEAD;
+        return;
+    }
+
+    figure_route_remove(f);
+    f->action_state = FIGURE_ACTION_233_WAREHOUSEMAN_RECONSIDER_TARGET;
+    f->wait_ticks = 0;
+}
+
+static void redirect_excess(figure *f, building *home)
+{
+    // The cart is already loaded. Only send it to storage that can accept the surplus.
+    map_point dst;
+    int target;
+    if (home->type == BUILDING_GRANARY) {
+        target = granary_delivery_target(f, home->road_network_id, &dst);
+    } else {
+        target = warehouse_food_target(f, home->road_network_id, &dst);
+        if (!target) {
+            target = building_warehouse_for_storing(home->id, f->x, f->y, f->resource_id, -1, 0, &dst);
+        }
+    }
+    if (!target || target == home->id) {
+        if (f->destination_building_id == home->id) {
+            unload_at_home(f, home);
+        } else {
+            figure_route_remove(f);
+            cartpusher_return_to_source(f);
+        }
+        return;
+    }
+    if (f->destination_building_id == home->id) {
+        f->destination_building_id = 0;
+        if (home->type == BUILDING_GRANARY) {
+            f->terrain_usage = TERRAIN_USAGE_ROADS_HIGHWAY;
+        }
+    }
+    set_destination(f, FIGURE_ACTION_51_WAREHOUSEMAN_DELIVERING_RESOURCE, target, dst.x, dst.y);
+    set_cart_graphic(f, 1);
+}
+
 void figure_warehouseman_action(figure *f)
 {
     figure_image_increase_offset(f, 12);
@@ -817,6 +847,21 @@ void figure_warehouseman_action(figure *f)
     // Assume we're always on the source road network
     // Fixes walkers stopping when deciding to recalculate best destination when on different network
     int road_network_id = b->road_network_id;
+
+    // The first delivery records the previous destination before the cart returns.
+    int excess = f->loads_sold_or_carrying && f->last_destinatation_id &&
+        (b->type == BUILDING_GRANARY || b->type == BUILDING_WAREHOUSE);
+    if (excess && (f->action_state == FIGURE_ACTION_51_WAREHOUSEMAN_DELIVERING_RESOURCE ||
+            f->action_state == FIGURE_ACTION_52_WAREHOUSEMAN_AT_DELIVERY_BUILDING)) {
+        building *target = building_get(f->destination_building_id);
+        if (target->state != BUILDING_STATE_IN_USE ||
+            (target->type != BUILDING_GRANARY && target->type != BUILDING_WAREHOUSE)) {
+            figure_route_remove(f);
+            cartpusher_return_to_source(f);
+            // Demolishing a granary also removes the road underneath the cart.
+            f->terrain_usage = TERRAIN_USAGE_PREFER_ROADS_HIGHWAY;
+        }
+    }
 
     switch (f->action_state) {
         case FIGURE_ACTION_150_ATTACK:
@@ -939,10 +984,7 @@ void figure_warehouseman_action(figure *f)
             set_cart_graphic(f, 0);
             figure_movement_move_ticks_with_percentage(f, 1, percentage_speed);
             if (f->direction == DIR_FIGURE_AT_DESTINATION) {
-                int delivered_loads = building_granary_try_add_resource(
-                    building_get(f->building_id), f->resource_id, f->loads_sold_or_carrying, 0, 1);
-                f->loads_sold_or_carrying -= delivered_loads;
-                f->state = FIGURE_STATE_DEAD;
+                unload_at_home(f, b);
             } else if (f->direction == DIR_FIGURE_REROUTE) {
                 figure_route_remove(f);
             } else if (f->direction == DIR_FIGURE_LOST) {
@@ -990,9 +1032,7 @@ void figure_warehouseman_action(figure *f)
             set_cart_graphic(f, 0);
             figure_movement_move_ticks_with_percentage(f, 1, percentage_speed);
             if (f->direction == DIR_FIGURE_AT_DESTINATION) {
-                building_warehouse_try_add_resource(building_get(f->building_id),
-                    f->resource_id, f->loads_sold_or_carrying, 1);
-                f->state = FIGURE_STATE_DEAD;
+                unload_at_home(f, b);
             } else if (f->direction == DIR_FIGURE_REROUTE) {
                 figure_route_remove(f);
             } else if (f->direction == DIR_FIGURE_LOST) {
@@ -1033,8 +1073,18 @@ void figure_warehouseman_action(figure *f)
             f->image_offset = 0;
             break;
         case FIGURE_ACTION_233_WAREHOUSEMAN_RECONSIDER_TARGET:
-            warehouseman_initial_action(f, road_network_id, 0);
+            if (excess) {
+                if (++f->wait_ticks > 2) {
+                    redirect_excess(f, b);
+                }
+            } else {
+                warehouseman_initial_action(f, road_network_id, 0);
+            }
             break;
+    }
+    if (excess && (f->action_state == FIGURE_ACTION_233_WAREHOUSEMAN_RECONSIDER_TARGET ||
+            f->action_state == FIGURE_ACTION_52_WAREHOUSEMAN_AT_DELIVERY_BUILDING)) {
+        set_cart_graphic(f, 0);
     }
     update_image(f);
 }
