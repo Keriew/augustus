@@ -2415,12 +2415,26 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Shallow water"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Marshland"},
     {TR_PARAMETER_TERRAIN_BEACH, "Beach"},
+    {TR_ACTION_TYPE_ADD_DECISION, "Add decision"},
+    {TR_PARAMETER_STEM, "Stem"},
+    {TR_PARAMETER_OPTION_1, "Option 1"},
+    {TR_PARAMETER_OPTION_2, "Option 2"},
+    {TR_PARAMETER_OPTION_3, "Option 3"},
+    {TR_PARAMETER_TIME_LEFT, "Time left"},
     {TR_DIALOG_RESET_DEFAULTS, "Reset defaults"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Are you sure?"},
     {TR_PARAMETER_VALUE_RESOURCE_RANDOM, "Rnd resource"},
     {TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD, "Rnd food"},
     {TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL, "Rnd raw"},
     {TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS, "Rnd goods"},
+    {TR_DIALOG_IMPERIAL_DECISION, "Imperial decision"},
+    {TR_CONDITION_TYPE_DECISION_MADE, "Check decision made"},
+    {TR_PARAMETER_TYPE_DECISION, "Decision"},
+    {TR_SELECT_DECISION_NOT_FOUND, "Decision not found, something went wrong!"},
+    {TR_CONDITION_TYPE_DECISION_EXPIRED, "Decision did expire"},
+    {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Imperial decision"},
+    {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "A new decision has arrived! You're now tasked with deciding as soon as possible. All decisions can be found in the imperial advisor alongside requests."},
+    {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "Time left:"}
 };
 
 void translation_english(const translation_string **strings, int *num_strings)

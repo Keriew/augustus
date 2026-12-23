@@ -25,6 +25,7 @@
 #include "input/input.h"
 #include "input/scroll.h"
 #include "scenario/custom_messages.h"
+#include "scenario/event/controller.h"
 #include "scenario/property.h"
 #include "scenario/request.h"
 #include "sound/device.h"
@@ -610,7 +611,7 @@ static void draw_background_video(void)
     int small_font = 0;
     int lines_required = 0;
     int lines_available = 4;
-    if (msg->type == TYPE_MESSAGE && msg->message_type == MESSAGE_TYPE_IMPERIAL) {
+    if (msg->type == TYPE_MESSAGE && (msg->message_type == MESSAGE_TYPE_IMPERIAL || msg->message_type == MESSAGE_TYPE_IMPERIAL_DECISION)) {
         lines_available = 3;
     }
     rich_text_set_fonts(FONT_NORMAL_WHITE, FONT_NORMAL_GREEN, FONT_NORMAL_RED, 5);
@@ -664,19 +665,30 @@ static void draw_background_video(void)
         }
     }
 
-    if (msg->type == TYPE_MESSAGE && msg->message_type == MESSAGE_TYPE_IMPERIAL) {
-        int y_text = data.y + 384;
-        if (lines_required > lines_available) {
-            y_text += 8;
-        }
-        const scenario_request *request = scenario_request_get(player_message.param1);
-        width = text_draw_number(request->amount.requested, '@', " ", data.x + 8, y_text, FONT_NORMAL_WHITE, 0);
-        image_draw(resource_get_data(request->resource)->image.icon,
-            data.x + 15 + width, y_text - 5, COLOR_MASK_NONE, SCALE_NONE);
-        width += text_draw(resource_get_data(request->resource)->text, data.x + 40 + width, y_text, FONT_NORMAL_WHITE, COLOR_MASK_NONE);
-        if (request->state == REQUEST_STATE_NORMAL || request->state == REQUEST_STATE_OVERDUE) {
-            width += lang_text_draw_amount(8, 4, request->months_to_comply, data.x + 60 + width, y_text, FONT_NORMAL_WHITE);
-            width += lang_text_draw(12, 2, data.x + 60 + width, y_text, FONT_NORMAL_WHITE);
+    if (msg->type == TYPE_MESSAGE) {
+        if (msg->message_type == MESSAGE_TYPE_IMPERIAL) {
+            int y_text = data.y + 384;
+            if (lines_required > lines_available) {
+                y_text += 8;
+            }
+            const scenario_request *request = scenario_request_get(player_message.param1);
+            width = text_draw_number(request->amount.requested, '@', " ", data.x + 8, y_text, FONT_NORMAL_WHITE, 0);
+            image_draw(resource_get_data(request->resource)->image.icon,
+                data.x + 15 + width, y_text - 5, COLOR_MASK_NONE, SCALE_NONE);
+            width += text_draw(resource_get_data(request->resource)->text, data.x + 40 + width, y_text, FONT_NORMAL_WHITE, COLOR_MASK_NONE);
+            if (request->state == REQUEST_STATE_NORMAL || request->state == REQUEST_STATE_OVERDUE) {
+                width += lang_text_draw_amount(8, 4, request->months_to_comply, data.x + 60 + width, y_text, FONT_NORMAL_WHITE);
+                width += lang_text_draw(12, 2, data.x + 60 + width, y_text, FONT_NORMAL_WHITE);
+            }
+        } else if (msg->message_type == MESSAGE_TYPE_IMPERIAL_DECISION) {
+            int y_text = data.y + 384;
+            if (lines_required > lines_available) {
+                y_text += 8;
+            }
+            int width = lang_text_draw(CUSTOM_TRANSLATION, TR_CITY_MESSAGE_TEXT_TIME_LEFT,
+                data.x + 16, y_text, FONT_NORMAL_WHITE);
+            width += text_draw_number(player_message.param1 / 16, '@', " ", data.x + 16 + width, y_text, FONT_NORMAL_WHITE, 0);
+            lang_text_draw(8, 5, data.x + 16 + width, y_text, FONT_NORMAL_WHITE); // months
         }
     }
 

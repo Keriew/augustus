@@ -60,62 +60,62 @@ static struct {
     const char image_id[32];
 } temple_module_options[12] = {
     {
-        { TR_BUILDING_GRAND_TEMPLE_CERES_DESC_MODULE_1, TR_BUILDING_GRAND_TEMPLE_CERES_MODULE_1_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_CERES_DESC_MODULE_1, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_CERES_MODULE_1_DESC },
         BUILDING_NONE,
         "Ceres M Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_CERES_DESC_MODULE_2, TR_BUILDING_GRAND_TEMPLE_CERES_MODULE_2_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_CERES_DESC_MODULE_2, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_CERES_MODULE_2_DESC },
         BUILDING_NONE,
         "Ceres M2 Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_NEPTUNE_DESC_MODULE_1, TR_BUILDING_GRAND_TEMPLE_NEPTUNE_MODULE_1_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_NEPTUNE_DESC_MODULE_1, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_NEPTUNE_MODULE_1_DESC },
         BUILDING_HIPPODROME,
         "Nept M2 Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_NEPTUNE_DESC_MODULE_2, TR_BUILDING_GRAND_TEMPLE_NEPTUNE_MODULE_2_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_NEPTUNE_DESC_MODULE_2, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_NEPTUNE_MODULE_2_DESC },
         BUILDING_NONE,
         "Nept M Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_MERCURY_DESC_MODULE_1, TR_BUILDING_GRAND_TEMPLE_MERCURY_MODULE_1_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_MERCURY_DESC_MODULE_1, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_MERCURY_MODULE_1_DESC },
         BUILDING_FORT_GROUND, // every fort has a ground part, this can be used to check for existance of any fort
         "Merc M Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_MERCURY_DESC_MODULE_2, TR_BUILDING_GRAND_TEMPLE_MERCURY_MODULE_2_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_MERCURY_DESC_MODULE_2, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_MERCURY_MODULE_2_DESC },
         BUILDING_NONE,
         "Merc M2 Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_MARS_DESC_MODULE_1, TR_BUILDING_GRAND_TEMPLE_MARS_MODULE_1_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_MARS_DESC_MODULE_1, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_MARS_MODULE_1_DESC },
         BUILDING_FORT_GROUND, // every fort has a ground part, this can be used to check for existance of any fort
         "Mars M2 Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_MARS_DESC_MODULE_2, TR_BUILDING_GRAND_TEMPLE_MARS_MODULE_2_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_MARS_DESC_MODULE_2, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_MARS_MODULE_2_DESC },
         BUILDING_NONE,
         "Mars M Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_VENUS_DESC_MODULE_1, TR_BUILDING_GRAND_TEMPLE_VENUS_MODULE_1_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_VENUS_DESC_MODULE_1, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_VENUS_MODULE_1_DESC },
         BUILDING_NONE,
         "Venus M Icon"
     },
     {
-        { TR_BUILDING_GRAND_TEMPLE_VENUS_DESC_MODULE_2, TR_BUILDING_GRAND_TEMPLE_VENUS_MODULE_2_DESC },
+        { TR_BUILDING_GRAND_TEMPLE_VENUS_DESC_MODULE_2, OPTION_MENU_DESC_KEY, TR_BUILDING_GRAND_TEMPLE_VENUS_MODULE_2_DESC },
         BUILDING_NONE,
         "Venus M2 Icon"
     },
     {
-        { TR_BUILDING_PANTHEON_DESC_MODULE_1, TR_BUILDING_PANTHEON_MODULE_1_DESC },
+        { TR_BUILDING_PANTHEON_DESC_MODULE_1, OPTION_MENU_DESC_KEY, TR_BUILDING_PANTHEON_MODULE_1_DESC },
         BUILDING_NONE,
         "Panth M Icon"
     },
     {
-        { TR_BUILDING_PANTHEON_DESC_MODULE_2, TR_BUILDING_PANTHEON_MODULE_2_DESC },
+        { TR_BUILDING_PANTHEON_DESC_MODULE_2, OPTION_MENU_DESC_KEY, TR_BUILDING_PANTHEON_MODULE_2_DESC },
         BUILDING_NONE,
         "Panth M2 Icon"
     }
@@ -760,7 +760,7 @@ static void draw_grand_temple(building_info_context *c, const char *sound_file,
             height = text_draw_multiline(translation_for(bonus_desc),
                 c->x_offset + 22, c->y_offset + 56 + extra_y, 15 * c->width_blocks, 0, FONT_NORMAL_BLACK, 0);
             if (b->monument.upgrades) {
-                int module_desc = temple_module_options[data.god_id * 2 + (b->monument.upgrades - 1)].option.desc;
+                int module_desc = temple_module_options[data.god_id * 2 + (b->monument.upgrades - 1)].option.desc.i;
                 height += text_draw_multiline(translation_for(module_desc),
                     c->x_offset + 22, c->y_offset + 66 + height + extra_y, 15 * c->width_blocks,
                     0, FONT_NORMAL_GREEN, 0);
@@ -1353,7 +1353,7 @@ static void button_add_module_prompt(const generic_button *button)
     }
 
     if (num_options) {
-        window_option_popup_show(TR_SELECT_EPITHET_PROMPT_HEADER, TR_SELECT_EPITHET_PROMPT_TEXT,
+        window_option_popup_show(TR_SELECT_EPITHET_PROMPT_HEADER, translation_for(TR_SELECT_EPITHET_PROMPT_TEXT),
             options, num_options, add_module, 0, 1000, OPTION_MENU_LARGE_ROW);
     }
 }

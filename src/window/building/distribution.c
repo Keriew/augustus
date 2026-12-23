@@ -192,9 +192,9 @@ static struct {
     "Trade Policy",
     {
         { TR_BUILDING_CARAVANSERAI_NO_POLICY },
-        { TR_BUILDING_CARAVANSERAI_POLICY_1_TITLE, TR_BUILDING_CARAVANSERAI_POLICY_1 },
-        { TR_BUILDING_CARAVANSERAI_POLICY_2_TITLE, TR_BUILDING_CARAVANSERAI_POLICY_2 },
-        { TR_BUILDING_CARAVANSERAI_POLICY_3_TITLE, TR_BUILDING_CARAVANSERAI_POLICY_3 }
+        { TR_BUILDING_CARAVANSERAI_POLICY_1_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_CARAVANSERAI_POLICY_1 },
+        { TR_BUILDING_CARAVANSERAI_POLICY_2_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_CARAVANSERAI_POLICY_2 },
+        { TR_BUILDING_CARAVANSERAI_POLICY_3_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_CARAVANSERAI_POLICY_3 }
     },
     "wavs/market4.wav"
 };
@@ -210,9 +210,9 @@ static struct {
     "Sea Trade Policy",
     {
         { TR_BUILDING_LIGHTHOUSE_NO_POLICY },
-        { TR_BUILDING_LIGHTHOUSE_POLICY_1_TITLE, TR_BUILDING_LIGHTHOUSE_POLICY_1 },
-        { TR_BUILDING_LIGHTHOUSE_POLICY_2_TITLE, TR_BUILDING_LIGHTHOUSE_POLICY_2 },
-        { TR_BUILDING_LIGHTHOUSE_POLICY_3_TITLE, TR_BUILDING_LIGHTHOUSE_POLICY_3 }
+        { TR_BUILDING_LIGHTHOUSE_POLICY_1_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_LIGHTHOUSE_POLICY_1 },
+        { TR_BUILDING_LIGHTHOUSE_POLICY_2_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_LIGHTHOUSE_POLICY_2 },
+        { TR_BUILDING_LIGHTHOUSE_POLICY_3_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_LIGHTHOUSE_POLICY_3 }
     },
     "wavs/dock1.wav"
 };
@@ -1777,7 +1777,7 @@ static void apply_policy_land(int selected_policy)
 static void button_caravanserai_policy(const generic_button *button)
 {
     if (building_monument_working(BUILDING_CARAVANSERAI)) {
-        window_option_popup_show(land_trade_policy.title, land_trade_policy.subtitle,
+        window_option_popup_show(land_trade_policy.title, translation_for(land_trade_policy.subtitle),
             &land_trade_policy.items[1], 3, apply_policy_land, city_trade_policy_get(LAND_TRADE_POLICY),
             TRADE_POLICY_COST, OPTION_MENU_SMALL_ROW);
     }
@@ -1833,7 +1833,7 @@ void window_building_draw_caravanserai(building_info_context *c)
         text_draw_multiline(translation_for(land_trade_policy.items[policy].header),
             c->x_offset + 160, c->y_offset + 170 + y_offset, 260, 0, FONT_NORMAL_BLACK, 0);
         if (policy != NO_POLICY) {
-            text_draw_multiline(translation_for(land_trade_policy.items[policy].desc),
+            text_draw_multiline(translation_for(land_trade_policy.items[policy].desc.i),
                 c->x_offset + 160, c->y_offset + 195 + y_offset, 260, 0, FONT_NORMAL_BLACK, 0);
         }
         image_draw(land_trade_policy.items[policy].image_id, c->x_offset + 32, c->y_offset + 160 + y_offset,
@@ -1885,7 +1885,7 @@ static void apply_policy_sea(int selected_policy)
 static void button_lighthouse_policy(const generic_button *button)
 {
     if (building_monument_working(BUILDING_LIGHTHOUSE)) {
-        window_option_popup_show(sea_trade_policy.title, sea_trade_policy.subtitle,
+        window_option_popup_show(sea_trade_policy.title, translation_for(sea_trade_policy.subtitle),
             &sea_trade_policy.items[1], 3, apply_policy_sea, city_trade_policy_get(SEA_TRADE_POLICY),
             TRADE_POLICY_COST, OPTION_MENU_SMALL_ROW);
     }
@@ -1935,7 +1935,7 @@ void window_building_draw_lighthouse(building_info_context *c)
         text_draw_multiline(translation_for(sea_trade_policy.items[policy].header),
             c->x_offset + 160, c->y_offset + 156, 260, 0, FONT_NORMAL_BLACK, 0);
         if (policy != NO_POLICY) {
-            text_draw_multiline(translation_for(sea_trade_policy.items[policy].desc),
+            text_draw_multiline(translation_for(sea_trade_policy.items[policy].desc.i),
                 c->x_offset + 160, c->y_offset + 181, 260, 0, FONT_NORMAL_BLACK, 0);
         }
         image_draw(sea_trade_policy.items[policy].image_id, c->x_offset + 32, c->y_offset + 150,

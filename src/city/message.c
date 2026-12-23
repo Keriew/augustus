@@ -379,6 +379,7 @@ message_advisor city_message_get_advisor(city_message_type message_type)
         case MESSAGE_CAESAR_RESPECT_3:
         case MESSAGE_CAESAR_ANGER:
         case MESSAGE_GOVERNOR_RANK_CHANGE:
+        case MESSAGE_IMPERIAL_DECISION:
             return MESSAGE_ADVISOR_IMPERIAL;
 
         case MESSAGE_UNEMPLOYMENT:
