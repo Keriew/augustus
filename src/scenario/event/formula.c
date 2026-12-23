@@ -193,10 +193,12 @@ int scenario_event_formula_check(scenario_formula_t *s_formula)
             int variable_id = 0;
             if (isalpha(*s)) {
                 uint8_t name[CUSTOM_VARIABLE_NAME_LENGTH];
-                for (int i = 0; isalpha(*s); i++) {
+                int i = 0;
+                for ( ; isalpha(*s); i++) {
                     name[i] = (*s);
                     s++;
                 }
+                name[i] = 0;
                 variable_id = scenario_custom_variable_get_id_by_name(name);
             } else {
                 while (isdigit(*s)) { // Parse the variable ID

@@ -14,6 +14,13 @@ typedef enum {
 unsigned int scenario_text_get_new(const uint8_t *initial_text);
 scenario_text_t *scenario_text_get(unsigned int id);
 const uint8_t *scenario_text_get_text(unsigned int id);
+/**
+ * @brief Parses a scenario text to insert custom variable values
+ * @param id The id of the scenario_text
+ * @WARNING You have to copy the result if you want to store it somewhere since all parsed results are stored
+ * in one single static array inside the function.
+ */
+const uint8_t *scenario_text_parse_text(unsigned int id);
 void scenario_text_change(unsigned int id, const uint8_t *new_text);
 
 unsigned int scenario_formula_add(const uint8_t *formatted_calculation, int min_limit, int max_limit);

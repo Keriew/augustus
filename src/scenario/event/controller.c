@@ -17,6 +17,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 #define SCENARIO_EVENTS_SIZE_STEP 50
 #define SCENARIO_FORMULAS_SIZE_STEP 100
@@ -89,6 +90,80 @@ const uint8_t *scenario_text_get_text(unsigned int id)
     scenario_text_t *text = array_item(scenario_texts, id);
 
     return text->text;
+}
+
+// Parses "name]" or "id]", advancing *text past the ']'.
+// Returns the variable ID, or 0 if the reference is invalid.
+static unsigned int parse_variable_reference(const uint8_t **text)
+{
+    const uint8_t *cursor = *text;
+    unsigned int variable_id = 0;
+
+    if (isalpha(*cursor)) {
+        uint8_t name[CUSTOM_VARIABLE_NAME_LENGTH];
+        size_t length = 0;
+        while (isalpha(*cursor)) {
+            if (length >= CUSTOM_VARIABLE_NAME_LENGTH - 1) {
+                return 0; // name too long
+            }
+            name[length++] = *cursor++;
+        }
+        name[length] = 0;
+        variable_id = scenario_custom_variable_get_id_by_name(name);
+    } else {
+        for (int digits = 0; isdigit(*cursor); digits++) {
+            if (digits >= 9) {
+                return 0; // ID too long
+            }
+            variable_id = variable_id * 10 + (*cursor++ - '0');
+        }
+    }
+
+    if (!variable_id || *cursor != ']' || !scenario_custom_variable_exists(variable_id)) {
+        return 0;
+    }
+
+    *text = cursor + 1; // skip ']'
+    return variable_id;
+}
+
+const uint8_t *scenario_text_parse_text(unsigned int id)
+{
+    const uint8_t *text = scenario_text_get_text(id);
+
+    // double since parsed texts can be longer
+    static uint8_t parsed_text[MAX_SCENARIO_TEXT_LENGTH * 2];
+    memset(parsed_text, 0, sizeof(parsed_text));
+
+    const size_t max_index = sizeof(parsed_text) - 1; // keep room for '\0'
+    size_t index = 0;
+
+    while (*text && index < max_index) {
+        if (*text != '[') {
+            parsed_text[index++] = *text++;
+            continue;
+        }
+        text++; // skip '['
+
+        if (*text == '[') { // "[[" is a literal '['
+            parsed_text[index++] = *text++;
+            continue;
+        }
+
+        unsigned int variable_id = parse_variable_reference(&text);
+        if (!variable_id) {
+            string_copy((const uint8_t *) "Error", parsed_text, sizeof(parsed_text));
+            break;
+        }
+
+        uint8_t value[16] = {0};
+        string_from_int(value, scenario_custom_variable_get_value(variable_id), 0);
+        for (const uint8_t *v = value; *v && index < max_index; v++) {
+            parsed_text[index++] = *v;
+        }
+    }
+
+    return parsed_text;
 }
 
 void scenario_text_change(unsigned int id, const uint8_t *new_text)

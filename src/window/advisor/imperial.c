@@ -110,7 +110,7 @@ static void draw_request(const grid_box_item *item)
         lang_text_draw_amount(8, 4, city_military_months_until_distant_battle(), item->x + 42 + width, item->y + 24, FONT_NORMAL_WHITE);
     } else if (index < data.total_decisions + city_request_has_troop_request()) {
         const scenario_decision_t *decision = scenario_decision_get_visible(index - city_request_has_troop_request());
-        text_draw_centered(scenario_text_get_text(decision->text_ids[0]), item->x, item->y + 6,
+        text_draw_centered_ellipsized(scenario_text_parse_text(decision->text_ids[0]), item->x, item->y + 6,
             item->width - TIME_LEFT_WIDTH, FONT_NORMAL_GREEN, 0);
         int width = lang_text_draw(CUSTOM_TRANSLATION, TR_CITY_MESSAGE_TEXT_TIME_LEFT,
             item->x + item->width - TIME_LEFT_WIDTH, item->y + 6, FONT_NORMAL_WHITE);
@@ -127,7 +127,7 @@ static void draw_request(const grid_box_item *item)
         }
         int box_width = item->width * width_fraction / 13;
         for (int i = 1; i <= option_count; i++) {
-            text_draw_centered_ellipsized(scenario_text_get_text(decision->text_ids[scenario_decision_get_option(decision, i)]),
+            text_draw_centered_ellipsized(scenario_text_parse_text(decision->text_ids[scenario_decision_get_option(decision, i)]),
                 item->x + margin * i + box_width * (i - 1), item->y + 24, box_width, FONT_NORMAL_WHITE, 0);
         }
     } else {
@@ -288,15 +288,17 @@ static void button_request(const grid_box_item *item)
         static option_menu_item options[3];
         int num_options = scenario_decision_count_options(decision);
         for (int i = DECISION_OPTION_1; i <= num_options; i++) {
-            int index = scenario_decision_get_option(decision, i);
-            options[index - 1].header = TR_PARAMETER_OPTION_1 + index - 1;
-            options[index - 1].desc_type = OPTION_MENU_DESC_STRING;
-            options[index - 1].desc.str = scenario_text_get_text(decision->text_ids[index]);
+            int option_index = scenario_decision_get_option(decision, i);
+            options[option_index - 1].header = TR_PARAMETER_OPTION_1 + option_index - 1;
+            options[option_index - 1].desc_type = OPTION_MENU_DESC_STRING;
+            options[option_index - 1].desc.str = calloc(1, MAX_SCENARIO_TEXT_LENGTH * 2);
+            string_copy(scenario_text_parse_text(decision->text_ids[option_index]), (uint8_t *)options[option_index - 1].desc.str,
+                MAX_SCENARIO_TEXT_LENGTH * 2); // parsed texts can be longer than normal scenario texts
         }
 
         data.selected_decision_id = decision->id;
 
-        window_option_popup_show(TR_DIALOG_IMPERIAL_DECISION, scenario_text_get_text(decision->text_ids[0]),
+        window_option_popup_show(TR_DIALOG_IMPERIAL_DECISION, scenario_text_parse_text(decision->text_ids[0]),
             options, num_options, select_option, 0, 0, OPTION_MENU_SMALL_ROW);
     } else {
         int status = city_request_get_status(index - data.total_decisions * (index || !city_request_has_troop_request()));

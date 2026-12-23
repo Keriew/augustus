@@ -1064,7 +1064,7 @@ int scenario_action_type_change_monument_resources_execute(scenario_action_t *ac
 int scenario_action_type_rename_city_execute(scenario_action_t *action)
 {
     int city_id = action->parameter1;
-    const uint8_t *name = scenario_text_get_text(action->parameter2);
+    const uint8_t *name = scenario_text_parse_text(action->parameter2);
 
     full_empire_object *city_obj = empire_object_get_full(empire_city_get(city_id)->empire_object_id);
     if (city_obj) {
@@ -1104,7 +1104,7 @@ int scenario_action_type_kill_walkers_in_area_execute(scenario_action_t *action)
 
 int scenario_action_type_send_city_warning_execute(scenario_action_t *action)
 {
-    const uint8_t *text = scenario_text_get_text(action->parameter1);
+    const uint8_t *text = scenario_text_parse_text(action->parameter1);
     int play_fanfare = action->parameter2;
 
     city_warning_show_custom(text, NEW_WARNING_SLOT);
