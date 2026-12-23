@@ -33,6 +33,7 @@
 
 #define ADVISOR_HEIGHT 27
 #define RESOURCE_INFO_MAX_TEXT 200
+#define TIME_LEFT_WIDTH 192
 
 static void button_donate_to_city(const generic_button *button);
 static void button_set_salary(const generic_button *button);
@@ -109,7 +110,13 @@ static void draw_request(const grid_box_item *item)
         lang_text_draw_amount(8, 4, city_military_months_until_distant_battle(), item->x + 42 + width, item->y + 24, FONT_NORMAL_WHITE);
     } else if (index < data.total_decisions + city_request_has_troop_request()) {
         const scenario_decision_t *decision = scenario_decision_get_visible(index - city_request_has_troop_request());
-        text_draw_centered(scenario_text_get_text(decision->text_ids[0]), item->x, item->y + 6, item->width, FONT_NORMAL_WHITE, 0);
+        text_draw_centered(scenario_text_get_text(decision->text_ids[0]), item->x, item->y + 6,
+            item->width - TIME_LEFT_WIDTH, FONT_NORMAL_GREEN, 0);
+        int width = lang_text_draw(CUSTOM_TRANSLATION, TR_CITY_MESSAGE_TEXT_TIME_LEFT,
+            item->x + item->width - TIME_LEFT_WIDTH, item->y + 6, FONT_NORMAL_WHITE);
+        width += text_draw_number(decision->time_left / 16, '@', " ", item->x + width + item->width - TIME_LEFT_WIDTH,
+            item->y + 6, FONT_NORMAL_WHITE, 0);
+        lang_text_draw(8, 5, item->x + width + item->width - TIME_LEFT_WIDTH, item->y + 6, FONT_NORMAL_WHITE); // months
         int option_count = scenario_decision_count_options(decision);
         int margin = item->width / 13;
         int width_fraction = 11;
