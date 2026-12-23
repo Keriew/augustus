@@ -2309,6 +2309,15 @@ static translation_string all_strings[] = {
     {TR_UI_LEDGER_TT_BALANCE, "Trier par solde en denarii"},
     {TR_UI_LEDGER_DISABLED_1, "Cette fonction n'est pas encore disponible."},
     {TR_UI_LEDGER_DISABLED_2, "Vos scribes travaillent dur pour vous proposer cet outil, mais ils ont besoin de temps."},
+    {TR_EDITOR_SCENARIO_EVENTS_MINE_COLLAPSED, "Mine effondrée"},
+    {TR_CITY_MESSAGE_TITLE_MINE_COLLAPSED, "Effondrement d'une mine"},
+    {TR_CITY_MESSAGE_TEXT_MINE_COLLAPSED, "Un terrible accident s'est produit. L'une de nos mines s'est effondrée ! L'incident est dû à des problèmes souterrains que nos patrouilles d'ingénieurs n'ont pu déceler."},
+    {TR_EDITOR_SCENARIO_EVENTS_PIT_COLLAPSED, "Puits inondé"},
+    {TR_CITY_MESSAGE_TITLE_PIT_COLLAPSED, "Inondation d'un puits"},
+    {TR_CITY_MESSAGE_TEXT_PIT_COLLAPSED, "L'un de nos puits a été totalement inondé. Il a fallu le détruire pour éviter que l'inondation n'atteigne d'autres puits."},
+    {TR_EDITOR_SCENARIO_EVENTS_QUARRY_COLLAPSED, "Carrière effondrée"},
+    {TR_CITY_MESSAGE_TITLE_QUARRY_COLLAPSED, "Effondrement d'une carrière"},
+    {TR_CITY_MESSAGE_TEXT_QUARRY_COLLAPSED, "Un terrible accident s'est produit. L'une de nos carrières s'est effondrée ! Nos ingénieurs n'ont pu empêcher le désastre."},
     {TR_EDITOR_TOOL_OUTSKIRTS, "Faubourgs"},
     {TR_EDITOR_TOOL_OUTSKIRTS_REMOVE, "Suppr. faubourgs"},
     {TR_EDITOR_SELECT_LAND, "Sélect. terrain"},
@@ -2405,7 +2414,9 @@ static translation_string all_strings[] = {
     {TR_CHEAT_FILL_MARKETS, "Tous les marchés pourvus en vivres et biens"},
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Hauts-fonds"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Marécage"},
-    {TR_PARAMETER_TERRAIN_BEACH, "Plage"}
+    {TR_PARAMETER_TERRAIN_BEACH, "Plage"},
+    {TR_DIALOG_RESET_DEFAULTS, "Réinitialiser"},
+    {TR_DIALOG_RESET_DEFAULTS_DESC, "Voulez-vous vraiment réinitialiser les réglages aux valeurs par défaut ?"},
 };
 
 void translation_french(const translation_string **strings, int *num_strings)
