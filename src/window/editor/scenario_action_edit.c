@@ -626,8 +626,8 @@ static void create_scenario_text(xml_data_attribute_t *parameter)
         memset(data.text, 0, MAX_SCENARIO_TEXT_LENGTH); //clear if not assigned to prevent last text from peeking through
         data.text_index = 0;  // Reset text index for new texts
     }
-    window_text_input_expanded_show(translation_for(parameter->key), string_from_ascii("..."), data.text,
-        MAX_SCENARIO_TEXT_LENGTH, set_text_value, INPUT_BOX_CHARS_ALL_SUPPORTED);
+    window_text_input_show(translation_for(parameter->key), string_from_ascii("..."), data.text,
+        MAX_SCENARIO_TEXT_LENGTH, set_text_value);
 }
 
 static void custom_variable_selection(void)
