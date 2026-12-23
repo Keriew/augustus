@@ -368,6 +368,7 @@ static int start_scenario(const uint8_t *scenario_name, const char *scenario_fil
 
     if (!is_save_game) {
         scenario_events_init();
+        scenario_decisions_clear();
     }
     building_menu_update();
     city_message_init_scenario();

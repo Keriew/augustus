@@ -75,9 +75,9 @@ static struct {
         TR_BUILDING_CARAVANSERAI_POLICY_TEXT,
         "Trade Policy",
         {
-            { TR_BUILDING_CARAVANSERAI_POLICY_1_TITLE, TR_BUILDING_CARAVANSERAI_POLICY_1 },
-            { TR_BUILDING_CARAVANSERAI_POLICY_2_TITLE, TR_BUILDING_CARAVANSERAI_POLICY_2 },
-            { TR_BUILDING_CARAVANSERAI_POLICY_3_TITLE, TR_BUILDING_CARAVANSERAI_POLICY_3 }
+            { TR_BUILDING_CARAVANSERAI_POLICY_1_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_CARAVANSERAI_POLICY_1 },
+            { TR_BUILDING_CARAVANSERAI_POLICY_2_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_CARAVANSERAI_POLICY_2 },
+            { TR_BUILDING_CARAVANSERAI_POLICY_3_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_CARAVANSERAI_POLICY_3 }
         },
         "wavs/market4.wav"
     },
@@ -86,9 +86,9 @@ static struct {
         TR_BUILDING_LIGHTHOUSE_POLICY_TEXT,
         "Sea Trade Policy",
         {
-            { TR_BUILDING_LIGHTHOUSE_POLICY_1_TITLE, TR_BUILDING_LIGHTHOUSE_POLICY_1 },
-            { TR_BUILDING_LIGHTHOUSE_POLICY_2_TITLE, TR_BUILDING_LIGHTHOUSE_POLICY_2 },
-            { TR_BUILDING_LIGHTHOUSE_POLICY_3_TITLE, TR_BUILDING_LIGHTHOUSE_POLICY_3 }
+            { TR_BUILDING_LIGHTHOUSE_POLICY_1_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_LIGHTHOUSE_POLICY_1 },
+            { TR_BUILDING_LIGHTHOUSE_POLICY_2_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_LIGHTHOUSE_POLICY_2 },
+            { TR_BUILDING_LIGHTHOUSE_POLICY_3_TITLE, OPTION_MENU_DESC_KEY, TR_BUILDING_LIGHTHOUSE_POLICY_3 }
         },
         "wavs/dock1.wav"
     }
@@ -296,7 +296,7 @@ static void show_policy(trade_policy_type policy_type)
         policy_options[policy_type].items[1].image_id = base_policy_image + 2;
         policy_options[policy_type].items[2].image_id = base_policy_image + 3;
     }
-    window_option_popup_show(policy_options[policy_type].title, policy_options[policy_type].subtitle,
+    window_option_popup_show(policy_options[policy_type].title, translation_for(policy_options[policy_type].subtitle),
         policy_options[policy_type].items, 3, apply_policy, city_trade_policy_get(policy_type),
         TRADE_POLICY_COST, OPTION_MENU_SMALL_ROW);
 }

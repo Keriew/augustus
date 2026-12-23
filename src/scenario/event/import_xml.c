@@ -21,7 +21,7 @@
 #include <math.h>
 #include <stdio.h>
 
-#define XML_TOTAL_ELEMENTS 95
+#define XML_TOTAL_ELEMENTS 98
 #define ERROR_MESSAGE_LENGTH 200
 
 static struct {
@@ -161,7 +161,10 @@ static const xml_parser_element xml_elements[XML_TOTAL_ELEMENTS] = {
     { "change_resource_cost", xml_import_create_action, 0, "actions"},
     { "kill_walkers_in_area", xml_import_create_action, 0, "actions"},
     { "figures_in_area", xml_import_create_condition, 0, "conditions|group"},
-    { "send_warning", xml_import_create_action, 0, "actions"}
+    { "send_warning", xml_import_create_action, 0, "actions"},
+    { "add_decision", xml_import_create_action, 0, "actions"},
+    { "check_decision", xml_import_create_condition, 0, "conditions|group"},
+    { "check_decision_expired", xml_import_create_condition, 0, "conditions|group"},
 };
 
 static int xml_import_start_scenario_events(void)
@@ -541,6 +544,7 @@ static int xml_import_special_parse_attribute_with_resolved_type(xml_data_attrib
         case PARAMETER_TYPE_MONUMENT:
             return xml_import_special_parse_type(attr, resolved_type, target);
         case PARAMETER_TYPE_ROUTE_RESOURCE:
+        case PARAMETER_TYPE_DECISION:
             return xml_import_special_parse_number(attr, target);
         case PARAMETER_TYPE_BUILDING_COUNTING:
             return xml_import_special_parse_building_counting(attr, target);
