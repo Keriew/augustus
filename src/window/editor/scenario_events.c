@@ -398,13 +398,14 @@ static void copy_selected(void)
             event->actions.in_use);
         array_init(copied_event->condition_groups, SCENARIO_CONDITION_GROUPS_ARRAY_SIZE_STEP,
             event->condition_groups.constructor, event->condition_groups.in_use);
+        scenario_event_copy_set_from_another_file(0, -1);
+        scenario_event_copy_set_parameters(0, 0);
         for (unsigned int i = 0; i < event->actions.size; i++) {
             scenario_action_t *action;
             array_new_item(copied_event->actions, action);
             *action = *array_item(event->actions, i);
 
-            scenario_parameters_foreach_in_action(action, copy_formulas_action);
-            scenario_parameters_foreach_in_action(action, copy_texts_action);
+            scenario_parameters_foreach_in_action(action, copy_flexible_ids_action);
         }
 
         for (unsigned int i = 0; i < event->condition_groups.size; i++) {
@@ -419,8 +420,7 @@ static void copy_selected(void)
                 array_new_item(group->conditions, condition);
                 *condition = *array_item(original_group->conditions, j);
 
-                scenario_parameters_foreach_in_condition(condition, copy_formulas_condition);
-                scenario_parameters_foreach_in_condition(condition, copy_texts_condition);
+                scenario_parameters_foreach_in_condition(condition, copy_flexible_ids_condition);
             }
         }
         data.did_copy_events = 1;
@@ -445,13 +445,13 @@ static void paste_selected(void)
             copied_event->actions.in_use);
         array_init(event->condition_groups, SCENARIO_CONDITION_GROUPS_ARRAY_SIZE_STEP,
             copied_event->condition_groups.constructor, copied_event->condition_groups.in_use);
+        scenario_event_copy_set_parameters(1, 0);
         for (unsigned int i = 0; i < copied_event->actions.size; i++) {
             scenario_action_t *action;
             array_new_item(event->actions, action);
             *action = *array_item(copied_event->actions, i);
 
-            scenario_parameters_foreach_in_action(action, copy_formulas_action);
-            scenario_parameters_foreach_in_action(action, copy_texts_action);
+            scenario_parameters_foreach_in_action(action, copy_flexible_ids_action);
         }
 
         for (unsigned int i = 0; i < copied_event->condition_groups.size; i++) {
@@ -466,8 +466,7 @@ static void paste_selected(void)
                 array_new_item(group->conditions, condition);
                 *condition = *array_item(original_group->conditions, j);
 
-                scenario_parameters_foreach_in_condition(condition, copy_formulas_condition);
-                scenario_parameters_foreach_in_condition(condition, copy_texts_condition);
+                scenario_parameters_foreach_in_condition(condition, copy_flexible_ids_condition);
             }
         }
         scenario_events_assign_parent_single_event_ids(event);
