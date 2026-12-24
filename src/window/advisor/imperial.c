@@ -300,7 +300,10 @@ static void button_request(const grid_box_item *item)
 
         data.selected_decision_id = decision->id;
 
-        window_option_popup_show(TR_DIALOG_IMPERIAL_DECISION, scenario_text_parse_text(decision->text_ids[0]),
+        uint8_t *header_desc = calloc(1, MAX_SCENARIO_TEXT_LENGTH * 2);
+        string_copy(scenario_text_parse_text(decision->text_ids[0]), header_desc, MAX_SCENARIO_TEXT_LENGTH * 2);
+
+        window_option_popup_show(TR_DIALOG_IMPERIAL_DECISION, header_desc,
             options, num_options, select_option, 0, 0, OPTION_MENU_SMALL_ROW);
     } else {
         int status = city_request_get_status(index - data.total_decisions * (index || !city_request_has_troop_request()));
