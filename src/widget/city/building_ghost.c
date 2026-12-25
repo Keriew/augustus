@@ -521,29 +521,13 @@ static void draw_warehouse_desirability_range(const map_tile *tile)
         !(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range)) {
         return;
     }
-
-    const model_building *model = model_get_building(type);
-    int desirability_value = model->desirability_value;
-    int negative_range = 0;
-    if (desirability_value >= 0 || model->desirability_range == 0) {
-        return;
-    }
-
-    while (desirability_value < 0 && negative_range < model->desirability_range) {
-        desirability_value += model->desirability_step_size;
-        negative_range++;
-    }
-    if (negative_range == 0) {
-        return;
-    }
-
     int building_orientation = building_rotation_get_building_orientation(building_rotation_get_rotation());
     int loading_tile = building_rotation_get_corner(building_orientation);
-    int orientation_index = city_view_orientation() / 2;
-    int loading_grid_offset = tile->grid_offset + tile_grid_offset(orientation_index, loading_tile);
+    int orientation_map = city_view_orientation() / 2;
 
-    // The warehouse malus belongs to the loading corner, not to the whole 3x3 footprint.
-    city_view_foreach_tile_in_range(loading_grid_offset, 1, negative_range, draw_malus_range);
+    map_tile loading_area = *tile;
+    loading_area.grid_offset += tile_grid_offset(orientation_map, loading_tile);
+    draw_desirability_range(&loading_area, type, props->size);
 }
 
 static void draw_default(const map_tile *tile, int x_view, int y_view, building_type type)
