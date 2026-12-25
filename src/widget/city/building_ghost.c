@@ -513,6 +513,39 @@ static void draw_draggable_reservoir_desirability_range(const map_tile *tile)
     draw_desirability_range(&shifted_tile, type, 3);
 }
 
+static void draw_warehouse_desirability_range(const map_tile *tile)
+{
+    building_type type = BUILDING_WAREHOUSE;
+    const building_properties *props = building_properties_for_type(type);
+    if (!(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) &&
+        !(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range)) {
+        return;
+    }
+
+    const model_building *model = model_get_building(type);
+    int desirability_value = model->desirability_value;
+    int negative_range = 0;
+    if (desirability_value >= 0 || model->desirability_range == 0) {
+        return;
+    }
+
+    while (desirability_value < 0 && negative_range < model->desirability_range) {
+        desirability_value += model->desirability_step_size;
+        negative_range++;
+    }
+    if (negative_range == 0) {
+        return;
+    }
+
+    int building_orientation = building_rotation_get_building_orientation(building_rotation_get_rotation());
+    int loading_tile = building_rotation_get_corner(building_orientation);
+    int orientation_index = city_view_orientation() / 2;
+    int loading_grid_offset = tile->grid_offset + tile_grid_offset(orientation_index, loading_tile);
+
+    // The warehouse malus belongs to the loading corner, not to the whole 3x3 footprint.
+    city_view_foreach_tile_in_range(loading_grid_offset, 1, negative_range, draw_malus_range);
+}
+
 static void draw_default(const map_tile *tile, int x_view, int y_view, building_type type)
 {
     const building_properties *props = building_properties_for_type(type);
@@ -665,7 +698,7 @@ static void draw_second_reservoir_range(int x, int y, int grid_offset)
     if (!map_terrain_is(grid_offset, TERRAIN_RESERVOIR_RANGE) ||
         map_terrain_is(grid_offset, TERRAIN_WATER | TERRAIN_ROCK | TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP) ||
         (map_property_is_plaza_earthquake_or_overgrown_garden(grid_offset) &&
-        map_terrain_is(grid_offset, TERRAIN_ROAD | TERRAIN_GARDEN))) {
+            map_terrain_is(grid_offset, TERRAIN_ROAD | TERRAIN_GARDEN))) {
         image_draw(image_group(GROUP_TERRAIN_FLAT_TILE), x, y, color_mask, data.scale);
     }
 }
@@ -1612,15 +1645,15 @@ void city_building_ghost_draw(const map_tile *tile)
     city_view_get_selected_tile_pixels(&x, &y);
 
     const building_properties *props = building_properties_for_type(type);
-    if (type != BUILDING_DRAGGABLE_RESERVOIR &&
+    if (type == BUILDING_WAREHOUSE) {
+        draw_warehouse_desirability_range(tile);
+    } else if (type != BUILDING_DRAGGABLE_RESERVOIR &&
         ((config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) ||
         (config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range))) {
-        int building_size = type == BUILDING_WAREHOUSE ? 3 : props->size;
-
         if (type == BUILDING_HIPPODROME) {
             draw_hippodrome_desirability(tile);
         } else {
-            draw_desirability_range(tile, type, building_size);
+            draw_desirability_range(tile, type, props->size);
         }
     }
 
