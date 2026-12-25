@@ -499,6 +499,20 @@ static void draw_desirability_range(const map_tile *tile, building_type type, in
     }
 }
 
+static void draw_draggable_reservoir_desirability_range(const map_tile *tile)
+{
+    building_type type = BUILDING_DRAGGABLE_RESERVOIR;
+    const building_properties *props = building_properties_for_type(type);
+    if (!(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) &&
+        !(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range)) {
+        return;
+    }
+    map_tile shifted_tile = *tile;
+    int orientation_index = city_view_orientation() / 2;
+    shifted_tile.grid_offset += RESERVOIR_GRID_OFFSETS[orientation_index];
+    draw_desirability_range(&shifted_tile, type, 3);
+}
+
 static void draw_default(const map_tile *tile, int x_view, int y_view, building_type type)
 {
     const building_properties *props = building_properties_for_type(type);
@@ -647,12 +661,12 @@ static void draw_second_reservoir_range(int x, int y, int grid_offset)
             return;
         }
     }
-    color_t color_mask = data.reservoir_range.blocked ? COLOR_MASK_GRAY : COLOR_MASK_SOFT_WHITE;
+    color_t color_mask = data.reservoir_range.blocked ? COLOR_MASK_GRAY : COLOR_MASK_RESERVOIR_RANGE;
     if (!map_terrain_is(grid_offset, TERRAIN_RESERVOIR_RANGE) ||
         map_terrain_is(grid_offset, TERRAIN_WATER | TERRAIN_ROCK | TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP) ||
         (map_property_is_plaza_earthquake_or_overgrown_garden(grid_offset) &&
         map_terrain_is(grid_offset, TERRAIN_ROAD | TERRAIN_GARDEN))) {
-        image_draw(assets_lookup_image_id(ASSET_UI_RESERVOIR_RANGE), x, y, color_mask, data.scale);
+        image_draw(image_group(GROUP_TERRAIN_FLAT_TILE), x, y, color_mask, data.scale);
     }
 }
 
@@ -779,6 +793,7 @@ static void draw_draggable_reservoir(const map_tile *tile, int x, int y)
         city_view_foreach_tile_in_range(tile->grid_offset + RESERVOIR_GRID_OFFSETS[orientation_index], 3,
             map_water_supply_reservoir_radius(), draw_second_reservoir_range);
     }
+    draw_draggable_reservoir_desirability_range(tile);
     draw_single_reservoir(tile->grid_offset, x, y, color, has_water, drawing_two_reservoirs);
     if (!drawing_two_reservoirs) {
         draw_building_tiles(x, y, 9, blocked_tiles);
@@ -1597,34 +1612,13 @@ void city_building_ghost_draw(const map_tile *tile)
     city_view_get_selected_tile_pixels(&x, &y);
 
     const building_properties *props = building_properties_for_type(type);
-    if ((config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) ||
-        (config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range)) {
-        int building_size = (type == BUILDING_DRAGGABLE_RESERVOIR || type == BUILDING_WAREHOUSE) ? 3 : props->size;
+    if (type != BUILDING_DRAGGABLE_RESERVOIR &&
+        ((config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) ||
+        (config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range))) {
+        int building_size = type == BUILDING_WAREHOUSE ? 3 : props->size;
 
         if (type == BUILDING_HIPPODROME) {
             draw_hippodrome_desirability(tile);
-        } else if (type == BUILDING_DRAGGABLE_RESERVOIR) {
-            map_tile shifted_tile = *tile;
-            switch (city_view_orientation()) {
-                case DIR_0_TOP:
-                    shifted_tile.x -= 1;
-                    shifted_tile.y -= 1;
-                    break;
-                case DIR_2_RIGHT:
-                    shifted_tile.x += 1;
-                    shifted_tile.y -= 1;
-                    break;
-                case DIR_4_BOTTOM:
-                    shifted_tile.x += 1;
-                    shifted_tile.y += 1;
-                    break;
-                case DIR_6_LEFT:
-                    shifted_tile.x -= 1;
-                    shifted_tile.y += 1;
-                    break;
-            }
-            shifted_tile.grid_offset = map_grid_offset(shifted_tile.x, shifted_tile.y);
-            draw_desirability_range(&shifted_tile, type, building_size);
         } else {
             draw_desirability_range(tile, type, building_size);
         }
