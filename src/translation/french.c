@@ -2415,8 +2415,22 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Hauts-fonds"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Marécage"},
     {TR_PARAMETER_TERRAIN_BEACH, "Plage"},
+    {TR_ACTION_TYPE_ADD_DECISION, "Ajouter décision"},
+    {TR_PARAMETER_STEM, "Intitulé"},
+    {TR_PARAMETER_OPTION_1, "Option 1"},
+    {TR_PARAMETER_OPTION_2, "Option 2"},
+    {TR_PARAMETER_OPTION_3, "Option 3"},
+    {TR_PARAMETER_TIME_LEFT, "Temps restant"},
     {TR_DIALOG_RESET_DEFAULTS, "Réinitialiser"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Voulez-vous vraiment réinitialiser les réglages aux valeurs par défaut ?"},
+    {TR_DIALOG_IMPERIAL_DECISION, "Décision impériale"},
+    {TR_CONDITION_TYPE_DECISION_MADE, "Vérification décision prise"},
+    {TR_PARAMETER_TYPE_DECISION, "Décision"},
+    {TR_SELECT_DECISION_NOT_FOUND, "Décision non trouvée, erreur inattendue !"},
+    {TR_CONDITION_TYPE_DECISION_EXPIRED, "Décision a expirée"},
+    {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Décision impériale"},
+    {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "Une nouvelle décision est arrivée ! Vous devez faire un choix aussitôt que possible. Toutes les décisions sont consultables dans le Rapport sur l'Empereur à la suite des requêtes."},
+    {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "Délai décision"}
 };
 
 void translation_french(const translation_string **strings, int *num_strings)
