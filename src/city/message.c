@@ -360,6 +360,7 @@ message_advisor city_message_get_advisor(city_message_type message_type)
         case MESSAGE_SOLDIERS_STARVING:
         case MESSAGE_SOLDIERS_STARVING_NO_MESS_HALL:
         case MESSAGE_GLADIATOR_REVOLT:
+        case MESSAGE_IMPERIUM_SIEGE_ENGINES:
         case MESSAGE_GLADIATOR_REVOLT_FINISHED:
             return MESSAGE_ADVISOR_MILITARY;
 
@@ -381,6 +382,9 @@ message_advisor city_message_get_advisor(city_message_type message_type)
         case MESSAGE_GOVERNOR_RANK_CHANGE:
         case MESSAGE_IMPERIAL_DECISION:
         case MESSAGE_IMPERIUM_PROVINCE_DELIVERY:
+        case MESSAGE_IMPERIUM_PROVINCE_CRISIS:
+        case MESSAGE_IMPERIUM_PROVINCE_SAVED:
+        case MESSAGE_IMPERIUM_PROVINCE_PLUNDERED:
             return MESSAGE_ADVISOR_IMPERIAL;
 
         case MESSAGE_UNEMPLOYMENT:

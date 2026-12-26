@@ -1,6 +1,7 @@
 #include "enemy.h"
 
 #include "assets/assets.h"
+#include "building/building.h"
 #include "city/figures.h"
 #include "city/sound.h"
 #include "core/calc.h"
@@ -15,11 +16,16 @@
 #include "figure/properties.h"
 #include "figure/route.h"
 #include "figuretype/missile.h"
+#include "map/building.h"
 #include "map/figure.h"
+#include "map/grid.h"
+#include "map/terrain.h"
 #include "scenario/gladiator_revolt.h"
 #include "scenario/map.h"
 #include "sound/effect.h"
 #include "sound/speech.h"
+
+static int get_siege_target(const figure *f, int max_distance, map_point *tile);
 
 static void enemy_initial(figure *f, formation *m)
 {
@@ -56,7 +62,8 @@ static void enemy_initial(figure *f, formation *m)
         map_point tile = { 0, 0 };
         if (f->wait_ticks_missile > figure_properties_for_type(f->type)->missile_delay) {
             f->wait_ticks_missile = 0;
-            if (figure_combat_get_missile_target_for_enemy(f, 10, city_figures_soldiers() < 4, &tile)) {
+            if ((f->type == FIGURE_ENEMY_CATAPULT && get_siege_target(f, 10, &tile)) ||
+                figure_combat_get_missile_target_for_enemy(f, 10, city_figures_soldiers() < 4, &tile)) {
                 f->attack_image_offset = 1;
                 f->direction = calc_missile_shooter_direction(f->x, f->y, tile.x, tile.y);
             } else {
@@ -65,7 +72,8 @@ static void enemy_initial(figure *f, formation *m)
         }
         if (f->attack_image_offset) {
             figure_type missile_type;
-            switch (m->enemy_type) {
+            // Imperium: catapults always throw rocks, whatever army they belong to
+            switch (f->type == FIGURE_ENEMY_CATAPULT ? FIGURE_ENEMY_CATAPULT : (int) m->enemy_type) {
                 case ENEMY_4_GOTH:
                 case ENEMY_5_PERGAMUM:
                 case ENEMY_9_EGYPTIAN:
@@ -95,6 +103,43 @@ static void enemy_initial(figure *f, formation *m)
             }
         }
     }
+}
+
+/**
+ * Imperium: catapults look for the closest fortification (gatehouse, tower, wall) in range.
+ */
+static int get_siege_target(const figure *f, int max_distance, map_point *tile)
+{
+    int best_distance = max_distance + 1;
+    int best_priority = 0;
+    for (int y = f->y - max_distance; y <= f->y + max_distance; y++) {
+        for (int x = f->x - max_distance; x <= f->x + max_distance; x++) {
+            if (!map_grid_is_inside(x, y, 1)) {
+                continue;
+            }
+            int grid_offset = map_grid_offset(x, y);
+            int priority = 0;
+            if (map_terrain_is(grid_offset, TERRAIN_GATEHOUSE)) {
+                priority = 3;
+            } else if (map_terrain_is(grid_offset, TERRAIN_BUILDING) &&
+                building_get(map_building_at(grid_offset))->type == BUILDING_TOWER) {
+                priority = 2;
+            } else if (map_terrain_is(grid_offset, TERRAIN_WALL)) {
+                priority = 1;
+            }
+            if (!priority) {
+                continue;
+            }
+            int distance = calc_maximum_distance(f->x, f->y, x, y);
+            if (priority > best_priority || (priority == best_priority && distance < best_distance)) {
+                best_priority = priority;
+                best_distance = distance;
+                tile->x = x;
+                tile->y = y;
+            }
+        }
+    }
+    return best_priority > 0;
 }
 
 static void enemy_marching(figure *f, const formation *m)

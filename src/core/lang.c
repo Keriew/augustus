@@ -350,6 +350,30 @@ void load_augustus_messages(void)
     set_message_parameters(m, TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_DELIVERY,
         TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_DELIVERY, 0, MESSAGE_TYPE_GENERAL);
     i += 1;
+
+    // Imperium: MESSAGE_IMPERIUM_PROVINCE_CRISIS = 170
+    m = &data.message_entries[i];
+    set_message_parameters(m, TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_CRISIS,
+        TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_CRISIS, 1, MESSAGE_TYPE_GENERAL);
+    i += 1;
+
+    // Imperium: MESSAGE_IMPERIUM_PROVINCE_SAVED = 171
+    m = &data.message_entries[i];
+    set_message_parameters(m, TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_SAVED,
+        TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_SAVED, 0, MESSAGE_TYPE_GENERAL);
+    i += 1;
+
+    // Imperium: MESSAGE_IMPERIUM_PROVINCE_PLUNDERED = 172
+    m = &data.message_entries[i];
+    set_message_parameters(m, TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_PLUNDERED,
+        TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_PLUNDERED, 1, MESSAGE_TYPE_GENERAL);
+    i += 1;
+
+    // Imperium: MESSAGE_IMPERIUM_SIEGE_ENGINES = 173
+    m = &data.message_entries[i];
+    set_message_parameters(m, TR_IMPERIUM_MESSAGE_TITLE_SIEGE_ENGINES,
+        TR_IMPERIUM_MESSAGE_TEXT_SIEGE_ENGINES, 1, MESSAGE_TYPE_GENERAL);
+    i += 1;
   
 }
 

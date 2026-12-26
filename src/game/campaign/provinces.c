@@ -4,6 +4,7 @@
 #include "building/granary.h"
 #include "building/warehouse.h"
 #include "city/finance.h"
+#include "city/map.h"
 #include "city/message.h"
 #include "city/population.h"
 #include "core/buffer.h"
@@ -11,12 +12,19 @@
 #include "core/encoding.h"
 #include "core/file.h"
 #include "core/log.h"
+#include "core/random.h"
+#include "core/string.h"
 #include "core/xml_exporter.h"
 #include "core/xml_parser.h"
+#include "figure/action.h"
+#include "figure/figure.h"
 #include "figure/formation.h"
 #include "game/campaign.h"
 #include "game/time.h"
+#include "scenario/custom_variable.h"
+#include "scenario/event/controller.h"
 #include "scenario/property.h"
+#include "translation/translation.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +38,20 @@
 #define DELIVERY_INTERVAL_MONTHS 3
 #define TRIBUTE_POPULATION_DIVISOR 40
 #define DELIVERY_PRODUCTION_SHARE_PERCENT 25
+#define SOLDIERS_PER_RECRUIT 24
+#define MAX_RECRUITS_PER_DELIVERY 4
+
+#define CRISIS_CHANCE_PERCENT_PER_PROVINCE 4
+#define CRISIS_MAX_CHANCE_PERCENT 20
+#define CRISIS_MONTHS_TO_DECIDE 6
+#define CRISIS_PLUNDER_PERCENT 40
+#define CRISIS_SAVED_GROWTH_PERCENT 10
+#define CRISIS_TEXT_MAX 128
+
+static const uint8_t CRISIS_PROVINCE_VARIABLE[] = "imperium_crisis_province";
+static const uint8_t CRISIS_DECISION_VARIABLE[] = "imperium_crisis_decision";
+static const uint8_t CRISIS_GOLD_VARIABLE[] = "imperium_crisis_gold";
+static const uint8_t CRISIS_WEAPONS_VARIABLE[] = "imperium_crisis_weapons";
 
 typedef struct {
     char campaign[CAMPAIGN_NAME_MAX];
@@ -297,6 +319,32 @@ const campaign_province *campaign_provinces_get_active(int index)
     return 0;
 }
 
+int campaign_provinces_tribute_per_delivery(const campaign_province *province)
+{
+    return province->population / TRIBUTE_POPULATION_DIVISOR;
+}
+
+int campaign_provinces_goods_per_delivery(const campaign_province *province, resource_type resource)
+{
+    return province->production[resource] * DELIVERY_INTERVAL_MONTHS * DELIVERY_PRODUCTION_SHARE_PERCENT / 100;
+}
+
+int campaign_provinces_delivery_interval(void)
+{
+    return DELIVERY_INTERVAL_MONTHS;
+}
+
+int campaign_provinces_recruits_per_delivery(void)
+{
+    int soldiers = 0;
+    int num_provinces = campaign_provinces_count_active();
+    for (int i = 0; i < num_provinces; i++) {
+        soldiers += campaign_provinces_get_active(i)->soldiers;
+    }
+    int recruits = soldiers / SOLDIERS_PER_RECRUIT;
+    return recruits > MAX_RECRUITS_PER_DELIVERY ? MAX_RECRUITS_PER_DELIVERY : recruits;
+}
+
 static int deliver_goods(resource_type r, int loads)
 {
     int remaining = loads;
@@ -307,22 +355,53 @@ static int deliver_goods(resource_type r, int loads)
     return loads - remaining;
 }
 
-void campaign_provinces_update_monthly(void)
+static formation *find_legion_needing_soldiers(void)
 {
-    if (game_time_month() % DELIVERY_INTERVAL_MONTHS != 0) {
-        return;
+    for (int i = 1; i < formation_count(); i++) {
+        formation *m = formation_get(i);
+        if (m->in_use == 1 && m->is_legion && !m->in_distant_battle && !m->cursed_by_mars &&
+            m->legion_recruit_type != LEGION_RECRUIT_NONE && m->num_figures < m->max_figures) {
+            return m;
+        }
     }
+    return 0;
+}
+
+static int send_recruits(int recruits)
+{
+    const map_tile *entry = city_map_entry_point();
+    int sent = 0;
+    for (int i = 0; i < recruits; i++) {
+        formation *m = find_legion_needing_soldiers();
+        if (!m) {
+            break;
+        }
+        figure *f = figure_create(m->figure_type, entry->x, entry->y, DIR_0_TOP);
+        if (!f->id) {
+            break;
+        }
+        f->formation_id = m->id;
+        f->formation_at_rest = 1;
+        f->action_state = FIGURE_ACTION_81_SOLDIER_GOING_TO_FORT;
+        formation_calculate_figures();
+        if (m->num_figures >= m->max_figures) {
+            m->legion_recruit_type = LEGION_RECRUIT_NONE;
+        }
+        sent++;
+    }
+    return sent;
+}
+
+static void deliver(void)
+{
     int num_provinces = campaign_provinces_count_active();
-    if (!num_provinces) {
-        return;
-    }
     int tribute = 0;
-    int production[RESOURCE_MAX] = { 0 };
+    int goods[RESOURCE_MAX] = { 0 };
     for (int i = 0; i < num_provinces; i++) {
         const campaign_province *province = campaign_provinces_get_active(i);
-        tribute += province->population / TRIBUTE_POPULATION_DIVISOR;
+        tribute += campaign_provinces_tribute_per_delivery(province);
         for (resource_type r = RESOURCE_MIN; r < RESOURCE_MAX; r++) {
-            production[r] += province->production[r];
+            goods[r] += campaign_provinces_goods_per_delivery(province, r);
         }
     }
 
@@ -332,8 +411,7 @@ void campaign_provinces_update_monthly(void)
         delivered_anything = 1;
     }
     for (resource_type r = RESOURCE_MIN; r < RESOURCE_MAX; r++) {
-        data.pending_goods[r] +=
-            production[r] * DELIVERY_INTERVAL_MONTHS * DELIVERY_PRODUCTION_SHARE_PERCENT / 100;
+        data.pending_goods[r] += goods[r];
         int loads = data.pending_goods[r] / 100;
         if (loads <= 0) {
             continue;
@@ -343,7 +421,186 @@ void campaign_provinces_update_monthly(void)
             delivered_anything = 1;
         }
     }
+    if (send_recruits(campaign_provinces_recruits_per_delivery()) > 0) {
+        delivered_anything = 1;
+    }
     if (delivered_anything) {
         city_message_post(0, MESSAGE_IMPERIUM_PROVINCE_DELIVERY, tribute, 0);
+    }
+}
+
+/* Crisis: a province is threatened and asks the governor for help */
+
+static unsigned int get_variable(const uint8_t *name)
+{
+    unsigned int id = scenario_custom_variable_get_id_by_name(name);
+    if (!id) {
+        id = scenario_custom_variable_create(name, 0);
+    }
+    return id;
+}
+
+static int get_value(const uint8_t *name)
+{
+    unsigned int id = scenario_custom_variable_get_id_by_name(name);
+    return id ? scenario_custom_variable_get_value(id) : 0;
+}
+
+static void set_value(const uint8_t *name, int value)
+{
+    unsigned int id = get_variable(name);
+    if (id) {
+        scenario_custom_variable_set_value(id, value);
+    }
+}
+
+int campaign_provinces_crisis_scenario(void)
+{
+    // stored as scenario id + 1 so that 0 means "no crisis"
+    return get_value(CRISIS_PROVINCE_VARIABLE) - 1;
+}
+
+static uint8_t *append_text(uint8_t *dst, const uint8_t *src, const uint8_t *end)
+{
+    while (*src && dst < end - 1) {
+        *dst++ = *src++;
+    }
+    *dst = 0;
+    return dst;
+}
+
+static uint8_t *append_number(uint8_t *dst, int value, const uint8_t *end)
+{
+    uint8_t number[16];
+    string_from_int(number, value, 0);
+    return append_text(dst, number, end);
+}
+
+static unsigned int create_text(translation_key prefix, const char *name_utf8, int amount,
+    translation_key suffix)
+{
+    uint8_t text[CRISIS_TEXT_MAX];
+    const uint8_t *end = text + CRISIS_TEXT_MAX;
+    uint8_t *cursor = append_text(text, translation_for(prefix), end);
+    if (name_utf8) {
+        uint8_t name[PROVINCE_NAME_MAX];
+        encoding_from_utf8(name_utf8, name, PROVINCE_NAME_MAX);
+        cursor = append_text(cursor, name, end);
+    }
+    if (amount >= 0) {
+        cursor = append_number(cursor, amount, end);
+    }
+    if (suffix) {
+        append_text(cursor, translation_for(suffix), end);
+    }
+    return scenario_text_get_new(text);
+}
+
+static void start_crisis(void)
+{
+    int num_provinces = campaign_provinces_count_active();
+    int chance = num_provinces * CRISIS_CHANCE_PERCENT_PER_PROVINCE;
+    if (chance > CRISIS_MAX_CHANCE_PERCENT) {
+        chance = CRISIS_MAX_CHANCE_PERCENT;
+    }
+    if (random_between_from_stdlib(0, 100) >= chance) {
+        return;
+    }
+    const campaign_province *province = campaign_provinces_get_active(random_between_from_stdlib(0, num_provinces));
+    if (!province) {
+        return;
+    }
+    int gold = 200 + province->population / 10;
+    int weapons = 2 + province->soldiers / SOLDIERS_PER_RECRUIT;
+    if (weapons > 8) {
+        weapons = 8;
+    }
+
+    uint32_t text_ids[DECISION_MAX] = { 0 };
+    text_ids[DECISION_NOT_MADE] = create_text(TR_IMPERIUM_CRISIS_QUESTION, province->name, -1,
+        TR_IMPERIUM_CRISIS_QUESTION_END);
+    text_ids[DECISION_OPTION_1] = create_text(TR_IMPERIUM_CRISIS_OPTION_GOLD, 0, gold, TR_IMPERIUM_CRISIS_DENARII);
+    text_ids[DECISION_OPTION_2] = create_text(TR_IMPERIUM_CRISIS_OPTION_WEAPONS, 0, weapons,
+        TR_IMPERIUM_CRISIS_LOADS);
+    text_ids[DECISION_OPTION_3] = create_text(TR_IMPERIUM_CRISIS_OPTION_REFUSE, 0, -1, 0);
+    unsigned int decision_id = scenario_decision_get_new(text_ids, CRISIS_MONTHS_TO_DECIDE * 16);
+
+    set_value(CRISIS_PROVINCE_VARIABLE, province->scenario_id + 1);
+    set_value(CRISIS_DECISION_VARIABLE, (int) decision_id);
+    set_value(CRISIS_GOLD_VARIABLE, gold);
+    set_value(CRISIS_WEAPONS_VARIABLE, weapons);
+    city_message_post(1, MESSAGE_IMPERIUM_PROVINCE_CRISIS, 0, 0);
+}
+
+static void change_province(int scenario_id, int percent)
+{
+    province_record *record = find_record(game_campaign_get_name(), scenario_id);
+    if (!record) {
+        return;
+    }
+    record->province.population = record->province.population * (100 + percent) / 100;
+    record->province.soldiers = record->province.soldiers * (100 + percent) / 100;
+    for (resource_type r = RESOURCE_MIN; r < RESOURCE_MAX; r++) {
+        record->province.production[r] = record->province.production[r] * (100 + percent) / 100;
+    }
+    save_provinces();
+}
+
+static int try_send_help(scenario_decision_evaluation choice)
+{
+    if (choice == DECISION_OPTION_1) {
+        int gold = get_value(CRISIS_GOLD_VARIABLE);
+        if (city_finance_treasury() < gold) {
+            return 0;
+        }
+        city_finance_process_sundry(gold);
+        return 1;
+    }
+    if (choice == DECISION_OPTION_2) {
+        int weapons = get_value(CRISIS_WEAPONS_VARIABLE);
+        if (building_warehouses_count_available_resource(RESOURCE_WEAPONS, 0, 0) < weapons) {
+            return 0;
+        }
+        building_warehouses_remove_resource(RESOURCE_WEAPONS, weapons);
+        return 1;
+    }
+    return 0;
+}
+
+static void update_crisis(void)
+{
+    int province_scenario = campaign_provinces_crisis_scenario();
+    if (province_scenario < 0) {
+        start_crisis();
+        return;
+    }
+    unsigned int decision_id = (unsigned int) get_value(CRISIS_DECISION_VARIABLE);
+    if (!decision_id || decision_id >= (unsigned int) scenario_decision_count()) {
+        set_value(CRISIS_PROVINCE_VARIABLE, 0);
+        return;
+    }
+    scenario_decision_t *decision = scenario_decision_get(decision_id);
+    if (!decision || decision->decision == DECISION_NOT_MADE) {
+        return;
+    }
+    if (try_send_help(decision->decision)) {
+        change_province(province_scenario, CRISIS_SAVED_GROWTH_PERCENT);
+        city_message_post(1, MESSAGE_IMPERIUM_PROVINCE_SAVED, 0, 0);
+    } else {
+        change_province(province_scenario, -CRISIS_PLUNDER_PERCENT);
+        city_message_post(1, MESSAGE_IMPERIUM_PROVINCE_PLUNDERED, 0, 0);
+    }
+    set_value(CRISIS_PROVINCE_VARIABLE, 0);
+    set_value(CRISIS_DECISION_VARIABLE, 0);
+}
+
+void campaign_provinces_update_monthly(void)
+{
+    if (!campaign_provinces_count_active()) {
+        return;
+    }
+    update_crisis();
+    if (game_time_month() % DELIVERY_INTERVAL_MONTHS == 0) {
+        deliver();
     }
 }

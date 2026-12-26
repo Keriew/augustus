@@ -751,6 +751,7 @@ set(WINDOW_FILES
     ${PROJECT_SOURCE_DIR}/src/window/select_campaign.c
     ${PROJECT_SOURCE_DIR}/src/window/select_list.c
     ${PROJECT_SOURCE_DIR}/src/window/set_salary.c
+    ${PROJECT_SOURCE_DIR}/src/window/imperium_provinces.c
     ${PROJECT_SOURCE_DIR}/src/window/text_input.c
     ${PROJECT_SOURCE_DIR}/src/window/trade_ledger.c
     ${PROJECT_SOURCE_DIR}/src/window/trade_opened.c

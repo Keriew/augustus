@@ -33,7 +33,9 @@
 #define BUFFER_SIZE_FOR_24_FIGURES (BUFFER_SIZE_FOR_16_FIGURES + 2 * EXTRA_FIGURE_SLOTS)
 // Imperium: + equipment (u8), reserved (u8), equipment wear (u16)
 #define BUFFER_SIZE_WITH_EQUIPMENT (BUFFER_SIZE_FOR_24_FIGURES + 4)
-#define CURRENT_BUFFER_SIZE_PER_FORMATION BUFFER_SIZE_WITH_EQUIPMENT
+// Imperium: + general name (u8), general trait (u8), general experience (u16)
+#define BUFFER_SIZE_WITH_GENERAL (BUFFER_SIZE_WITH_EQUIPMENT + 4)
+#define CURRENT_BUFFER_SIZE_PER_FORMATION BUFFER_SIZE_WITH_GENERAL
 #define MAX_LEGIONS_REGALIA MAX_LEGIONS_TOTAL + 1 // +1 to keep indexing simple with 1 start
 
 static array(formation) formations;
@@ -137,6 +139,7 @@ formation *formation_create_legion(int building_id, figure_type type)
     m->layout = FORMATION_DOUBLE_LINE_1;
     m->morale = 50;
     m->equipment = LEGION_EQUIPMENT_MAX;
+    m->general_experience = 0;
     m->is_at_fort = 1;
     m->legion_id = data.num_legions + 1; // Legion ID starts at 1
     if (m->legion_id >= 20) {
@@ -146,6 +149,7 @@ formation *formation_create_legion(int building_id, figure_type type)
     m->x = m->standard_x = m->x_home = fort_ground->x; // home x = destination x = current x position of the legion = x of the fort
     m->y = m->standard_y = m->y_home = fort_ground->y;// home y = destination y = current y position of the legion = y of the fort
     m->target_formation_id = 0;
+    formation_legion_assign_general(m);
 
     data.num_legions++;
     if (m->id > (unsigned int) data.id_last_in_use) {
@@ -580,11 +584,12 @@ static void update_morale_for_mess_hall(void)
             max_morale -= city_data.mess_hall.food_stress_cumulative / 3;
         }
 
-        // Imperium: badly equipped soldiers lose confidence
+        // Imperium: badly equipped soldiers lose confidence, an inspiring general raises it
         max_morale -= formation_legion_equipment_morale_penalty(f);
+        max_morale += formation_legion_general_morale_bonus(f);
 
         // apply
-        f->mess_hall_max_morale_modifier = calc_bound(max_morale, -30, 15);
+        f->mess_hall_max_morale_modifier = calc_bound(max_morale, -30, 30);
     }
 }
 
@@ -978,6 +983,9 @@ void formations_save_state(buffer *buf, buffer *totals)
         buffer_write_u8(buf, f->equipment);
         buffer_write_u8(buf, 0); // reserved
         buffer_write_u16(buf, f->equipment_wear);
+        buffer_write_u8(buf, f->general_name_id);
+        buffer_write_u8(buf, f->general_trait);
+        buffer_write_u16(buf, f->general_experience);
     }
     buffer_write_i32(totals, data.id_last_in_use);
     buffer_write_i32(totals, data.id_last_legion);
@@ -1106,6 +1114,16 @@ void formations_load_state(buffer *buf, buffer *totals, int version)
             f->equipment = LEGION_EQUIPMENT_MAX;
             f->equipment_wear = 0;
         }
+        if (formation_buf_size >= BUFFER_SIZE_WITH_GENERAL) {
+            f->general_name_id = buffer_read_u8(buf);
+            f->general_trait = buffer_read_u8(buf);
+            f->general_experience = buffer_read_u16(buf);
+            expected_buf_size = BUFFER_SIZE_WITH_GENERAL;
+        } else {
+            f->general_name_id = 0;
+            f->general_trait = 0;
+            f->general_experience = 0;
+        }
         if (formation_buf_size > expected_buf_size) {
             buffer_skip(buf, formation_buf_size - expected_buf_size);
         }
@@ -1123,6 +1141,14 @@ void formations_load_state(buffer *buf, buffer *totals, int version)
         formation *f = array_item(formations, i);
         if (f->target_formation_id >= formations.size) {
             f->target_formation_id = 0;
+        }
+    }
+
+    // Imperium: legions from older saves get a general
+    for (unsigned int i = 1; i < formations.size; i++) {
+        formation *f = array_item(formations, i);
+        if (f->in_use && f->is_legion && !f->general_name_id) {
+            formation_legion_assign_general(f);
         }
     }
 }

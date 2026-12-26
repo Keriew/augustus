@@ -6,6 +6,7 @@
 #include "city/military.h"
 #include "city/warning.h"
 #include "core/calc.h"
+#include "core/random.h"
 #include "figure/enemy_army.h"
 #include "figure/figure.h"
 #include "figure/route.h"
@@ -495,10 +496,18 @@ int formation_legion_equipment_morale_penalty(const formation *m)
     return (LEGION_EQUIPMENT_MAX / 2 - m->equipment) / 5;
 }
 
-void formation_legion_record_equipment_wear(formation *m)
+#define GENERAL_MAX_EXPERIENCE 60000
+
+void formation_legion_record_combat_hit(formation *m)
 {
-    if (m->is_legion && m->equipment_wear < EQUIPMENT_MAX_WEAR_COUNTER) {
+    if (!m->is_legion) {
+        return;
+    }
+    if (m->equipment_wear < EQUIPMENT_MAX_WEAR_COUNTER) {
         m->equipment_wear++;
+    }
+    if (m->general_experience < GENERAL_MAX_EXPERIENCE) {
+        m->general_experience++;
     }
 }
 
@@ -529,6 +538,10 @@ void formation_legion_update_equipment_monthly(void)
         if (!m->is_at_fort) {
             wear += EQUIPMENT_WEAR_DEPLOYED_MONTHLY;
         }
+        if (m->general_trait == GENERAL_TRAIT_QUARTERMASTER) {
+            // a quartermaster reduces wear by 25% per rank
+            wear = wear * (4 - formation_legion_general_rank(m)) / 4;
+        }
         m->equipment = calc_bound(m->equipment - wear, 0, LEGION_EQUIPMENT_MAX);
 
         if (m->is_at_fort && m->num_figures > 0 && m->equipment < LEGION_EQUIPMENT_MAX &&
@@ -536,4 +549,88 @@ void formation_legion_update_equipment_monthly(void)
             m->equipment = calc_bound(m->equipment + EQUIPMENT_PER_WEAPON_LOAD, 0, LEGION_EQUIPMENT_MAX);
         }
     }
+}
+
+/* Imperium: legion generals */
+
+#define GENERAL_EXPERIENCE_LEGATE 200
+#define GENERAL_EXPERIENCE_IMPERATOR 1000
+
+static const char *GENERAL_NAMES[] = {
+    "Gaius Marius", "Lucius Sulla", "Gnaeus Pompeius", "Marcus Agrippa", "Titus Labienus",
+    "Quintus Sertorius", "Publius Ventidius", "Gnaeus Agricola", "Lucius Quietus", "Aulus Plautius",
+    "Quintus Fabius", "Publius Scipio", "Lucius Paullus", "Marcus Marcellus", "Gaius Suetonius",
+    "Sextus Julius", "Titus Flavius", "Gnaeus Corbulo", "Drusus Nero", "Marcus Antonius",
+    "Decimus Brutus", "Quintus Cerialis", "Gaius Fabricius", "Manius Curius"
+};
+#define NUM_GENERAL_NAMES ((int) (sizeof(GENERAL_NAMES) / sizeof(GENERAL_NAMES[0])))
+
+static int general_name_in_use(int name_id, const formation *except)
+{
+    for (int i = 1; i < formation_count(); i++) {
+        const formation *m = formation_get(i);
+        if (m != except && m->in_use && m->is_legion && m->general_name_id == name_id) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void formation_legion_assign_general(formation *m)
+{
+    int name_id = random_between_from_stdlib(0, NUM_GENERAL_NAMES) + 1;
+    for (int tries = 0; tries < NUM_GENERAL_NAMES && general_name_in_use(name_id, m); tries++) {
+        name_id = name_id % NUM_GENERAL_NAMES + 1;
+    }
+    m->general_name_id = name_id;
+    m->general_trait = random_between_from_stdlib(0, GENERAL_TRAIT_MAX);
+    m->general_experience = 0;
+}
+
+int formation_legion_general_rank(const formation *m)
+{
+    if (!m->is_legion || !m->general_name_id) {
+        return 0;
+    }
+    if (m->general_experience >= GENERAL_EXPERIENCE_IMPERATOR) {
+        return 3;
+    }
+    if (m->general_experience >= GENERAL_EXPERIENCE_LEGATE) {
+        return 2;
+    }
+    return 1;
+}
+
+const uint8_t *formation_legion_general_name(const formation *m)
+{
+    if (m->general_name_id < 1 || m->general_name_id > NUM_GENERAL_NAMES) {
+        return (const uint8_t *) "";
+    }
+    // the names are plain ASCII, which every game encoding can show as-is
+    return (const uint8_t *) GENERAL_NAMES[m->general_name_id - 1];
+}
+
+int formation_legion_general_attack_bonus(const formation *m, const figure *opponent)
+{
+    int rank = formation_legion_general_rank(m);
+    if (!rank) {
+        return 0;
+    }
+    if (m->general_trait == GENERAL_TRAIT_TACTICIAN && m->is_halted) {
+        return rank;
+    }
+    if (m->general_trait == GENERAL_TRAIT_SIEGE_EXPERT && opponent->type == FIGURE_ENEMY_CATAPULT) {
+        return 4 * rank;
+    }
+    return 0;
+}
+
+int formation_legion_general_defense_bonus(const formation *m)
+{
+    return m->general_trait == GENERAL_TRAIT_DEFENDER ? formation_legion_general_rank(m) : 0;
+}
+
+int formation_legion_general_morale_bonus(const formation *m)
+{
+    return m->general_trait == GENERAL_TRAIT_INSPIRING ? 5 * formation_legion_general_rank(m) : 0;
 }

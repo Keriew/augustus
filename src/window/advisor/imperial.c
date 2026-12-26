@@ -10,6 +10,7 @@
 #include "core/lang.h"
 #include "core/string.h"
 #include "empire/city.h"
+#include "game/campaign.h"
 #include "figure/formation_legion.h"
 #include "graphics/button.h"
 #include "graphics/generic_button.h"
@@ -26,6 +27,7 @@
 #include "window/donate_to_city.h"
 #include "window/empire.h"
 #include "window/gift_to_emperor.h"
+#include "window/imperium_provinces.h"
 #include "window/option_popup.h"
 #include "window/popup_dialog.h"
 #include "window/resource_settings.h"
@@ -38,6 +40,7 @@
 static void button_donate_to_city(const generic_button *button);
 static void button_set_salary(const generic_button *button);
 static void button_gift_to_emperor(const generic_button *button);
+static void button_provinces(const generic_button *button);
 
 static void button_request(const grid_box_item *item);
 static void button_request_resource(const grid_box_item *item);
@@ -47,7 +50,8 @@ static void draw_request(const grid_box_item *item);
 static generic_button imperial_buttons[] = {
     {320, 367, 250, 20, button_donate_to_city},
     {70, 393, 500, 20, button_set_salary},
-    {320, 341, 250, 20, button_gift_to_emperor}
+    {320, 341, 250, 20, button_gift_to_emperor},
+    {460, 14, 150, 20, button_provinces}
 };
 
 static grid_box_type request_buttons = {
@@ -181,7 +185,8 @@ static int draw_background(void)
     outer_panel_draw(0, 0, 40, ADVISOR_HEIGHT);
     image_draw(image_group(GROUP_ADVISOR_ICONS) + 2, 10, 10, COLOR_MASK_NONE, SCALE_NONE);
 
-    text_draw_ellipsized(scenario_player_name(), 60, 12, 564, FONT_LARGE_BLACK, 0);
+    // Imperium: leave room for the provinces button in campaigns
+    text_draw_ellipsized(scenario_player_name(), 60, 12, game_campaign_is_active() ? 390 : 564, FONT_LARGE_BLACK, 0);
 
     int width = lang_text_draw(52, 0, 60, 44, FONT_NORMAL_BLACK);
     text_draw_number(city_rating_favor(), '@', " ", 60 + width, 44, FONT_NORMAL_BLACK, 0);
@@ -215,6 +220,11 @@ static void draw_foreground(void)
     button_border_draw(320, 341, 250, 20, data.focus_button_id == 3);
     lang_text_draw_centered(52, 49, 320, 346, 250, FONT_NORMAL_WHITE);
 
+    if (game_campaign_is_active()) {
+        button_border_draw(460, 14, 150, 20, data.focus_button_id == 4);
+        text_draw_centered(translation_for(TR_IMPERIUM_PROVINCES_BUTTON), 460, 19, 150, FONT_NORMAL_BLACK, 0);
+    }
+
     grid_box_draw(&request_buttons);
     if (!(data.total_requests + data.total_decisions)) {
         lang_text_draw_multiline(52, 21, 64, 160, 512, FONT_NORMAL_WHITE);
@@ -223,7 +233,8 @@ static void draw_foreground(void)
 
 static int handle_mouse(const mouse *m)
 {
-    if (generic_buttons_handle_mouse(m, 0, 0, imperial_buttons, 3, &data.focus_button_id)) {
+    if (generic_buttons_handle_mouse(m, 0, 0, imperial_buttons, game_campaign_is_active() ? 4 : 3,
+        &data.focus_button_id)) {
         return 1;
     }
     return grid_box_handle_input(&request_buttons, m, 1);
@@ -242,6 +253,11 @@ static void button_set_salary(const generic_button *button)
 static void button_gift_to_emperor(const generic_button *button)
 {
     window_gift_to_emperor_show();
+}
+
+static void button_provinces(const generic_button *button)
+{
+    window_imperium_provinces_show();
 }
 
 static void confirm_nothing(int accepted, int checked)

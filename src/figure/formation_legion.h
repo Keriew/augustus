@@ -2,6 +2,7 @@
 #define FIGURE_FORMATION_LEGION_H
 
 #include "building/building.h"
+#include "figure/figure.h"
 #include "figure/formation.h"
 #include "map/point.h"
 
@@ -66,14 +67,46 @@ int formation_legion_equipment_defense_penalty(const formation *m);
 int formation_legion_equipment_morale_penalty(const formation *m);
 
 /**
- * Records a combat hit (dealt or taken) that wears down the legion's equipment.
+ * Records a combat hit (dealt or taken): wears down the legion's equipment and gives its general experience.
  */
-void formation_legion_record_equipment_wear(formation *m);
+void formation_legion_record_combat_hit(formation *m);
 
 /**
  * Monthly update: legions in the field wear down their equipment,
  * legions at their fort are resupplied with weapons from the barracks.
  */
 void formation_legion_update_equipment_monthly(void);
+
+/* Imperium: legion generals */
+
+/**
+ * Gives the legion a new general with a random name and trait.
+ */
+void formation_legion_assign_general(formation *m);
+
+/**
+ * Rank of the legion's general: 1 = tribune, 2 = legate, 3 = imperator. 0 if the formation has no general.
+ */
+int formation_legion_general_rank(const formation *m);
+
+/**
+ * Name of the legion's general.
+ */
+const uint8_t *formation_legion_general_name(const formation *m);
+
+/**
+ * Melee attack bonus of a legion soldier against the given opponent.
+ */
+int formation_legion_general_attack_bonus(const formation *m, const figure *opponent);
+
+/**
+ * Defense bonus of a legion soldier.
+ */
+int formation_legion_general_defense_bonus(const formation *m);
+
+/**
+ * Maximum morale bonus of a legion.
+ */
+int formation_legion_general_morale_bonus(const formation *m);
 
 #endif // FIGURE_FORMATION_LEGION_H
