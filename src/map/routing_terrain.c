@@ -120,11 +120,10 @@ void map_routing_update_land_citizen(void)
                 terrain_land_citizen.items[grid_offset] = CITIZEN_1_HIGHWAY;
             } else if (terrain & (TERRAIN_RUBBLE | TERRAIN_ACCESS_RAMP | TERRAIN_GARDEN)) {
                 terrain_land_citizen.items[grid_offset] = CITIZEN_2_PASSABLE_TERRAIN;
-            } else if (terrain & TERRAIN_BEACH) {
-                // beach is walkable (even over water: a sandbank), but roads, aqueducts and walls cannot be built on it
-                terrain_land_citizen.items[grid_offset] = CITIZEN_2_PASSABLE_TERRAIN;
-            } else if (terrain & TERRAIN_HILL) {
-                terrain_land_citizen.items[grid_offset] = CITIZEN_2_PASSABLE_TERRAIN; // walkable, but nothing can be built on it
+            } else if (terrain & (TERRAIN_BEACH | TERRAIN_HILL)) {
+                // Not CITIZEN_2_PASSABLE_TERRAIN: walkers that prefer roads would treat it as a road and
+                // favour it over clear terrain. A beach is walkable even over water (a sandbank).
+                terrain_land_citizen.items[grid_offset] = CITIZEN_3_SLOW_TERRAIN;
             } else if (terrain & TERRAIN_AQUEDUCT) {
                 terrain_land_citizen.items[grid_offset] = get_land_type_citizen_aqueduct(grid_offset);
             }  else if (terrain & (TERRAIN_BUILDING | TERRAIN_GATEHOUSE)) {

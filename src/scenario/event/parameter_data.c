@@ -839,6 +839,7 @@ static special_attribute_mapping_t special_attribute_mappings_terrain[] =
     {.type = PARAMETER_TYPE_TERRAIN,            .text = "Shallows",         .value = TERRAIN_SHALLOW_WATER, .key = TR_PARAMETER_TERRAIN_SHALLOW_WATER },
     {.type = PARAMETER_TYPE_TERRAIN,            .text = "Marshland",        .value = TERRAIN_MARSHLAND,     .key = TR_PARAMETER_TERRAIN_MARSHLAND },
     {.type = PARAMETER_TYPE_TERRAIN,            .text = "Beach",            .value = TERRAIN_BEACH,         .key = TR_PARAMETER_TERRAIN_BEACH },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Hills",            .value = TERRAIN_HILL,          .key = TR_PARAMETER_TERRAIN_HILLS },
 };
 
 special_attribute_mapping_t special_attribute_mappings_data_type[] =

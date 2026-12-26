@@ -2434,6 +2434,7 @@ static translation_string all_strings[] = {
     {TR_EDITOR_TOOL_HILLS, "Hills"},
     {TR_TERRAIN_HILLS, "Hills"},
     {TR_TERRAIN_HILLS_DESC, "Rolling hills, or sand dunes in the desert. Walkers can cross them, although the climb slows them down, but nothing can be built on their slopes."},
+    {TR_PARAMETER_TERRAIN_HILLS, "Hills"},
 };
 
 void translation_english(const translation_string **strings, int *num_strings)

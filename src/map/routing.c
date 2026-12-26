@@ -390,6 +390,7 @@ static int callback_calc_distance_build_road(int next_offset, int dist, int dire
             }
             break;
         case CITIZEN_2_PASSABLE_TERRAIN: // rubble, garden, access ramp
+        case CITIZEN_3_SLOW_TERRAIN: // beach, hill
             blocked = 1;
             break;
         case CITIZEN_N1_BLOCKED: // non-empty land
@@ -420,6 +421,7 @@ static int callback_calc_distance_build_aqueduct(int next_offset, int dist, int 
     switch (terrain_land_citizen.items[next_offset]) {
         case CITIZEN_N3_AQUEDUCT:
         case CITIZEN_2_PASSABLE_TERRAIN: // rubble, garden, access ramp
+        case CITIZEN_3_SLOW_TERRAIN: // beach, hill
             blocked = 1;
             break;
         case CITIZEN_N1_BLOCKED: // non-empty land
@@ -466,8 +468,9 @@ static int can_place_initial_road_or_aqueduct(int grid_offset, int is_aqueduct)
             }
         }
         return 0;
-    } else if (terrain_land_citizen.items[grid_offset] == CITIZEN_2_PASSABLE_TERRAIN) {
-        // rubble, access ramp, garden
+    } else if (terrain_land_citizen.items[grid_offset] == CITIZEN_2_PASSABLE_TERRAIN ||
+        terrain_land_citizen.items[grid_offset] == CITIZEN_3_SLOW_TERRAIN) {
+        // rubble, access ramp, garden, beach, hill
         return 0;
     } else if (terrain_land_citizen.items[grid_offset] == CITIZEN_N3_AQUEDUCT) {
         if (is_aqueduct) {
