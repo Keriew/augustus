@@ -82,7 +82,7 @@ static int export_attribute_resource(xml_data_attribute_t *attr, int target)
         return 0;
     }
 
-    const char *resource_name = target ? resource_get_data(target)->xml_attr_name : "architect";
+    const char *resource_name = target ? resource_get_data(target)->xml_attr_name : "architects";
     char resource_name_to_use[50];
 
     const char *next = strchr(resource_name, '|');
@@ -119,6 +119,34 @@ static int export_attribute_custom_variable(xml_data_attribute_t *attr, int targ
         name = string_from_ascii("ERROR_NO_VARIABLE_NAME_GIVEN");
     }
     xml_exporter_add_attribute_encoded_text(attr->name, name);
+    return 1;
+}
+
+// Text ids change on import, so a decision is referenced
+// by the position of its add_decision action in the file
+static int export_attribute_decision(int stem_text_id)
+{
+    int count = 0;
+    int event_count = scenario_events_get_count();
+    for (int i = 0; i < event_count; i++) {
+        scenario_event_t *event = scenario_event_get(i);
+        if (event->state == EVENT_STATE_UNDEFINED) {
+            continue;
+        }
+        for (unsigned int j = 0; j < event->actions.size; j++) {
+            scenario_action_t *action = array_item(event->actions, j);
+            if (action->type != ACTION_TYPE_ADD_DECISION) {
+                continue;
+            }
+            count++;
+            if (action->parameter1 == stem_text_id) {
+                xml_exporter_add_attribute_int("decision_number", count);
+                return 1;
+            }
+        }
+    }
+    // no action creates this decision: 0 keeps the condition unfulfilled
+    xml_exporter_add_attribute_int("decision_number", 0);
     return 1;
 }
 
@@ -170,7 +198,6 @@ static int export_parse_attribute_with_resolved_type(xml_data_attribute_t *attr,
         case PARAMETER_TYPE_CITY:
             return export_attribute_future_city(attr, target);
         case PARAMETER_TYPE_REQUEST:
-        case PARAMETER_TYPE_DECISION:
         case PARAMETER_TYPE_MIN_MAX_NUMBER:
         case PARAMETER_TYPE_NUMBER:
         case PARAMETER_TYPE_GRID_SLICE:
@@ -187,6 +214,8 @@ static int export_parse_attribute_with_resolved_type(xml_data_attribute_t *attr,
             return export_attribute_custom_message(attr, target);
         case PARAMETER_TYPE_CUSTOM_VARIABLE:
             return export_attribute_custom_variable(attr, target);
+        case PARAMETER_TYPE_DECISION:
+            return export_attribute_decision(target);
         case PARAMETER_TYPE_FORMULA:
         {
             if (!attr->name) {
