@@ -418,6 +418,11 @@ void window_building_draw_legion_info(building_info_context *c)
     }
 
     text_draw(translation_for(hunger_text), c->x_offset + 290, c->y_offset + 140, FONT_NORMAL_BLACK, 0);
+    // Imperium: equipment
+    text_draw(translation_for(TR_IMPERIUM_LEGION_EQUIPMENT),
+        c->x_offset + 100, c->y_offset + 160, FONT_NORMAL_BLACK, 0);
+    text_draw_percentage(m->equipment, c->x_offset + 290, c->y_offset + 160,
+        m->equipment < LEGION_EQUIPMENT_MAX / 2 ? FONT_NORMAL_RED : FONT_NORMAL_BLACK);
     // food warnings
     if (m->mess_hall_max_morale_modifier < -20) {
         text_draw_centered(translation_for(TR_BUILDING_LEGION_FOOD_WARNING_2),

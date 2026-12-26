@@ -344,6 +344,12 @@ void load_augustus_messages(void)
         TR_CITY_MESSAGE_TEXT_NEW_DECISION, 0, MESSAGE_TYPE_IMPERIAL_DECISION);
     m->video.text = (uint8_t *) "smk/Urgent_message2.smk";
     i += 1;
+
+    // Imperium: MESSAGE_IMPERIUM_PROVINCE_DELIVERY = 169
+    m = &data.message_entries[i];
+    set_message_parameters(m, TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_DELIVERY,
+        TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_DELIVERY, 0, MESSAGE_TYPE_GENERAL);
+    i += 1;
   
 }
 

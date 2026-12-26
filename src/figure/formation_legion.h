@@ -47,4 +47,33 @@ void formation_legion_update(void);
 
 void formation_legion_decrease_damage(void);
 
+/* Imperium: legion equipment (supply) */
+
+/**
+ * Scales an attack value of a legion soldier by the legion's equipment.
+ * Non-legion formations are not affected.
+ */
+int formation_legion_equipment_adjust_attack(const formation *m, int attack);
+
+/**
+ * Defense malus (0-2) of a legion soldier because of worn equipment.
+ */
+int formation_legion_equipment_defense_penalty(const formation *m);
+
+/**
+ * Maximum morale malus (0-10) of a legion because of worn equipment.
+ */
+int formation_legion_equipment_morale_penalty(const formation *m);
+
+/**
+ * Records a combat hit (dealt or taken) that wears down the legion's equipment.
+ */
+void formation_legion_record_equipment_wear(formation *m);
+
+/**
+ * Monthly update: legions in the field wear down their equipment,
+ * legions at their fort are resupplied with weapons from the barracks.
+ */
+void formation_legion_update_equipment_monthly(void);
+
 #endif // FIGURE_FORMATION_LEGION_H

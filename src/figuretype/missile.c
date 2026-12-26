@@ -4,6 +4,7 @@
 #include "city/view.h"
 #include "core/image.h"
 #include "figure/formation.h"
+#include "figure/formation_legion.h"
 #include "figure/movement.h"
 #include "figure/properties.h"
 #include "figure/sound.h"
@@ -130,10 +131,16 @@ static void missile_hit_target(figure *f, int target_id, figure_type legionary_t
     figure *target = figure_get(target_id);
     const figure_properties *target_props = figure_properties_for_type(target->type);
     int max_damage = target_props->max_damage;
+    // for missiles: building_id contains the figure who shot it
+    int shooter_formation_id = figure_get(f->building_id)->formation_id;
+    formation *shooter_formation = formation_get(shooter_formation_id);
     int damage_inflicted =
-        figure_properties_for_type(f->type)->missile_attack_value -
+        formation_legion_equipment_adjust_attack(shooter_formation,
+            figure_properties_for_type(f->type)->missile_attack_value) -
         target_props->missile_defense_value;
     formation *m = formation_get(target->formation_id);
+    // Imperium: worn equipment weakens legion defense
+    damage_inflicted += formation_legion_equipment_defense_penalty(m);
     // Archer and javelin defense bonus
     if ((target->type == FIGURE_FORT_ARCHER || target->type == FIGURE_FORT_JAVELIN) &&
         (m->layout == FORMATION_SINGLE_LINE_1 || m->layout == FORMATION_SINGLE_LINE_2)) {
@@ -156,9 +163,9 @@ static void missile_hit_target(figure *f, int target_id, figure_type legionary_t
         formation_update_morale_after_death(m);
     }
     f->state = FIGURE_STATE_DEAD;
-    // for missiles: building_id contains the figure who shot it
-    int missile_formation = figure_get(f->building_id)->formation_id;
-    formation_record_missile_attack(m, missile_formation);
+    formation_legion_record_equipment_wear(shooter_formation);
+    formation_legion_record_equipment_wear(m);
+    formation_record_missile_attack(m, shooter_formation_id);
 }
 
 void figure_arrow_action(figure *f)

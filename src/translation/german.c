@@ -2478,6 +2478,9 @@ static translation_string all_strings[] = {
     {TR_CALL_ALL_LEGIONS, "Alle Legionen wiederaufstellen"},
     {TR_DIALOG_RESET_DEFAULTS, "Zurücksetzen"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Sind Sie sicher?"},
+    {TR_IMPERIUM_LEGION_EQUIPMENT, "Ausrüstung"},
+    {TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_DELIVERY, "Lieferung aus Ihren Provinzen"},
+    {TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_DELIVERY, "Die Städte, die Sie früher in dieser Kampagne regiert haben, sind Ihnen treu geblieben. Sie haben Tribut an Ihre Schatzkammer und einen Teil ihrer Produktion an Ihre Lagerhäuser und Kornspeicher geschickt. Waren kommen nur dort an, wo Ihre Lager sie annehmen."},
 };
 
 void translation_german(const translation_string **strings, int *num_strings)
