@@ -2431,7 +2431,9 @@ static translation_string all_strings[] = {
     {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Imperial decision"},
     {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "A new decision has arrived! You're now tasked with deciding as soon as possible. All decisions can be found in the imperial advisor alongside requests."},
     {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "to decide"},
-    {TR_IMPERIUM_LEGION_EQUIPMENT, "Equipment"}
+    {TR_IMPERIUM_LEGION_EQUIPMENT, "Equipment"},
+    {TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_DELIVERY, "Shipment from your provinces"},
+    {TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_DELIVERY, "The cities you governed earlier in this campaign remain loyal to you. They have sent tribute to your treasury and a share of their production to your warehouses and granaries. Goods arrive only where your storage accepts them."}
 };
 
 void translation_english(const translation_string **strings, int *num_strings)

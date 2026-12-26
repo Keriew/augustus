@@ -10,6 +10,7 @@
 #include "core/encoding.h"
 #include "core/image_group.h"
 #include "game/campaign.h"
+#include "game/campaign/provinces.h"
 #include "game/mission.h"
 #include "game/settings.h"
 #include "game/state.h"
@@ -282,6 +283,9 @@ static void draw_foreground(void)
 
 static void advance_to_next_mission(void)
 {
+    // Imperium: the won city becomes a province that supplies later missions
+    campaign_provinces_archive_current_city();
+
     const campaign_mission_info *mission_info = game_campaign_get_current_mission(scenario_campaign_mission());
 
     if (mission_info && mission_info->next_rank != CAMPAIGN_NO_RANK) {

@@ -466,6 +466,7 @@ set(GAME_FILES
     ${PROJECT_SOURCE_DIR}/src/game/campaign/mission.c
     ${PROJECT_SOURCE_DIR}/src/game/campaign/original.c
     ${PROJECT_SOURCE_DIR}/src/game/campaign/player_data.c
+    ${PROJECT_SOURCE_DIR}/src/game/campaign/provinces.c
     ${PROJECT_SOURCE_DIR}/src/game/campaign/xml.c
     ${PROJECT_SOURCE_DIR}/src/game/animation.c
     ${PROJECT_SOURCE_DIR}/src/game/cheats.c

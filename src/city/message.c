@@ -380,6 +380,7 @@ message_advisor city_message_get_advisor(city_message_type message_type)
         case MESSAGE_CAESAR_ANGER:
         case MESSAGE_GOVERNOR_RANK_CHANGE:
         case MESSAGE_IMPERIAL_DECISION:
+        case MESSAGE_IMPERIUM_PROVINCE_DELIVERY:
             return MESSAGE_ADVISOR_IMPERIAL;
 
         case MESSAGE_UNEMPLOYMENT:
