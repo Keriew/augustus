@@ -4,8 +4,14 @@
 #include "core/buffer.h"
 #include "figure/type.h"
 
-#define MAX_LEGIONS 6
-#define MAX_FORMATION_FIGURES 16
+// Imperium: base number of legions (original: 6). The Grand Temple of Mars adds 4 more.
+#define MAX_LEGIONS 8
+// Hard cap on legions: there are only 20 legion standards and names.
+#define MAX_LEGIONS_TOTAL 20
+// Imperium: soldiers per formation (original: 16).
+#define MAX_FORMATION_FIGURES 24
+// Figure slots stored inline in the original formation save layout.
+#define ORIGINAL_MAX_FORMATION_FIGURES 16
 
 #define NATIVE_FORMATION 0
 
