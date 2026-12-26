@@ -46,4 +46,29 @@ int campaign_provinces_count_active(void);
  */
 const campaign_province *campaign_provinces_get_active(int index);
 
+/**
+ * Tribute in denarii that a province sends every delivery.
+ */
+int campaign_provinces_tribute_per_delivery(const campaign_province *province);
+
+/**
+ * Goods of a resource that a province sends every delivery, in hundredths of a cart load.
+ */
+int campaign_provinces_goods_per_delivery(const campaign_province *province, resource_type resource);
+
+/**
+ * Number of veteran soldiers all active provinces send every delivery to fill up legions.
+ */
+int campaign_provinces_recruits_per_delivery(void);
+
+/**
+ * Months between two deliveries.
+ */
+int campaign_provinces_delivery_interval(void);
+
+/**
+ * Returns the scenario id of the province that currently asks for help, or -1 if there is no crisis.
+ */
+int campaign_provinces_crisis_scenario(void);
+
 #endif // GAME_CAMPAIGN_PROVINCES_H

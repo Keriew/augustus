@@ -2433,7 +2433,32 @@ static translation_string all_strings[] = {
     {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "to decide"},
     {TR_IMPERIUM_LEGION_EQUIPMENT, "Equipment"},
     {TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_DELIVERY, "Shipment from your provinces"},
-    {TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_DELIVERY, "The cities you governed earlier in this campaign remain loyal to you. They have sent tribute to your treasury and a share of their production to your warehouses and granaries. Goods arrive only where your storage accepts them."}
+    {TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_DELIVERY, "The cities you governed earlier in this campaign remain loyal to you. They have sent tribute to your treasury a share of their production to your warehouses and granaries, and veterans to fill up your legions. Goods arrive only where your storage accepts them."},
+    {TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_CRISIS, "A province asks for help"},
+    {TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_CRISIS, "Barbarians threaten one of your provinces! Its governors ask for gold or weapons to defend themselves. Decide in the imperial advisor what you send. If you refuse or wait too long, the province will be plundered and send you much less."},
+    {TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_SAVED, "Province saved"},
+    {TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_SAVED, "Thanks to your help, the province drove off the barbarians. Grateful settlers are moving there, and it will send you more from now on."},
+    {TR_IMPERIUM_MESSAGE_TITLE_PROVINCE_PLUNDERED, "Province plundered"},
+    {TR_IMPERIUM_MESSAGE_TEXT_PROVINCE_PLUNDERED, "No help arrived in time. Barbarians plundered the province, many people fled and workshops burned down. It will send you much less from now on."},
+    {TR_IMPERIUM_CRISIS_QUESTION, "Barbarians threaten the province "},
+    {TR_IMPERIUM_CRISIS_QUESTION_END, "! What do you send?"},
+    {TR_IMPERIUM_CRISIS_OPTION_GOLD, "Send gold: "},
+    {TR_IMPERIUM_CRISIS_DENARII, " Dn"},
+    {TR_IMPERIUM_CRISIS_OPTION_WEAPONS, "Send weapons from your warehouses: "},
+    {TR_IMPERIUM_CRISIS_LOADS, " loads"},
+    {TR_IMPERIUM_CRISIS_OPTION_REFUSE, "Refuse: the province must defend itself"},
+    {TR_IMPERIUM_PROVINCES_BUTTON, "Provinces"},
+    {TR_IMPERIUM_PROVINCES_TITLE, "Your provinces"},
+    {TR_IMPERIUM_PROVINCES_NONE, "You have no provinces yet. When you win a mission of this campaign, the city you built becomes a province and supplies your next cities with tribute, goods and veterans."},
+    {TR_IMPERIUM_PROVINCES_NAME, "Province"},
+    {TR_IMPERIUM_PROVINCES_POPULATION, "People"},
+    {TR_IMPERIUM_PROVINCES_SOLDIERS, "Soldiers"},
+    {TR_IMPERIUM_PROVINCES_TRIBUTE, "Tribute"},
+    {TR_IMPERIUM_PROVINCES_GOODS, "Goods per shipment"},
+    {TR_IMPERIUM_PROVINCES_IN_CRISIS, "Threatened! See requests"},
+    {TR_IMPERIUM_PROVINCES_INTERVAL, "Shipment every "},
+    {TR_IMPERIUM_PROVINCES_VETERANS, " months, veterans per shipment: "},
+    {TR_IMPERIUM_PROVINCES_CLOSE, "Close"}
 };
 
 void translation_english(const translation_string **strings, int *num_strings)
