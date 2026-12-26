@@ -12,6 +12,7 @@
 #include "city/labor.h"
 #include "city/military.h"
 #include "city/population.h"
+#include "city/resource.h"
 #include "city/ratings.h"
 #include "core/random.h"
 #include "empire/city.h"
@@ -394,7 +395,7 @@ int scenario_condition_type_request_is_ongoing_met(const scenario_condition_t *c
 
 int scenario_condition_type_resource_storage_available_met(const scenario_condition_t *condition)
 {
-    int resource = condition->parameter1;
+    int resource = city_resource_resolve_random(condition->parameter1);
     int comparison = condition->parameter2;
     int value = scenario_formula_evaluate_formula(condition->parameter3);
     storage_types storage_type = condition->parameter4;
@@ -424,7 +425,7 @@ int scenario_condition_type_resource_storage_available_met(const scenario_condit
 
 int scenario_condition_type_resource_stored_count_met(const scenario_condition_t *condition)
 {
-    int resource = condition->parameter1;
+    int resource = city_resource_resolve_random(condition->parameter1);
     int comparison = condition->parameter2;
     int value = scenario_formula_evaluate_formula(condition->parameter3);
     storage_types storage_type = condition->parameter4;
@@ -558,7 +559,7 @@ int scenario_condition_type_trade_route_price_met(const scenario_condition_t *co
 
 int scenario_condition_type_trade_sell_price_met(const scenario_condition_t *condition)
 {
-    int resource = condition->parameter1;
+    int resource = city_resource_resolve_random(condition->parameter1);
     int comparison = condition->parameter2;
     int value = scenario_formula_evaluate_formula(condition->parameter3);
 

@@ -1583,6 +1583,22 @@ static uint8_t *translation_for_request_value(int value, uint8_t *result_text, i
     }
     cursor = string_copy(string_from_ascii(" "), cursor, *maxlength);
     *maxlength -= 1;
+    if (request->resource == RESOURCE_RANDOM) {
+        cursor = string_copy(translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM), cursor, *maxlength);
+        return cursor;
+    }
+    if (request->resource == RESOURCE_RANDOM_FOOD) {
+        cursor = string_copy(translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD), cursor, *maxlength);
+        return cursor;
+    }
+    if (request->resource == RESOURCE_RANDOM_RAW_MATERIAL) {
+        cursor = string_copy(translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL), cursor, *maxlength);
+        return cursor;
+    }
+    if (request->resource == RESOURCE_RANDOM_GOODS) {
+        cursor = string_copy(translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS), cursor, *maxlength);
+        return cursor;
+    }
     cursor = string_copy(resource_get_data(request->resource)->text, cursor, *maxlength);
 
     return cursor;
@@ -1647,6 +1663,22 @@ void scenario_events_parameter_data_get_display_string_for_value(parameter_type 
         case PARAMETER_TYPE_RESOURCE:
         case PARAMETER_TYPE_RESOURCE_ALL:
         {
+            if (value == RESOURCE_RANDOM) {
+                result_text = string_copy(translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM), result_text, maxlength);
+                return;
+            }
+            if (value == RESOURCE_RANDOM_FOOD) {
+                result_text = string_copy(translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD), result_text, maxlength);
+                return;
+            }
+            if (value == RESOURCE_RANDOM_RAW_MATERIAL) {
+                result_text = string_copy(translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL), result_text, maxlength);
+                return;
+            }
+            if (value == RESOURCE_RANDOM_GOODS) {
+                result_text = string_copy(translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS), result_text, maxlength);
+                return;
+            }
             const uint8_t *text = resource_get_data(value)->text;
             result_text = string_copy(text, result_text, maxlength);
             return;

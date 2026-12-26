@@ -17,6 +17,7 @@
 #include "city/trade_policy.h"
 #include "core/calc.h"
 #include "core/config.h"
+#include "core/random.h"
 #include "empire/city.h"
 #include "figure/figure.h"
 #include "figure/formation.h"
@@ -375,6 +376,37 @@ int city_resource_available_by_events(resource_type r)
     }
 
     return 0;
+}
+
+resource_type city_resource_resolve_random(resource_type resource)
+{
+    if (resource != RESOURCE_RANDOM && resource != RESOURCE_RANDOM_FOOD &&
+        resource != RESOURCE_RANDOM_RAW_MATERIAL && resource != RESOURCE_RANDOM_GOODS) {
+        return resource;
+    }
+
+    city_resource_determine_available(1);
+    const resource_list *potential_resources = city_resource_get_potential();
+    resource_type candidates[RESOURCE_MAX];
+    unsigned int candidate_count = 0;
+
+    for (unsigned int i = 0; i < potential_resources->size; i++) {
+        resource_type candidate = potential_resources->items[i];
+        if (!resource_is_storable(candidate)) {
+            continue;
+        }
+        if (resource == RESOURCE_RANDOM ||
+            (resource == RESOURCE_RANDOM_FOOD && resource_is_food(candidate)) ||
+            (resource == RESOURCE_RANDOM_RAW_MATERIAL && resource_is_raw_material(candidate)) ||
+            (resource == RESOURCE_RANDOM_GOODS && !resource_is_food(candidate) && !resource_is_raw_material(candidate))) {
+            candidates[candidate_count++] = candidate;
+        }
+    }
+
+    if (!candidate_count) {
+        return RESOURCE_NONE;
+    }
+    return candidates[random_from_stdlib() % candidate_count];
 }
 
 void city_resource_determine_available(int storable_only)

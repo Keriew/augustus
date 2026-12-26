@@ -77,9 +77,31 @@ static int export_attribute_route(xml_data_attribute_t *attr, int target)
 
 static int export_attribute_resource(xml_data_attribute_t *attr, int target)
 {
-    if (target < RESOURCE_NONE || target > RESOURCE_ALL) {
+    if (target < RESOURCE_NONE || target > RESOURCE_RANDOM_GOODS) {
         log_exporting_error("Error while exporting resource.");
         return 0;
+    }
+
+    const char *random_resource_name = 0;
+    switch (target) {
+        case RESOURCE_RANDOM:
+            random_resource_name = "random";
+            break;
+        case RESOURCE_RANDOM_FOOD:
+            random_resource_name = "random_food";
+            break;
+        case RESOURCE_RANDOM_RAW_MATERIAL:
+            random_resource_name = "random_raw_material";
+            break;
+        case RESOURCE_RANDOM_GOODS:
+            random_resource_name = "random_goods";
+            break;
+        default:
+            break;
+    }
+    if (random_resource_name) {
+        xml_exporter_add_attribute_text(attr->name, random_resource_name);
+        return 1;
     }
 
     const char *resource_name = target ? resource_get_data(target)->xml_attr_name : "architect";
@@ -95,6 +117,20 @@ static int export_attribute_resource(xml_data_attribute_t *attr, int target)
         resource_name = resource_name_to_use;
     }
     xml_exporter_add_attribute_text(attr->name, resource_name);
+    return 1;
+}
+
+static int export_attribute_monument_resource(xml_data_attribute_t *attr, int target)
+{
+    if (target == RESOURCE_NONE) {
+        xml_exporter_add_attribute_text(attr->name, "architect");
+        return 1;
+    }
+    if (target < RESOURCE_MIN || target >= RESOURCE_MAX) {
+        log_exporting_error("Error while exporting monument resource.");
+        return 0;
+    }
+    xml_exporter_add_attribute_text(attr->name, resource_get_data(target)->xml_attr_name);
     return 1;
 }
 
@@ -179,8 +215,9 @@ static int export_parse_attribute_with_resolved_type(xml_data_attribute_t *attr,
             return export_attribute_number(attr, target);
         case PARAMETER_TYPE_RESOURCE:
         case PARAMETER_TYPE_RESOURCE_ALL:
-        case PARAMETER_TYPE_RESOURCE_MONUMENT:
             return export_attribute_resource(attr, target);
+        case PARAMETER_TYPE_RESOURCE_MONUMENT:
+            return export_attribute_monument_resource(attr, target);
         case PARAMETER_TYPE_ROUTE:
             return export_attribute_route(attr, target);
         case PARAMETER_TYPE_CUSTOM_MESSAGE:

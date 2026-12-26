@@ -73,7 +73,7 @@ static struct {
     unsigned int formula_index;
     scenario_condition_t *condition;
     scenario_condition_data_t *xml_info;
-    resource_type available_resources[RESOURCE_MAX];
+    resource_type available_resources[RESOURCE_RANDOM_GOODS + 1];
 } data;
 
 static uint8_t *translation_for_param_value(parameter_type type, int value)
@@ -354,7 +354,7 @@ static void set_resource_value(int value)
 
 static void resource_selection(const generic_button *button)
 {
-    static const uint8_t *resource_texts[RESOURCE_MAX];
+    static const uint8_t *resource_texts[RESOURCE_MAX + 4];
     int total_resources = 0;
     for (resource_type resource = RESOURCE_MIN; resource < RESOURCE_MAX; resource++) {
         if (!resource_is_storable(resource)) {
@@ -364,6 +364,14 @@ static void resource_selection(const generic_button *button)
         data.available_resources[total_resources] = resource;
         total_resources++;
     }
+    resource_texts[total_resources] = translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM);
+    data.available_resources[total_resources++] = RESOURCE_RANDOM;
+    resource_texts[total_resources] = translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD);
+    data.available_resources[total_resources++] = RESOURCE_RANDOM_FOOD;
+    resource_texts[total_resources] = translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL);
+    data.available_resources[total_resources++] = RESOURCE_RANDOM_RAW_MATERIAL;
+    resource_texts[total_resources] = translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS);
+    data.available_resources[total_resources++] = RESOURCE_RANDOM_GOODS;
     window_select_list_show_text(screen_dialog_offset_x(), screen_dialog_offset_y(), button,
         resource_texts, total_resources, set_resource_value);
 }

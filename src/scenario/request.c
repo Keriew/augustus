@@ -19,7 +19,7 @@
 
 #define REQUESTS_ARRAY_SIZE_STEP 16
 
-#define REQUESTS_STRUCT_SIZE_CURRENT (7 * sizeof(int16_t) + 5 * sizeof(uint16_t) + 6 * sizeof(uint8_t))
+#define REQUESTS_STRUCT_SIZE_CURRENT (8 * sizeof(int16_t) + 5 * sizeof(uint16_t) + 6 * sizeof(uint8_t))
 
 static array(scenario_request) requests;
 
@@ -27,6 +27,7 @@ static void new_request(scenario_request *request, unsigned int index)
 {
     request->id = index;
     request->resource = REQUESTS_DEFAULT_RESOURCE;
+    request->random_resource = RESOURCE_NONE;
     request->amount.min = REQUESTS_DEFAULT_AMOUNT_MIN;
     request->amount.max = REQUESTS_DEFAULT_AMOUNT_MAX;
     request->deadline_years = REQUESTS_DEFAULT_DEADLINE_YEARS;
@@ -41,8 +42,24 @@ static int request_in_use(const scenario_request *request)
     return request->resource != RESOURCE_NONE;
 }
 
+static int request_resource_is_random(resource_type resource)
+{
+    return resource >= RESOURCE_RANDOM && resource <= RESOURCE_RANDOM_GOODS;
+}
+
 static void make_request_visible_and_send_message(scenario_request *request)
 {
+    if (request->random_resource == RESOURCE_NONE && request_resource_is_random(request->resource)) {
+        request->random_resource = request->resource;
+    }
+    if (request->random_resource != RESOURCE_NONE) {
+        resource_type resolved_resource = city_resource_resolve_random(request->random_resource);
+        if (resolved_resource == RESOURCE_NONE) {
+            log_error("Could not select a random resource for emperor request.", 0, 0);
+            return;
+        }
+        request->resource = resolved_resource;
+    }
     request->visible = 1;
     request->amount.requested = random_between_from_stdlib(request->amount.min, request->amount.max);
     int config_setting = config_get(CONFIG_GP_CH_STORAGE_REQUESTS_RESPECT_MAINTAIN);
@@ -209,6 +226,15 @@ void scenario_request_process(void)
 void scenario_request_dispatch(int id)
 {
     scenario_request *request = array_item(requests, id);
+    if (request_resource_is_random(request->resource)) {
+        request->random_resource = request->resource;
+        resource_type resolved_resource = city_resource_resolve_random(request->resource);
+        if (resolved_resource == RESOURCE_NONE) {
+            log_error("Could not select a random resource for emperor request dispatch.", 0, 0);
+            return;
+        }
+        request->resource = resolved_resource;
+    }
     if (request->state == REQUEST_STATE_NORMAL) {
         request->state = REQUEST_STATE_DISPATCHED;
     } else {
@@ -241,7 +267,16 @@ const scenario_request *scenario_request_get(int id)
 void scenario_request_update(const scenario_request *request)
 {
     scenario_request *base_request = array_item(requests, request->id);
+    int previous_resource = base_request->resource;
+    int previous_random_resource = base_request->random_resource;
     *base_request = *request;
+    if (request_resource_is_random(base_request->resource)) {
+        base_request->random_resource = base_request->resource;
+    } else if (base_request->resource != previous_resource && base_request->resource < RESOURCE_RANDOM) {
+        base_request->random_resource = RESOURCE_NONE;
+    } else if (previous_random_resource != RESOURCE_NONE) {
+        base_request->random_resource = previous_random_resource;
+    }
     array_trim(requests);
 }
 
@@ -258,6 +293,9 @@ void scenario_request_remap_resource(void)
     array_foreach(requests, request)
     {
         request->resource = resource_remap(request->resource);
+        if (request->random_resource != RESOURCE_NONE) {
+            request->random_resource = resource_remap(request->random_resource);
+        }
     }
 }
 
@@ -401,6 +439,7 @@ static void request_save(buffer *list, const scenario_request *request)
     buffer_write_i16(list, request->repeat.times);
     buffer_write_u16(list, request->repeat.interval.min);
     buffer_write_u16(list, request->repeat.interval.max);
+    buffer_write_i16(list, request->random_resource);
 }
 
 void scenario_request_save_state(buffer *list)
@@ -449,6 +488,11 @@ static void request_load(buffer *list, scenario_request *request, int version)
         request->repeat.times = 0;
         request->repeat.interval.min = 0;
         request->repeat.interval.max = 0;
+    }
+    if (version > SCENARIO_LAST_NO_RANDOM_RESOURCES) {
+        request->random_resource = resource_remap(buffer_read_i16(list));
+    } else {
+        request->random_resource = RESOURCE_NONE;
     }
 }
 
