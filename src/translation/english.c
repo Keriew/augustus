@@ -2458,7 +2458,23 @@ static translation_string all_strings[] = {
     {TR_IMPERIUM_PROVINCES_IN_CRISIS, "Threatened! See requests"},
     {TR_IMPERIUM_PROVINCES_INTERVAL, "Shipment every "},
     {TR_IMPERIUM_PROVINCES_VETERANS, " months, veterans per shipment: "},
-    {TR_IMPERIUM_PROVINCES_CLOSE, "Close"}
+    {TR_IMPERIUM_PROVINCES_CLOSE, "Close"},
+    {TR_IMPERIUM_MESSAGE_TITLE_SIEGE_ENGINES, "Siege engines sighted"},
+    {TR_IMPERIUM_MESSAGE_TEXT_SIEGE_ENGINES, "The enemy knows your city is fortified and brings catapults. They throw rocks at gatehouses, towers and walls from a distance and will break through them. Attack the catapults with your legions before your defences fall."},
+    {TR_IMPERIUM_GENERAL, "General: "},
+    {TR_IMPERIUM_GENERAL_TRAIT_TACTICIAN, "Tactician"},
+    {TR_IMPERIUM_GENERAL_TRAIT_DEFENDER, "Defender"},
+    {TR_IMPERIUM_GENERAL_TRAIT_QUARTERMASTER, "Quartermaster"},
+    {TR_IMPERIUM_GENERAL_TRAIT_INSPIRING, "Inspiring"},
+    {TR_IMPERIUM_GENERAL_TRAIT_SIEGE_EXPERT, "Siege expert"},
+    {TR_IMPERIUM_GENERAL_RANK_1, "Tribune"},
+    {TR_IMPERIUM_GENERAL_RANK_2, "Legate"},
+    {TR_IMPERIUM_GENERAL_RANK_3, "Imperator"},
+    {TR_IMPERIUM_GENERAL_EFFECT_TACTICIAN, "Stronger attack while the legion holds its formation"},
+    {TR_IMPERIUM_GENERAL_EFFECT_DEFENDER, "Soldiers are harder to wound"},
+    {TR_IMPERIUM_GENERAL_EFFECT_QUARTERMASTER, "Equipment wears down more slowly"},
+    {TR_IMPERIUM_GENERAL_EFFECT_INSPIRING, "Higher maximum morale"},
+    {TR_IMPERIUM_GENERAL_EFFECT_SIEGE_EXPERT, "Destroys enemy catapults quickly"}
 };
 
 void translation_english(const translation_string **strings, int *num_strings)

@@ -193,6 +193,35 @@ static void set_next_route_tile_direction(figure *f)
     }
 }
 
+int figure_movement_enemy_max_damage(int grid_offset)
+{
+    if (!map_routing_is_destroyable(grid_offset)) {
+        return 0;
+    }
+    switch (map_routing_get_destroyable(grid_offset)) {
+        case DESTROYABLE_BUILDING:
+            switch (building_get(map_building_at(grid_offset))->type) {
+                case BUILDING_PALISADE:
+                case BUILDING_PALISADE_GATE:
+                case BUILDING_WATCHTOWER:
+                    return PALISADE_HP;
+                default:
+                    return BUILDING_HP;
+            }
+        case DESTROYABLE_AQUEDUCT_GARDEN:
+            if (map_terrain_is(grid_offset, TERRAIN_ACCESS_RAMP | TERRAIN_RUBBLE)) {
+                return 0;
+            }
+            return BUILDING_HP;
+        case DESTROYABLE_WALL:
+            return WALL_HP;
+        case DESTROYABLE_GATEHOUSE:
+            return GATEHOUSE_HP;
+        default:
+            return 0;
+    }
+}
+
 static void advance_route_tile(figure *f, int roaming_enabled)
 {
     if (f->direction >= 8) {
@@ -208,37 +237,8 @@ static void advance_route_tile(figure *f, int roaming_enabled)
         if (!map_routing_noncitizen_is_passable(target_grid_offset)) {
             f->direction = DIR_FIGURE_REROUTE;
         } else if (map_routing_is_destroyable(target_grid_offset)) {
-            int cause_damage = 1;
-            int max_damage = 0;
-            switch (map_routing_get_destroyable(target_grid_offset)) {
-                case DESTROYABLE_BUILDING:
-                {
-                    switch (b->type) {
-                        case BUILDING_PALISADE:
-                        case BUILDING_PALISADE_GATE:
-                        case BUILDING_WATCHTOWER:
-                            max_damage = PALISADE_HP;
-                            break;
-                        default:
-                            max_damage = BUILDING_HP;
-                            break;
-                    }
-                    break;
-                }
-                case DESTROYABLE_AQUEDUCT_GARDEN:
-                    if (map_terrain_is(target_grid_offset, TERRAIN_ACCESS_RAMP | TERRAIN_RUBBLE)) {
-                        cause_damage = 0;
-                    } else {
-                        max_damage = BUILDING_HP;
-                    }
-                    break;
-                case DESTROYABLE_WALL:
-                    max_damage = WALL_HP;
-                    break;
-                case DESTROYABLE_GATEHOUSE:
-                    max_damage = GATEHOUSE_HP;
-                    break;
-            }
+            int max_damage = figure_movement_enemy_max_damage(target_grid_offset);
+            int cause_damage = max_damage > 0;
             if (cause_damage) {
                 f->attack_direction = f->direction;
                 f->direction = DIR_FIGURE_ATTACK;

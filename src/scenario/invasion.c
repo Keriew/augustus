@@ -1,5 +1,6 @@
 #include "invasion.h"
 
+#include "building/count.h"
 #include "building/destruction.h"
 #include "core/array.h"
 #include "city/emperor.h"
@@ -315,6 +316,44 @@ static void determine_formations(int num_soldiers, int *num_formations, int sold
     }
 }
 
+// Imperium: sieges - armies bring catapults against fortified cities
+#define SIEGE_MIN_ARMY_SIZE 8
+#define SIEGE_SOLDIERS_PER_CATAPULT 20
+#define SIEGE_MAX_CATAPULTS 3
+
+static int city_fortifications(void)
+{
+    return building_count_active(BUILDING_GATEHOUSE) + building_count_active(BUILDING_TOWER) +
+        building_count_active(BUILDING_PALISADE_GATE) + building_count_active(BUILDING_WATCHTOWER);
+}
+
+static void spawn_siege_engines(int enemy_type, int amount, int x, int y, int orientation,
+    formation_attack_enum attack_type, int invasion_id, int seq)
+{
+    // local uprisings do not bring siege engines
+    if (enemy_type == ENEMY_0_BARBARIAN || amount < SIEGE_MIN_ARMY_SIZE || !city_fortifications()) {
+        return;
+    }
+    int catapults = calc_bound(amount / SIEGE_SOLDIERS_PER_CATAPULT, 1, SIEGE_MAX_CATAPULTS);
+    int formation_id = formation_create_enemy(FIGURE_ENEMY_CATAPULT, x, y,
+        ENEMY_PROPERTIES[enemy_type].formation_layout, orientation,
+        enemy_type, attack_type, invasion_id, data.last_internal_invasion_id);
+    if (formation_id <= 0) {
+        return;
+    }
+    for (int i = 0; i < catapults; i++) {
+        figure *f = figure_create(FIGURE_ENEMY_CATAPULT, x, y, orientation);
+        f->faction_id = 0;
+        f->is_friendly = 0;
+        f->action_state = FIGURE_ACTION_151_ENEMY_INITIAL;
+        f->wait_ticks = 200 * seq + 10 * i + 10;
+        f->formation_id = formation_id;
+        f->name = figure_name_get(FIGURE_ENEMY_CATAPULT, enemy_type);
+        f->is_ghost = 1;
+    }
+    city_message_post(1, MESSAGE_IMPERIUM_SIEGE_ENGINES, 0, 0);
+}
+
 static int start_invasion(int enemy_type, int amount, int invasion_point, formation_attack_enum attack_type, int invasion_id)
 {
     if (game_cheat_disabled_invasions()) { // invasions disabled 
@@ -455,6 +494,7 @@ static int start_invasion(int enemy_type, int amount, int invasion_point, format
             seq++;
         }
     }
+    spawn_siege_engines(enemy_type, amount, x, y, orientation, attack_type, invasion_id, seq);
     return grid_offset;
 }
 

@@ -16,6 +16,16 @@
 // Imperium: legion equipment (supply). 100 = fully equipped.
 #define LEGION_EQUIPMENT_MAX 100
 
+// Imperium: legion generals
+typedef enum {
+    GENERAL_TRAIT_TACTICIAN = 0,
+    GENERAL_TRAIT_DEFENDER = 1,
+    GENERAL_TRAIT_QUARTERMASTER = 2,
+    GENERAL_TRAIT_INSPIRING = 3,
+    GENERAL_TRAIT_SIEGE_EXPERT = 4,
+    GENERAL_TRAIT_MAX = 5
+} general_trait;
+
 #define NATIVE_FORMATION 0
 
 enum {
@@ -129,6 +139,9 @@ typedef struct {
     int legion_name_group; //text id for the group
     int equipment; /**< Imperium: equipment condition, 0 - LEGION_EQUIPMENT_MAX */
     int equipment_wear; /**< Imperium: combat hits since the last monthly equipment update */
+    int general_name_id; /**< Imperium: general of the legion, 1-based index into the name list, 0 = none */
+    int general_trait; /**< Imperium: general_trait */
+    int general_experience; /**< Imperium: combat hits under this general */
 
     /* Enemy-related */
     int enemy_type;

@@ -2506,6 +2506,22 @@ static translation_string all_strings[] = {
     {TR_IMPERIUM_PROVINCES_INTERVAL, "Lieferung alle "},
     {TR_IMPERIUM_PROVINCES_VETERANS, " Monate, Veteranen pro Lieferung: "},
     {TR_IMPERIUM_PROVINCES_CLOSE, "Schließen"},
+    {TR_IMPERIUM_MESSAGE_TITLE_SIEGE_ENGINES, "Belagerungsgerät gesichtet"},
+    {TR_IMPERIUM_MESSAGE_TEXT_SIEGE_ENGINES, "Der Feind weiss, dass Ihre Stadt befestigt ist, und bringt Katapulte mit. Sie werfen aus der Ferne Steine auf Torhäuser, Türme und Mauern und brechen durch sie hindurch. Greifen Sie die Katapulte mit Ihren Legionen an, bevor Ihre Verteidigung fällt."},
+    {TR_IMPERIUM_GENERAL, "General: "},
+    {TR_IMPERIUM_GENERAL_TRAIT_TACTICIAN, "Taktiker"},
+    {TR_IMPERIUM_GENERAL_TRAIT_DEFENDER, "Verteidiger"},
+    {TR_IMPERIUM_GENERAL_TRAIT_QUARTERMASTER, "Quartiermeister"},
+    {TR_IMPERIUM_GENERAL_TRAIT_INSPIRING, "Mitreissend"},
+    {TR_IMPERIUM_GENERAL_TRAIT_SIEGE_EXPERT, "Belagerungsexperte"},
+    {TR_IMPERIUM_GENERAL_RANK_1, "Tribun"},
+    {TR_IMPERIUM_GENERAL_RANK_2, "Legat"},
+    {TR_IMPERIUM_GENERAL_RANK_3, "Feldherr"},
+    {TR_IMPERIUM_GENERAL_EFFECT_TACTICIAN, "Stärkerer Angriff, solange die Legion ihre Formation hält"},
+    {TR_IMPERIUM_GENERAL_EFFECT_DEFENDER, "Soldaten sind schwerer zu verwunden"},
+    {TR_IMPERIUM_GENERAL_EFFECT_QUARTERMASTER, "Ausrüstung nutzt sich langsamer ab"},
+    {TR_IMPERIUM_GENERAL_EFFECT_INSPIRING, "Höhere maximale Moral"},
+    {TR_IMPERIUM_GENERAL_EFFECT_SIEGE_EXPERT, "Zerstört feindliche Katapulte schnell"},
 };
 
 void translation_german(const translation_string **strings, int *num_strings)

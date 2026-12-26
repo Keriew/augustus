@@ -5,6 +5,10 @@
 #include "core/image.h"
 #include "figure/formation.h"
 #include "figure/formation_legion.h"
+
+// Imperium: damage of one catapult rock to walls and buildings (wall: 200, gatehouse: 150)
+#define CATAPULT_BUILDING_DAMAGE 40
+#include "building/destruction.h"
 #include "figure/movement.h"
 #include "figure/properties.h"
 #include "figure/sound.h"
@@ -139,8 +143,9 @@ static void missile_hit_target(figure *f, int target_id, figure_type legionary_t
             figure_properties_for_type(f->type)->missile_attack_value) -
         target_props->missile_defense_value;
     formation *m = formation_get(target->formation_id);
-    // Imperium: worn equipment weakens legion defense
+    // Imperium: worn equipment weakens legion defense, a defending general strengthens it
     damage_inflicted += formation_legion_equipment_defense_penalty(m);
+    damage_inflicted -= formation_legion_general_defense_bonus(m);
     // Archer and javelin defense bonus
     if ((target->type == FIGURE_FORT_ARCHER || target->type == FIGURE_FORT_JAVELIN) &&
         (m->layout == FORMATION_SINGLE_LINE_1 || m->layout == FORMATION_SINGLE_LINE_2)) {
@@ -163,8 +168,8 @@ static void missile_hit_target(figure *f, int target_id, figure_type legionary_t
         formation_update_morale_after_death(m);
     }
     f->state = FIGURE_STATE_DEAD;
-    formation_legion_record_equipment_wear(shooter_formation);
-    formation_legion_record_equipment_wear(m);
+    formation_legion_record_combat_hit(shooter_formation);
+    formation_legion_record_combat_hit(m);
     formation_record_missile_attack(m, shooter_formation_id);
 }
 
@@ -298,6 +303,12 @@ void figure_catapult_missile_action(figure *f)
         sound_effect_play(SOUND_EFFECT_BALLISTA_HIT_GROUND);
     } else if (should_die) {
         f->state = FIGURE_STATE_DEAD;
+        // Imperium: siege - the rock smashes walls, gates, towers and buildings where it lands
+        int max_damage = figure_movement_enemy_max_damage(f->grid_offset);
+        if (max_damage > 0) {
+            building_destroy_add_enemy_damage(f->grid_offset, max_damage, CATAPULT_BUILDING_DAMAGE);
+            sound_effect_play(SOUND_EFFECT_BALLISTA_HIT_GROUND);
+        }
     }
     int dir = (16 + f->direction - 2 * city_view_orientation()) % 16;
     f->image_id = assets_get_image_id("Warriors", "catapult_rock_ne_01") + dir;

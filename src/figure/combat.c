@@ -99,8 +99,9 @@ static void hit_opponent(figure *f)
     if (figure_is_category(f, FIGURE_CATEGORY_HOSTILE) && formation_has_low_morale(m)) {
         figure_attack = (int)(figure_attack / 3);
     }
-    // Imperium: worn equipment weakens legion attacks
+    // Imperium: worn equipment weakens legion attacks, the general can strengthen them
     figure_attack = formation_legion_equipment_adjust_attack(m, figure_attack);
+    figure_attack += formation_legion_general_attack_bonus(m, opponent);
 
     // defense modifiers
     if (opponent_formation->is_halted &&
@@ -128,12 +129,13 @@ static void hit_opponent(figure *f)
     if ((cat & FIGURE_CATEGORY_HOSTILE) && formation_has_low_morale(opponent_formation)) {
         opponent_defense = (int)(opponent_defense / 3);
     }
-    // Imperium: worn equipment weakens legion defense
+    // Imperium: worn equipment weakens legion defense, a defending general strengthens it
     opponent_defense -= formation_legion_equipment_defense_penalty(opponent_formation);
+    opponent_defense += formation_legion_general_defense_bonus(opponent_formation);
 
-    // Imperium: every hit wears down the equipment of the legions involved
-    formation_legion_record_equipment_wear(m);
-    formation_legion_record_equipment_wear(opponent_formation);
+    // Imperium: every hit wears down equipment and trains the generals of the legions involved
+    formation_legion_record_combat_hit(m);
+    formation_legion_record_combat_hit(opponent_formation);
 
     int max_damage = opponent_props->max_damage;
     int net_attack = figure_attack - opponent_defense;

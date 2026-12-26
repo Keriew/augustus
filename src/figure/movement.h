@@ -9,6 +9,11 @@
 #define WALL_HP        200
 #define GATEHOUSE_HP   150
 
+/**
+ * Returns how much damage the destroyable tile can take from enemies, or 0 if enemies cannot damage it.
+ */
+int figure_movement_enemy_max_damage(int grid_offset);
+
 void figure_movement_init_roaming(figure *f);
 
 void figure_movement_move_ticks(figure *f, int num_ticks);

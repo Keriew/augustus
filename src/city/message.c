@@ -360,6 +360,7 @@ message_advisor city_message_get_advisor(city_message_type message_type)
         case MESSAGE_SOLDIERS_STARVING:
         case MESSAGE_SOLDIERS_STARVING_NO_MESS_HALL:
         case MESSAGE_GLADIATOR_REVOLT:
+        case MESSAGE_IMPERIUM_SIEGE_ENGINES:
         case MESSAGE_GLADIATOR_REVOLT_FINISHED:
             return MESSAGE_ADVISOR_MILITARY;
 
