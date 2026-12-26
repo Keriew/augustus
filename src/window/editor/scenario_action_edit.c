@@ -329,6 +329,11 @@ static void set_param_value(int value)
             return;
         case 3:
             data.action->parameter3 = value;
+            if (data.action->type == ACTION_TYPE_CUSTOM_VARIABLE_CITY_PROPERTY &&
+                data.action->parameter2 == CITY_PROPERTY_QUOTA_FILL) {
+                int resource_id = window_editor_select_city_trade_route_decode_resource_id(data.action->parameter4);
+                data.action->parameter4 = window_editor_select_city_trade_route_encode_route_resource(value, resource_id);
+            }
             return;
         case 4:
             data.action->parameter4 = value;
@@ -602,8 +607,8 @@ static void create_scenario_text(xml_data_attribute_t *parameter)
         memset(data.text, 0, MAX_SCENARIO_TEXT_LENGTH); //clear if not assigned to prevent last text from peeking through
         data.text_index = 0;  // Reset text index for new texts
     }
-    window_text_input_expanded_show(translation_for(parameter->key), string_from_ascii("..."), data.text,
-        MAX_SCENARIO_TEXT_LENGTH, set_text_value, INPUT_BOX_CHARS_ALL_SUPPORTED);
+    window_text_input_show(translation_for(parameter->key), string_from_ascii("..."), data.text,
+        MAX_SCENARIO_TEXT_LENGTH, set_text_value);
 }
 
 static void custom_variable_selection(void)

@@ -222,6 +222,14 @@ static scenario_condition_data_t scenario_condition_data[CONDITION_TYPE_MAX] = {
                                         .xml_parm3 = {.name = "category",      .type = PARAMETER_TYPE_FIGURE_CATEGORY,    .min_limit = 0,    .max_limit = (1 << FIGURE_MAX_CATEGORIES) - 1, .key = TR_PARAMETER_TYPE_FIGURE_CATEGORY },
                                         .xml_parm4 = {.name = "check",               .type = PARAMETER_TYPE_CHECK,            .min_limit = 1,         .max_limit = 6,             .key = TR_PARAMETER_TYPE_CHECK },
                                         .xml_parm5 = {.name = "formula",             .type = PARAMETER_TYPE_FORMULA,          .min_limit = NEGATIVE_UNLIMITED,         .max_limit = UNLIMITED,       .key = TR_PARAMETER_TYPE_FORMULA }, },
+    [CONDITION_TYPE_DECISION_MADE] = {.type = CONDITION_TYPE_DECISION_MADE,
+                                        .xml_attr = {.name = "check_decision",      .type = PARAMETER_TYPE_TEXT,             .key = TR_CONDITION_TYPE_DECISION_MADE},
+                                        .xml_parm1 = {.name = "decision",            .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION },
+                                        .xml_parm2 = {.name = "check",               .type = PARAMETER_TYPE_CHECK,            .min_limit = 1,         .max_limit = 6,             .key = TR_PARAMETER_TYPE_CHECK },
+                                        .xml_parm3 = {.name = "value",               .type = PARAMETER_TYPE_FORMULA,          .min_limit = 0,         .max_limit = UNLIMITED,     .key = TR_PARAMETER_TYPE_FORMULA }, },
+    [CONDITION_TYPE_DECISION_EXPIRED] = {.type = CONDITION_TYPE_DECISION_EXPIRED,
+                                        .xml_attr = {.name = "check_decision_expired",      .type = PARAMETER_TYPE_TEXT,             .key = TR_CONDITION_TYPE_DECISION_EXPIRED},
+                                        .xml_parm1 = {.name = "decision",            .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION }, },
 };
 
 scenario_condition_data_t *scenario_events_parameter_data_get_conditions_xml_attributes(condition_types type)
@@ -481,6 +489,13 @@ static scenario_action_data_t scenario_action_data[ACTION_TYPE_MAX] = {
                                         .xml_parm1 = {.name = "message",             .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_MESSAGE},
                                         .xml_parm2 = {.name = "play_fanfare",        .type = PARAMETER_TYPE_BOOLEAN,      .min_limit = 0,
                                             .max_limit = 1,         .key = TR_PARAMETER_PLAY_FANFARE }, },
+    [ACTION_TYPE_ADD_DECISION] = {.type = ACTION_TYPE_ADD_DECISION,
+                                        .xml_attr = {.name = "add_decision",     .type = PARAMETER_TYPE_TEXT,             .key = TR_ACTION_TYPE_ADD_DECISION},
+                                        .xml_parm1 = {.name = "stem",            .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_STEM},
+                                        .xml_parm2 = {.name = "option1",         .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_OPTION_1},
+                                        .xml_parm3 = {.name = "option2",         .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_OPTION_2},
+                                        .xml_parm4 = {.name = "option3",         .type = PARAMETER_TYPE_CUSTOM_TEXT,      .key = TR_PARAMETER_OPTION_3},
+                                        .xml_parm5 = {.name = "timer",           .type = PARAMETER_TYPE_FORMULA,          .min_limit = 0,    .max_limit = UNLIMITED,     .key = TR_PARAMETER_TIME_LEFT}, },
 };
 
 scenario_action_data_t *scenario_events_parameter_data_get_actions_xml_attributes(action_types type)
@@ -815,12 +830,15 @@ static special_attribute_mapping_t special_attribute_mappings_climate[] =
 
 static special_attribute_mapping_t special_attribute_mappings_terrain[] =
 {
-    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Water",            .value = TERRAIN_WATER,    .key = TR_PARAMETER_TERRAIN_WATER },
-    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Rock",             .value = TERRAIN_ROCK,     .key = TR_PARAMETER_TERRAIN_ROCK },
-    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Fertile Ground",   .value = TERRAIN_MEADOW,   .key = TR_PARAMETER_TERRAIN_MEADOW },
-    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Tree",             .value = TERRAIN_TREE,     .key = TR_PARAMETER_TERRAIN_TREE },
-    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Shrub",            .value = TERRAIN_SHRUB,    .key = TR_PARAMETER_TERRAIN_SHRUB },
-    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Rubble",           .value = TERRAIN_RUBBLE,   .key = TR_PARAMETER_TERRAIN_RUBBLE },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Water",            .value = TERRAIN_WATER,         .key = TR_PARAMETER_TERRAIN_WATER },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Rock",             .value = TERRAIN_ROCK,          .key = TR_PARAMETER_TERRAIN_ROCK },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Fertile Ground",   .value = TERRAIN_MEADOW,        .key = TR_PARAMETER_TERRAIN_MEADOW },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Tree",             .value = TERRAIN_TREE,          .key = TR_PARAMETER_TERRAIN_TREE },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Shrub",            .value = TERRAIN_SHRUB,         .key = TR_PARAMETER_TERRAIN_SHRUB },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Rubble",           .value = TERRAIN_RUBBLE,        .key = TR_PARAMETER_TERRAIN_RUBBLE },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Shallows",         .value = TERRAIN_SHALLOW_WATER, .key = TR_PARAMETER_TERRAIN_SHALLOW_WATER },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Marshland",        .value = TERRAIN_MARSHLAND,     .key = TR_PARAMETER_TERRAIN_MARSHLAND },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Beach",            .value = TERRAIN_BEACH,         .key = TR_PARAMETER_TERRAIN_BEACH },
 };
 
 special_attribute_mapping_t special_attribute_mappings_data_type[] =
@@ -1658,7 +1676,9 @@ void scenario_events_parameter_data_get_display_string_for_value(parameter_type 
             return;
         }
         case PARAMETER_TYPE_CUSTOM_TEXT:
+        case PARAMETER_TYPE_DECISION:
         {
+            // for decisions the parameter holds the scenario text id of the stem so it's the same as custom texts
             const uint8_t *text_string = scenario_text_get_text(value);
             if (text_string) {
                 result_text = string_copy(text_string, result_text, maxlength);

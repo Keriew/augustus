@@ -3,6 +3,7 @@
 #include "building/destruction.h"
 #include "building/dock.h"
 #include "building/granary.h"
+#include "building/industry.h"
 #include "building/menu.h"
 #include "building/monument.h"
 #include "building/properties.h"
@@ -401,7 +402,51 @@ int scenario_action_type_building_force_collapse_execute(scenario_action_t *acti
         if ((b->state != BUILDING_STATE_IN_USE && b->state != BUILDING_STATE_MOTHBALLED) || b->is_deleted) {
             continue;
         }
-        if (destroy_all || b->type == type || (type == BUILDING_MENU_FORT && building_is_fort(b->type))) {
+
+        int correct_type = 0;
+        switch (type) {
+            case BUILDING_MENU_FARMS:
+                correct_type = building_is_farm(b->type);
+                break;
+            case BUILDING_MENU_RAW_MATERIALS:
+                correct_type = building_is_raw_resource_producer(b->type);
+                break;
+            case BUILDING_MENU_WORKSHOPS:
+                correct_type = building_is_workshop(b->type);
+                break;
+            case BUILDING_MENU_SMALL_TEMPLES:
+                correct_type = building_is_small_temple(b->type);
+                break;
+            case BUILDING_MENU_LARGE_TEMPLES:
+                correct_type = building_is_large_temple(b->type);
+                break;
+            case BUILDING_MENU_GRAND_TEMPLES:
+                correct_type = building_is_grand_temple(b->type);
+                break;
+            case BUILDING_MENU_TREES:
+                correct_type = building_is_decorative_tree(b->type);
+                break;
+            case BUILDING_MENU_PATHS:
+                correct_type = building_is_decorative_path(b->type);
+                break;
+            case BUILDING_MENU_PARKS:
+                correct_type = b->type == BUILDING_GARDENS || b->type == BUILDING_GRAND_GARDEN ||
+                (b->type >= BUILDING_SMALL_STATUE && b->type <= BUILDING_LARGE_STATUE) ||
+                b->type == BUILDING_GODDESS_STATUE || b->type == BUILDING_SENATOR_STATUE ||
+                b->type == BUILDING_LEGION_STATUE || b->type == BUILDING_GLADIATOR_STATUE ||
+                b->type == BUILDING_SMALL_POND || b->type == BUILDING_LARGE_POND;
+                break;
+            case BUILDING_MENU_FORT:
+                correct_type = building_is_fort(b->type);
+                break;
+            case BUILDING_ANY:
+                correct_type = 1;
+                break;
+            default:
+                correct_type = b->type == type;
+                break;
+        }
+        if (destroy_all || correct_type) {
             building_destroy_by_collapse(b);
         }
     }
@@ -1019,7 +1064,7 @@ int scenario_action_type_change_monument_resources_execute(scenario_action_t *ac
 int scenario_action_type_rename_city_execute(scenario_action_t *action)
 {
     int city_id = action->parameter1;
-    const uint8_t *name = scenario_text_get_text(action->parameter2);
+    const uint8_t *name = scenario_text_parse_text(action->parameter2);
 
     full_empire_object *city_obj = empire_object_get_full(empire_city_get(city_id)->empire_object_id);
     if (city_obj) {
@@ -1059,13 +1104,39 @@ int scenario_action_type_kill_walkers_in_area_execute(scenario_action_t *action)
 
 int scenario_action_type_send_city_warning_execute(scenario_action_t *action)
 {
-    const uint8_t *text = scenario_text_get_text(action->parameter1);
+    const uint8_t *text = scenario_text_parse_text(action->parameter1);
     int play_fanfare = action->parameter2;
 
     city_warning_show_custom(text, NEW_WARNING_SLOT);
     if (play_fanfare) {
         sound_effect_play(SOUND_EFFECT_FANFARE_URGENT);
     }
+
+    return 1;
+}
+
+int scenario_action_type_add_decision_execute(scenario_action_t *action)
+{
+    unsigned int stem_text_id = action->parameter1;
+    unsigned int option_1_text_id = action->parameter2;
+    unsigned int option_2_text_id = action->parameter3;
+    unsigned int option_3_text_id = action->parameter4;
+    unsigned int initial_text_ids[] = {stem_text_id, option_1_text_id, option_2_text_id, option_3_text_id};
+    int timer = scenario_formula_evaluate_formula(action->parameter5);
+    timer *= 16; // conversion from months to days
+    if (timer <= 0) {
+        timer = 1;
+    }
+
+    scenario_decision_t *decision = (scenario_decision_t *)scenario_decision_get_from_stem(stem_text_id);
+    if (!decision) {
+        scenario_decision_get_new(initial_text_ids, timer);
+    } else {
+        decision->time_left = timer;
+        decision->decision = DECISION_NOT_MADE;
+        // this only happens with repeating decisions so texts don't have to be updated
+    }
+    city_message_post(1, MESSAGE_IMPERIAL_DECISION, timer, 0);
 
     return 1;
 }

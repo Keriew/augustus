@@ -118,6 +118,7 @@ static translation_string all_strings[] = {
     {TR_CONFIG_DRAW_WEATHER, "Смена погоды"},
     {TR_CONFIG_ASK_CONFIRMATION_ON_FILE_OVERWRITE, "Запрос при перезаписи файла"},
     {TR_CONFIG_GATES_DEFAULT_TO_PASS_ALL_WALKERS, "Невоенные ворота по умолчанию пропускают всех пешеходов"},
+    {TR_CONFIG_ADVANCED_TAX_WAGE_SENTIMENT_CONTRIBUTION, "Расширенная логика влияния налогов и жалований на настроение жителей"},
     {TR_HOTKEY_TITLE, "Настройки горячих клавиш Augustus"},
     {TR_HOTKEY_LABEL, "Основная"},
     {TR_HOTKEY_ALTERNATIVE_LABEL, "Альтернативная"},
@@ -508,6 +509,7 @@ static translation_string all_strings[] = {
     {TR_BUILDING_WINDOW_HOUSE_SENTIMENT_10, "Жители крайне довольны вами."},
     {TR_BUILDING_WINDOW_HOUSE_SENTIMENT_11, "Жители обожают вас."},
     {TR_BUILDING_WINDOW_HOUSE_SENTIMENT_12, "Жители почитают вас за бога."},
+    {TR_BUILDING_WINDOW_HOUSE_HAPPINESS, "Настроение:"},
     {TR_BUILDING_WINDOW_HOUSE_UPSET_HIGH_TAXES, "Жители недовольны высоким налогам."},
     {TR_BUILDING_WINDOW_HOUSE_UPSET_LOW_WAGES, "Жители недовольны низким зарплатам."},
     {TR_BUILDING_WINDOW_HOUSE_UPSET_UNEMPLOYMENT, "Жители недовольны безработицей."},
@@ -725,6 +727,9 @@ static translation_string all_strings[] = {
     {TR_SIDEBAR_EXTRA_REQUESTS_UNSTOCK, "Перестать хранить"},
     {TR_TOOLTIP_ADVISOR_HOUSING_GRAPH_BUTTON, "Перейти к графикам населения"},
     {TR_TOOLTIP_ADVISOR_POPULATION_HOUSING_BUTTON, "Посетить советника по жилью"},
+    {TR_RETURN_TO_FORT, "Вернуться в форт"},
+    {TR_RETURN_TO_POSITION, "Вернуться на позицию"},
+    {TR_CALL_ALL_LEGIONS, "Призвать легионы"},
     {TR_BUILDING_MONUMENT_CONSTRUCTION_ARCHITECT_NEEDED, "Этот монумент имеет все необходимые строительные материалы для текущего этапа. Рабочие ожидают прибытия опытного архитектора, который будет руководить его возведением."},
     {TR_RETURN_ALL_TO_FORT, "Вернуть всех"},
     {TR_TOOLTIP_ADVISOR_ENTERTAINMENT_GAMES_BUTTON, "Информация об играх"},
@@ -1649,10 +1654,10 @@ static translation_string all_strings[] = {
     {TR_TOOLTIP_PERSONAL_SAVINGS, "Ваши личные сбережения!"},
     {TR_EDITOR_SCENARIO_BUILDING_NATIVE_DECORATION, "Декор туземцев"}, // Название в боковом меню редактора карт
     {TR_EDITOR_SCENARIO_BUILDING_NATIVE_MONUMENT, "Монумент туземцев"}, // Название в боковом меню редактора карт
-    {TR_EDITOR_SCENARIO_BUILDING_NATIVE_WATCHTOWER, "Сторожевая башня"}, // Название в боковом меню редактора карт
+    {TR_EDITOR_SCENARIO_BUILDING_NATIVE_WATCHTOWER, "Башня туземцев"}, // Название в боковом меню редактора карт
     {TR_BUILDING_NATIVE_DECORATION, "Декор туземцев"}, // Название в списке "Тип здания" редактора событий
     {TR_BUILDING_NATIVE_MONUMENT, "Монумент туземцев"}, // Название в списке "Тип здания" редактора событий
-    {TR_BUILDING_NATIVE_WATCHTOWER, "Сторожевая башня туземцев"}, // Название в списке "Тип здания" редактора событий
+    {TR_BUILDING_NATIVE_WATCHTOWER, "Башня туземцев"}, // Название в списке "Тип здания" редактора событий
     {TR_BUILDING_NATIVE_DECORATION_DESC, "Плод труда местных мастеров, он ценится как римлянами, так и местными жителями. И пусть в нем нет изысканности, многие находят в нем глубину и повод задуматься."},
     {TR_BUILDING_NATIVE_MONUMENT_DESC, "Это великолепное сооружение доказывает, что изобретательность и трудолюбие туземцев позволяют им достигать великих целей, несмотря на их слабые знания в инженерии. Хотя некоторые скептики полагают, что это, возможно, чудо, ниспосланное богами, или же остаток древней, но крайне развитой цивилизации."},
     {TR_BUILDING_NATIVE_WATCHTOWER_DESC, "Туземцы используют данные конструкции для слежки за нашими действиями и выявления уязвимостей. Пока мы не устраним угрозу, охрана на башнях будет мешать нам расширяться на этой территории."},
@@ -2304,6 +2309,15 @@ static translation_string all_strings[] = {
     {TR_UI_LEDGER_TT_BALANCE, "Сортировать по балансу"},
     {TR_UI_LEDGER_DISABLED_1, "Эта функция пока недоступна."},
     {TR_UI_LEDGER_DISABLED_2, "Ваши писцы усердно трудятся над этой функцией, но им нужно еще немного времени."},
+    {TR_EDITOR_SCENARIO_EVENTS_MINE_COLLAPSED, "Обрушение рудников"},
+    {TR_CITY_MESSAGE_TITLE_MINE_COLLAPSED, "Обрушение рудника"},
+    {TR_CITY_MESSAGE_TEXT_MINE_COLLAPSED, "Произошло ужасное событие. На одном из наших рудников произошло обрушение! Причина крылась, вероятно, под землей, поэтому наши инженеры ничего не могли сделать."},
+    {TR_EDITOR_SCENARIO_EVENTS_PIT_COLLAPSED, "Затопление карьеров"},
+    {TR_CITY_MESSAGE_TITLE_PIT_COLLAPSED, "Затопление карьера"},
+    {TR_CITY_MESSAGE_TEXT_PIT_COLLAPSED, "Один из наших карьеров затопило. Нам пришлось разрушить его, чтобы с другими ничего не произошло."},
+    {TR_EDITOR_SCENARIO_EVENTS_QUARRY_COLLAPSED, "Обвал карьеров"},
+    {TR_CITY_MESSAGE_TITLE_QUARRY_COLLAPSED, "Обвал карьера"},
+    {TR_CITY_MESSAGE_TEXT_QUARRY_COLLAPSED, "Произошло ужасное событие. На одном из наших карьеров произошел обвал! Наши инженеры были бессильны предотвратить эту катастрофу."},
     {TR_EDITOR_TOOL_OUTSKIRTS, "Окраины"},
     {TR_EDITOR_TOOL_OUTSKIRTS_REMOVE, "Удалить окраины"},
     {TR_EDITOR_SELECT_LAND, "Выбрать землю"},
@@ -2393,6 +2407,30 @@ static translation_string all_strings[] = {
     {TR_EDITOR_TOOL_MARSHLAND, "Болото"},
     {TR_TERRAIN_MARSHLAND, "Болото"},
     {TR_TERRAIN_MARSHLAND_DESC, "Зловонное болото непроходимо и служит рассадником болезней. Оно снижает привлекательность окрестностей и распространяет болезни на близлежащие дома. Ни один уважающий себя гражданин не захочет жить по соседству с ним."},
+    {TR_EDITOR_TOOL_LAND, "Земля"},
+    {TR_EDITOR_TOOL_BEACH, "Пляж"},
+    {TR_TERRAIN_BEACH, "Пляж"},
+    {TR_TERRAIN_BEACH_DESC, "Пляж с мелким песком. Радует глаз и привлекает любителей неспешных прогулок вдоль берега. Он также служит богатым источником песка и глины для города."},
+    {TR_CHEAT_FILL_MARKETS, "Все рынки заполнены едой и товарами"},
+    {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Мелководье"},
+    {TR_PARAMETER_TERRAIN_MARSHLAND, "Болото"},
+    {TR_PARAMETER_TERRAIN_BEACH, "Пляж"},
+    {TR_ACTION_TYPE_ADD_DECISION, "Добавить решение"},
+    {TR_PARAMETER_STEM, "Описание"},
+    {TR_PARAMETER_OPTION_1, "Вариант 1"},
+    {TR_PARAMETER_OPTION_2, "Вариант 2"},
+    {TR_PARAMETER_OPTION_3, "Вариант 3"},
+    {TR_PARAMETER_TIME_LEFT, "Время на принятие решения"},
+    {TR_DIALOG_RESET_DEFAULTS, "Сбросить по умолчанию"},
+    {TR_DIALOG_RESET_DEFAULTS_DESC, "Вы уверены?"},
+    {TR_DIALOG_IMPERIAL_DECISION, "Императорское решение"},
+    {TR_CONDITION_TYPE_DECISION_MADE, "Решение: проверить решение"},
+    {TR_PARAMETER_TYPE_DECISION, "Решение"},
+    {TR_SELECT_DECISION_NOT_FOUND, "Решение не найдено, что-то пошло не так!"},
+    {TR_CONDITION_TYPE_DECISION_EXPIRED, "Решение: время истекло"},
+    {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Императорское решение"},
+    {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "Поступило новое решение! Теперь вам предстоит как можно скорее сделать выбор. Все решения можно найти у императорского советника вместе с запросами."},
+    {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "на решение"},
 };
 
 void translation_russian(const translation_string **strings, int *num_strings)
