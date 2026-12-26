@@ -2430,7 +2430,11 @@ static translation_string all_strings[] = {
     {TR_CONDITION_TYPE_DECISION_EXPIRED, "Decision did expire"},
     {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Imperial decision"},
     {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "A new decision has arrived! You're now tasked with deciding as soon as possible. All decisions can be found in the imperial advisor alongside requests."},
-    {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "to decide"}
+    {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "to decide"},
+    {TR_EDITOR_TOOL_HILLS, "Hills"},
+    {TR_TERRAIN_HILLS, "Hills"},
+    {TR_TERRAIN_HILLS_DESC, "Rolling hills, or sand dunes in the desert. Walkers can cross them, although the climb slows them down, but nothing can be built on their slopes."},
+    {TR_PARAMETER_TERRAIN_HILLS, "Hills"},
 };
 
 void translation_english(const translation_string **strings, int *num_strings)
