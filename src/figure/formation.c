@@ -29,8 +29,11 @@
 #define BUFFER_SIZE_FOR_10_LEGIONS 128
 #define BUFFER_SIZE_FOR_16_FIGURES 256
 // Imperium: 256 + 2 bytes for each extra figure slot (24 - 16 = 8 slots)
-#define CURRENT_BUFFER_SIZE_PER_FORMATION \
-    (BUFFER_SIZE_FOR_16_FIGURES + 2 * (MAX_FORMATION_FIGURES - ORIGINAL_MAX_FORMATION_FIGURES))
+#define EXTRA_FIGURE_SLOTS (MAX_FORMATION_FIGURES - ORIGINAL_MAX_FORMATION_FIGURES)
+#define BUFFER_SIZE_FOR_24_FIGURES (BUFFER_SIZE_FOR_16_FIGURES + 2 * EXTRA_FIGURE_SLOTS)
+// Imperium: + equipment (u8), reserved (u8), equipment wear (u16)
+#define BUFFER_SIZE_WITH_EQUIPMENT (BUFFER_SIZE_FOR_24_FIGURES + 4)
+#define CURRENT_BUFFER_SIZE_PER_FORMATION BUFFER_SIZE_WITH_EQUIPMENT
 #define MAX_LEGIONS_REGALIA MAX_LEGIONS_TOTAL + 1 // +1 to keep indexing simple with 1 start
 
 static array(formation) formations;
@@ -133,6 +136,7 @@ formation *formation_create_legion(int building_id, figure_type type)
     m->building_id = building_id;
     m->layout = FORMATION_DOUBLE_LINE_1;
     m->morale = 50;
+    m->equipment = LEGION_EQUIPMENT_MAX;
     m->is_at_fort = 1;
     m->legion_id = data.num_legions + 1; // Legion ID starts at 1
     if (m->legion_id >= 20) {
@@ -576,6 +580,9 @@ static void update_morale_for_mess_hall(void)
             max_morale -= city_data.mess_hall.food_stress_cumulative / 3;
         }
 
+        // Imperium: badly equipped soldiers lose confidence
+        max_morale -= formation_legion_equipment_morale_penalty(f);
+
         // apply
         f->mess_hall_max_morale_modifier = calc_bound(max_morale, -30, 15);
     }
@@ -968,6 +975,9 @@ void formations_save_state(buffer *buf, buffer *totals)
         for (int fig = ORIGINAL_MAX_FORMATION_FIGURES; fig < MAX_FORMATION_FIGURES; fig++) {
             buffer_write_i16(buf, f->figures[fig]);
         }
+        buffer_write_u8(buf, f->equipment);
+        buffer_write_u8(buf, 0); // reserved
+        buffer_write_u16(buf, f->equipment_wear);
     }
     buffer_write_i32(totals, data.id_last_in_use);
     buffer_write_i32(totals, data.id_last_legion);
@@ -1078,17 +1088,24 @@ void formations_load_state(buffer *buf, buffer *totals, int version)
         buffer_skip(buf, 13);
         f->invasion_sequence = buffer_read_i16(buf);
 
-        // Imperium: extra figure slots, only present in saves with the larger formation buffer.
-        // Each extra slot adds 2 bytes to the per-formation buffer size.
-        int extra_slots = 0;
-        if (formation_buf_size > BUFFER_SIZE_FOR_16_FIGURES) {
-            extra_slots = calc_bound((formation_buf_size - BUFFER_SIZE_FOR_16_FIGURES) / 2,
-                0, MAX_FORMATION_FIGURES - ORIGINAL_MAX_FORMATION_FIGURES);
+        // Imperium: data appended to the original record, present depending on the record size
+        int expected_buf_size = BUFFER_SIZE_FOR_16_FIGURES;
+        int has_extra_slots = formation_buf_size >= BUFFER_SIZE_FOR_24_FIGURES;
+        for (int fig = ORIGINAL_MAX_FORMATION_FIGURES; fig < MAX_FORMATION_FIGURES; fig++) {
+            f->figures[fig] = has_extra_slots ? buffer_read_i16(buf) : 0;
         }
-        for (int slot = 0; slot < MAX_FORMATION_FIGURES - ORIGINAL_MAX_FORMATION_FIGURES; slot++) {
-            f->figures[ORIGINAL_MAX_FORMATION_FIGURES + slot] = slot < extra_slots ? buffer_read_i16(buf) : 0;
+        if (has_extra_slots) {
+            expected_buf_size = BUFFER_SIZE_FOR_24_FIGURES;
         }
-        int expected_buf_size = BUFFER_SIZE_FOR_16_FIGURES + 2 * extra_slots;
+        if (formation_buf_size >= BUFFER_SIZE_WITH_EQUIPMENT) {
+            f->equipment = buffer_read_u8(buf);
+            buffer_skip(buf, 1); // reserved
+            f->equipment_wear = buffer_read_u16(buf);
+            expected_buf_size = BUFFER_SIZE_WITH_EQUIPMENT;
+        } else {
+            f->equipment = LEGION_EQUIPMENT_MAX;
+            f->equipment_wear = 0;
+        }
         if (formation_buf_size > expected_buf_size) {
             buffer_skip(buf, formation_buf_size - expected_buf_size);
         }

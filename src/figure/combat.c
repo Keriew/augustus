@@ -4,6 +4,7 @@
 #include "core/calc.h"
 #include "core/config.h"
 #include "figure/formation.h"
+#include "figure/formation_legion.h"
 #include "figure/movement.h"
 #include "figure/properties.h"
 #include "figure/route.h"
@@ -57,7 +58,7 @@ static void resume_activity_after_attack(figure *f)
 
 static void hit_opponent(figure *f)
 {
-    const formation *m = formation_get(f->formation_id);
+    formation *m = formation_get(f->formation_id);
     figure *opponent = figure_get(f->opponent_id);
     formation *opponent_formation = formation_get(opponent->formation_id);
 
@@ -98,6 +99,8 @@ static void hit_opponent(figure *f)
     if (figure_is_category(f, FIGURE_CATEGORY_HOSTILE) && formation_has_low_morale(m)) {
         figure_attack = (int)(figure_attack / 3);
     }
+    // Imperium: worn equipment weakens legion attacks
+    figure_attack = formation_legion_equipment_adjust_attack(m, figure_attack);
 
     // defense modifiers
     if (opponent_formation->is_halted &&
@@ -125,6 +128,12 @@ static void hit_opponent(figure *f)
     if ((cat & FIGURE_CATEGORY_HOSTILE) && formation_has_low_morale(opponent_formation)) {
         opponent_defense = (int)(opponent_defense / 3);
     }
+    // Imperium: worn equipment weakens legion defense
+    opponent_defense -= formation_legion_equipment_defense_penalty(opponent_formation);
+
+    // Imperium: every hit wears down the equipment of the legions involved
+    formation_legion_record_equipment_wear(m);
+    formation_legion_record_equipment_wear(opponent_formation);
 
     int max_damage = opponent_props->max_damage;
     int net_attack = figure_attack - opponent_defense;

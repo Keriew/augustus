@@ -13,6 +13,9 @@
 // Figure slots stored inline in the original formation save layout.
 #define ORIGINAL_MAX_FORMATION_FIGURES 16
 
+// Imperium: legion equipment (supply). 100 = fully equipped.
+#define LEGION_EQUIPMENT_MAX 100
+
 #define NATIVE_FORMATION 0
 
 enum {
@@ -124,6 +127,8 @@ typedef struct {
     int legion_flag_id; //image id connecting the legion to their unique symbol
     int legion_name_id; //text id connecting the legion to their unique name
     int legion_name_group; //text id for the group
+    int equipment; /**< Imperium: equipment condition, 0 - LEGION_EQUIPMENT_MAX */
+    int equipment_wear; /**< Imperium: combat hits since the last monthly equipment update */
 
     /* Enemy-related */
     int enemy_type;

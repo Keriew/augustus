@@ -1,5 +1,6 @@
 #include "formation_legion.h"
 
+#include "building/building.h"
 #include "city/figures.h"
 #include "city/games.h"
 #include "city/military.h"
@@ -457,6 +458,82 @@ void formation_legion_decrease_damage(void)
                     f->damage--;
                 }
             }
+        }
+    }
+}
+
+/* Imperium: legion equipment (supply) */
+
+#define EQUIPMENT_WEAR_DEPLOYED_MONTHLY 2
+#define EQUIPMENT_HITS_PER_POINT 10
+#define EQUIPMENT_MAX_COMBAT_WEAR_MONTHLY 25
+#define EQUIPMENT_PER_WEAPON_LOAD 25
+#define EQUIPMENT_MAX_WEAR_COUNTER 60000
+
+int formation_legion_equipment_adjust_attack(const formation *m, int attack)
+{
+    if (!m->is_legion) {
+        return attack;
+    }
+    // 100% equipment: full attack, 0% equipment: half attack
+    return attack * (LEGION_EQUIPMENT_MAX + m->equipment) / (2 * LEGION_EQUIPMENT_MAX);
+}
+
+int formation_legion_equipment_defense_penalty(const formation *m)
+{
+    if (!m->is_legion) {
+        return 0;
+    }
+    return (LEGION_EQUIPMENT_MAX - m->equipment) / 40;
+}
+
+int formation_legion_equipment_morale_penalty(const formation *m)
+{
+    if (!m->is_legion || m->equipment >= LEGION_EQUIPMENT_MAX / 2) {
+        return 0;
+    }
+    return (LEGION_EQUIPMENT_MAX / 2 - m->equipment) / 5;
+}
+
+void formation_legion_record_equipment_wear(formation *m)
+{
+    if (m->is_legion && m->equipment_wear < EQUIPMENT_MAX_WEAR_COUNTER) {
+        m->equipment_wear++;
+    }
+}
+
+static int take_weapon_load_from_barracks(void)
+{
+    for (building *b = building_first_of_type(BUILDING_BARRACKS); b; b = b->next_of_type) {
+        if (b->state == BUILDING_STATE_IN_USE && b->resources[RESOURCE_WEAPONS] > 0) {
+            b->resources[RESOURCE_WEAPONS]--;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void formation_legion_update_equipment_monthly(void)
+{
+    for (int i = 1; i < formation_count(); i++) {
+        formation *m = formation_get(i);
+        if (m->in_use != 1 || !m->is_legion) {
+            continue;
+        }
+        int wear = calc_bound(m->equipment_wear / EQUIPMENT_HITS_PER_POINT, 0, EQUIPMENT_MAX_COMBAT_WEAR_MONTHLY);
+        m->equipment_wear = 0;
+        if (m->in_distant_battle) {
+            // away from the city: no wear and no resupply
+            continue;
+        }
+        if (!m->is_at_fort) {
+            wear += EQUIPMENT_WEAR_DEPLOYED_MONTHLY;
+        }
+        m->equipment = calc_bound(m->equipment - wear, 0, LEGION_EQUIPMENT_MAX);
+
+        if (m->is_at_fort && m->num_figures > 0 && m->equipment < LEGION_EQUIPMENT_MAX &&
+            take_weapon_load_from_barracks()) {
+            m->equipment = calc_bound(m->equipment + EQUIPMENT_PER_WEAPON_LOAD, 0, LEGION_EQUIPMENT_MAX);
         }
     }
 }

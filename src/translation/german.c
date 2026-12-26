@@ -2478,6 +2478,7 @@ static translation_string all_strings[] = {
     {TR_CALL_ALL_LEGIONS, "Alle Legionen wiederaufstellen"},
     {TR_DIALOG_RESET_DEFAULTS, "Zurücksetzen"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Sind Sie sicher?"},
+    {TR_IMPERIUM_LEGION_EQUIPMENT, "Ausrüstung"},
 };
 
 void translation_german(const translation_string **strings, int *num_strings)
