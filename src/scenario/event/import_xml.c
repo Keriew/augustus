@@ -161,7 +161,7 @@ static const xml_parser_element xml_elements[XML_TOTAL_ELEMENTS] = {
     { "change_resource_cost", xml_import_create_action, 0, "actions"},
     { "kill_walkers_in_area", xml_import_create_action, 0, "actions"},
     { "figures_in_area", xml_import_create_condition, 0, "conditions|group"},
-    { "send_warning", xml_import_create_action, 0, "actions"},
+    { "send_city_warning", xml_import_create_action, 0, "actions"},
     { "add_decision", xml_import_create_action, 0, "actions"},
     { "check_decision", xml_import_create_condition, 0, "conditions|group"},
     { "check_decision_expired", xml_import_create_condition, 0, "conditions|group"},
