@@ -90,7 +90,11 @@ if ($repo -eq "release") {
     xcopy /ei res\manual .\manual
     7z a "deploy\$deploy_file" augustus.exe augustus.pdb SDL${SDL_MAJOR_VERSION}.dll SDL${SDL_MAJOR_VERSION}_mixer.dll assets maps manual
 } else {
-    7z a "deploy\$deploy_file" augustus.exe augustus.pdb SDL${SDL_MAJOR_VERSION}.dll SDL${SDL_MAJOR_VERSION}_mixer.dll
+    # Imperium: always ship the unpacked assets, maps and manual so the zip is playable as-is
+    xcopy /ei res\assets .\assets
+    xcopy /ei res\maps .\maps
+    xcopy /ei res\manual .\manual
+    7z a "deploy\$deploy_file" augustus.exe augustus.pdb SDL${SDL_MAJOR_VERSION}.dll SDL${SDL_MAJOR_VERSION}_mixer.dll assets maps manual
 }
 
 if (!$?) {
