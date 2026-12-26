@@ -197,7 +197,7 @@ int building_barracks_create_soldier(building *barracks, int x, int y)
         } else {
             f->action_state = FIGURE_ACTION_81_SOLDIER_GOING_TO_FORT;
         }
-        if (m->num_figures == MAX_FORMATION_FIGURES - 1) {
+        if (m->num_figures == m->max_figures - 1) {
             m->legion_recruit_type = LEGION_RECRUIT_NONE;
         }
     }
