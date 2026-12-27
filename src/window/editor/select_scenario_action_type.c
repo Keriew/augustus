@@ -13,6 +13,7 @@
 #include "input/input.h"
 #include "scenario/event/parameter_data.h"
 #include "window/editor/map.h"
+#include "window/editor/scenario_action_edit.h"
 #include "window/numeric_input.h"
 
 #define MAX_BUTTONS 14

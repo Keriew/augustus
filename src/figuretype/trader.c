@@ -668,7 +668,7 @@ void figure_native_trader_action(figure *f)
                 int storage_id = b->storage_id;
                 int resource = get_native_trader_buy_resource(b); // preemptive check of resource to avoid standing idle
                 if (building_storage_get_permission(BUILDING_STORAGE_PERMISSION_NATIVES, b) &&
-                    f->trader_amount_bought < figure_trade_land_trade_units() && resource != RESOURCE_NONE) {
+                    f->trader_amount_bought / 3 < figure_trade_land_trade_units() / 3 + 1 && resource != RESOURCE_NONE) {
                     int removed = 0;
                     if (b->type == BUILDING_GRANARY) {
                         removed = building_granary_try_remove_resource(b, resource, 1);

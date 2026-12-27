@@ -161,6 +161,7 @@ static void initialize_scenario_data(const uint8_t *scenario_name)
     map_tiles_update_all_beach();
     map_tiles_update_all_earthquake();
     map_tiles_update_all_rocks();
+    map_tiles_update_all_hills();
     map_tiles_add_entry_exit_flags();
     map_tiles_update_all_empty_land();
     map_tiles_update_all_meadow();
@@ -368,6 +369,7 @@ static int start_scenario(const uint8_t *scenario_name, const char *scenario_fil
 
     if (!is_save_game) {
         scenario_events_init();
+        scenario_decisions_clear();
     }
     building_menu_update();
     city_message_init_scenario();

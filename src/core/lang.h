@@ -34,6 +34,7 @@ typedef enum {
     MESSAGE_TYPE_CUSTOM = 9,
     MESSAGE_TYPE_ROUTE_PRICE_CHANGE = 10,
     MESSAGE_TYPE_RANK_CHANGE = 11,
+    MESSAGE_TYPE_IMPERIAL_DECISION = 12
 } lang_message_type;
 
 /**

@@ -635,6 +635,10 @@ static void draw_map(void)
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_LAND_TRADE_ROUTE);
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_SEA_TRADE_ROUTE);
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_CITY);
+    //draw army and battle icons over cities
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_BATTLE_ICON);
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_ENEMY_ARMY);
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_ROMAN_ARMY);
 
     draw_coordinates();
 
@@ -871,8 +875,10 @@ static void draw_object_info(void)
         if (!data.show_battle_objects) {
             return;
         }
+        int is_army_icon = obj->type == EMPIRE_OBJECT_ROMAN_ARMY;
         int width = lang_text_draw(CUSTOM_TRANSLATION, is_battle_icon ? TR_EMPIRE_TOOL_BATTLE :
-            TR_EMPIRE_TOOL_DISTANT_BABARIAN, data.panel.x_min + 28, data.y_max - 125, FONT_NORMAL_GREEN);
+            is_army_icon ? TR_EMPIRE_TOOL_DISTANT_LEGION : TR_EMPIRE_TOOL_DISTANT_BABARIAN,
+            data.panel.x_min + 28, data.y_max - 125, FONT_NORMAL_GREEN);
         width += text_draw_number(is_battle_icon ? obj->invasion_years : obj->distant_battle_travel_months, '\0', NULL,
             data.panel.x_min + 28 + width, data.y_max - 125, FONT_NORMAL_GREEN, COLOR_MASK_NONE);
         if (is_battle_icon) {
