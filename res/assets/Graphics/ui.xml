@@ -688,6 +688,51 @@
 		<layer group="this" image="Unmothball_4"/>
 		<layer src="Risk_Widget_Cross" x="1" y="2"/>
 	</image>
+	<!-- Note: Only Red Flag -->
+	<image id="Red_Flag_All_1" width="21" height="24">
+		<layer src="flag_layer_base"/>
+		<layer src="flag_red_a1" x="1" y="1"/>
+	</image>
+	<image id="Red_Flag_All_2" width="21" height="24">
+		<layer src="flag_layer_base"/>
+		<layer src="flag_red_a2" x="1" y="1"/>
+	</image>
+	<image id="Red_Flag_All_3" width="21" height="24">
+		<layer src="flag_layer_base"/>
+		<layer src="flag_red_a3" x="0" y="1"/>
+	</image>
+	<image id="Red_Flag_All_4" width="21" height="24">
+		<layer src="flag_layer_base"/>
+		<layer src="flag_red_a4" x="1" y="1"/>
+	</image>
+	<image id="Red_Flag_All_5" width="21" height="24">
+		<layer src="flag_layer_base"/>
+		<layer src="flag_red_a5" x="1" y="1"/>
+	</image>
+	<image id="Red_Flag_All_6" width="21" height="24">
+		<layer src="flag_layer_base"/>
+		<layer src="flag_red_a6" x="1" y="1"/>
+	</image>
+	<image id="Red_Flag_All_7" width="21" height="24">
+		<layer src="flag_layer_base"/>
+		<layer src="flag_red_a7" x="1" y="1"/>
+	</image>
+	<image id="Red_Flag_All_8" width="21" height="24">
+		<layer src="flag_layer_base"/>
+		<layer src="flag_red_a8" x="1" y="1"/>
+	</image>
+	<image id="Red_Flag_All" width="21" height="24">
+		<layer group="this" image="Red_Flag_All_1"/>
+		<animation speed="6" reversible="false">
+			<frame group="this" image="Red_Flag_All_2"/>
+			<frame group="this" image="Red_Flag_All_3"/>
+			<frame group="this" image="Red_Flag_All_4"/>
+			<frame group="this" image="Red_Flag_All_5"/>
+			<frame group="this" image="Red_Flag_All_6"/>
+			<frame group="this" image="Red_Flag_All_7"/>
+			<frame group="this" image="Red_Flag_All_8"/>
+		</animation>
+	</image>
 	<!-- Warehouse and Granary Flags (Assets created by Ouaz, with adjustments by Areldir) -->
 	<!-- Note: Flag for market and both traders -->
 	<image id="Warehouse_Flag_All_1" width="21" height="24">
@@ -1436,19 +1481,19 @@
 	<image id="rightbracket_white_l" src="rightbracket_white_l"/>
 	<image id="curlybracket_white_left" src="curlybracket_white_left"/>
 	<image id="curlybracket_white_right" src="curlybracket_white_right"/>
-    <image id="abstract_caret_symbol" src="abstract_caret_symbol"/>
-    <image src="Plus_Button_Idle" id="Plus_Button_Idle"/>
-    <image group="this" image="Plus_Button_Idle"/>
-    <image id="Plus_Button_Click" src="Plus_Button_Click"/>
-    <image src="Minus_Button_Idle" id="Minus_Button_Idle"/>
-    <image group="this" image="Minus_Button_Idle"/>
-    <image id="Minus_Button_Click" src="Minus_Button_Click"/>
-    <image src="Edit_Button_Idle" id="Edit_Button_Idle"/>
-    <image group="this" image="Edit_Button_Idle"/>
-    <image src="Edit_Button_Click"/>
-    <image src="LandWaypoint" id="LandWaypoint"/>
-    <image src="SeaWaypoint" id="SeaWaypoint"/>
-    <image src="LandWaypoint" id="BorderWaypoint"/>
+	<image id="abstract_caret_symbol" src="abstract_caret_symbol"/>
+	<image src="Plus_Button_Idle" id="Plus_Button_Idle"/>
+	<image group="this" image="Plus_Button_Idle"/>
+	<image id="Plus_Button_Click" src="Plus_Button_Click"/>
+	<image src="Minus_Button_Idle" id="Minus_Button_Idle"/>
+	<image group="this" image="Minus_Button_Idle"/>
+	<image id="Minus_Button_Click" src="Minus_Button_Click"/>
+	<image src="Edit_Button_Idle" id="Edit_Button_Idle"/>
+	<image group="this" image="Edit_Button_Idle"/>
+	<image src="Edit_Button_Click"/>
+	<image src="LandWaypoint" id="LandWaypoint"/>
+	<image src="SeaWaypoint" id="SeaWaypoint"/>
+	<image src="LandWaypoint" id="BorderWaypoint"/>
 	<image id="Water_Range">
 		<layer group="135" image="4" mask="grayscale"/>
 	</image>
