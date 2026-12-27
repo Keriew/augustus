@@ -1330,7 +1330,7 @@ static void set_overlay_native_ground(int grid_offset)
 
 static void set_marshland_image(int x, int y, int grid_offset)
 {
-    if (!map_terrain_is(grid_offset, TERRAIN_MARSHLAND)) {
+    if (!map_terrain_is(grid_offset, TERRAIN_MARSHLAND) || map_terrain_is(grid_offset, TERRAIN_BUILDING)) {
         map_marsh_image_set(grid_offset, 0);
         return;
     }
@@ -1366,7 +1366,7 @@ static int beach_base_image(void)
 
 static void set_beach_image(int x, int y, int grid_offset)
 {
-    if (!map_terrain_is(grid_offset, TERRAIN_BEACH)) {
+    if (!map_terrain_is(grid_offset, TERRAIN_BEACH) || map_terrain_is(grid_offset, TERRAIN_BUILDING)) {
         map_beach_image_set(grid_offset, 0);
         return;
     }
