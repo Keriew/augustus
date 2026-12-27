@@ -417,6 +417,11 @@ int building_image_get(const building *b)
                     return assets_get_image_id("Monuments", "Neptune_LT_0");
                 case 2:
                     return assets_get_image_id("Monuments", "Neptune_LT_50");
+                case MONUMENT_FINISHED:
+                    if (!b->has_water_access) { //NO Reservoir Access
+                        return assets_get_image_id("Monuments", "Neptune LTemple Off");
+                    }
+                    return image_group(GROUP_BUILDING_TEMPLE_NEPTUNE) + 1;
                 default:
                     return image_group(GROUP_BUILDING_TEMPLE_NEPTUNE) + 1;
             }
