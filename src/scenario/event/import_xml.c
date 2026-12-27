@@ -20,9 +20,18 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define XML_TOTAL_ELEMENTS 99
 #define ERROR_MESSAGE_LENGTH 200
+
+// check_decision may appear in the file before its add_decision, so the reference is resolved
+// after all events are read. Until then condition->parameter1 holds a negative placeholder:
+//   -1, -2, ...                  number of the add_decision action (decision_number="1")
+//   -1000000, -1000001, ...      index of a saved name in data.decision_names (decision="...")
+// This offset keeps the two ranges apart.
+#define PENDING_NAME_OFFSET 1000000
 
 static struct {
     int success;
@@ -33,6 +42,9 @@ static struct {
     scenario_event_t *current_event;
     scenario_condition_group_t *current_group;
     int variables_count;
+    // decision names waiting for all events to be read
+    uint8_t (*decision_names)[MAX_SCENARIO_TEXT_LENGTH];
+    int decision_names_count;
 } data;
 
 static int xml_import_start_scenario_events(void);
@@ -795,24 +807,48 @@ static int xml_import_special_parse_decision(xml_data_attribute_t *attr, int *ta
         *target = -xml_parser_get_attribute_int("decision_number");
         return 1;
     }
+    const char *value = xml_parser_get_attribute_string("decision");
+    if (!value || !*value) {
+        *target = 0;
+        return 1;
+    }
+
     // Older files store the stem text id directly
-    return xml_import_special_parse_number(attr, target);
+    if (value[strspn(value, "0123456789")] == 0) {
+        return xml_import_special_parse_number(attr, target);
+    }
+
+    uint8_t (*names)[MAX_SCENARIO_TEXT_LENGTH] = realloc(data.decision_names,
+        (data.decision_names_count + 1) * sizeof(*names));
+    if (!names) {
+        return 0;
+    }
+    data.decision_names = names;
+    encoding_from_utf8(value, names[data.decision_names_count], MAX_SCENARIO_TEXT_LENGTH);
+    *target = -(PENDING_NAME_OFFSET + data.decision_names_count++);
+    return 1;
 }
 
 static int find_decision_stem_text_id(int decision_number)
 {
+    const uint8_t *name = decision_number >= PENDING_NAME_OFFSET ?
+        data.decision_names[decision_number - PENDING_NAME_OFFSET] : 0;
     int count = 0;
     int event_count = scenario_events_get_count();
     for (int i = 0; i < event_count; i++) {
         scenario_event_t *event = scenario_event_get(i);
         for (unsigned int j = 0; j < event->actions.size; j++) {
             scenario_action_t *action = array_item(event->actions, j);
-            if (action->type == ACTION_TYPE_ADD_DECISION && ++count == decision_number) {
+            if (action->type != ACTION_TYPE_ADD_DECISION) {
+                continue;
+            }
+            const uint8_t *stem = scenario_text_get_text(action->parameter1);
+            if (name ? stem && string_equals(name, stem) : ++count == decision_number) {
                 return action->parameter1;
             }
         }
     }
-    log_error("Could not find the decision with number", 0, decision_number);
+    log_error("Could not find the decision", name ? (const char *) name : 0, name ? 0 : decision_number);
     return 0;
 }
 
@@ -979,6 +1015,9 @@ static int parse_xml(char *buf, int buffer_length)
     if (data.success) {
         resolve_decision_references();
     }
+    free(data.decision_names);
+    data.decision_names = 0;
+    data.decision_names_count = 0;
 
     return data.success;
 }

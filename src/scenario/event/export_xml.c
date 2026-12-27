@@ -122,11 +122,14 @@ static int export_attribute_custom_variable(xml_data_attribute_t *attr, int targ
     return 1;
 }
 
-// Text ids change on import, so a decision is referenced
-// by the position of its add_decision action in the file
+// Text ids change on import, so a decision is referenced by the stem of its add_decision action.
+// If several decisions share a stem, the position of the action in the file is written instead.
 static int export_attribute_decision(int stem_text_id)
 {
+    const uint8_t *stem = scenario_text_get_text(stem_text_id);
     int count = 0;
+    int number = 0;
+    int same_stem = 0;
     int event_count = scenario_events_get_count();
     for (int i = 0; i < event_count; i++) {
         scenario_event_t *event = scenario_event_get(i);
@@ -139,14 +142,23 @@ static int export_attribute_decision(int stem_text_id)
                 continue;
             }
             count++;
-            if (action->parameter1 == stem_text_id) {
-                xml_exporter_add_attribute_int("decision_number", count);
-                return 1;
+            const uint8_t *other = scenario_text_get_text(action->parameter1);
+            if (stem && other && string_equals(stem, other)) {
+                same_stem++;
+            }
+            if (!number && action->parameter1 == stem_text_id) {
+                number = count;
             }
         }
     }
-    // no action creates this decision: 0 keeps the condition unfulfilled
-    xml_exporter_add_attribute_int("decision_number", 0);
+    if (number && same_stem == 1 && *stem) {
+        xml_exporter_add_attribute_encoded_text("decision", stem);
+    } else if (number) {
+        xml_exporter_add_attribute_int("decision_number", number);
+    } else {
+        // no action creates this decision: an empty name keeps the condition unfulfilled
+        xml_exporter_add_attribute_text("decision", "");
+    }
     return 1;
 }
 
