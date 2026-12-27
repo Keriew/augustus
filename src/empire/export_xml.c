@@ -1,5 +1,6 @@
 #include "export_xml.h"
 
+#include "core/encoding.h"
 #include "core/image_group_editor.h"
 #include "core/image_group.h"
 #include "core/image.h"
@@ -95,7 +96,7 @@ static void export_city(const empire_object *obj)
     }
     xml_exporter_new_element("city");
     if (string_length(city->city_custom_name)) {
-        xml_exporter_add_attribute_text("name", (const char *)city->city_custom_name);
+        xml_exporter_add_attribute_encoded_text("name", city->city_custom_name);
     } else {
         xml_exporter_add_attribute_int("name_id", city->city_name_id);
     }
