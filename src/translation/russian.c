@@ -2431,6 +2431,10 @@ static translation_string all_strings[] = {
     {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Императорское решение"},
     {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "Поступило новое решение! Теперь вам предстоит как можно скорее сделать выбор. Все решения можно найти у императорского советника вместе с запросами."},
     {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "на решение"},
+    {TR_EDITOR_TOOL_HILLS, "Холмы"}, //Название в боковом меню редактора карт
+    {TR_TERRAIN_HILLS, "Холмы"}, //Название в игре
+    {TR_TERRAIN_HILLS_DESC, "Холмы или песчаные дюны в пустыне. Пешеходы могут ходить но ним, но это замедляет их движение. Строительство на склонах холмов невозможно."},
+    {TR_PARAMETER_TERRAIN_HILLS, "Холмы"}, //название параметра для событий
 };
 
 void translation_russian(const translation_string **strings, int *num_strings)
