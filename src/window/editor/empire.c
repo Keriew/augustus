@@ -635,6 +635,10 @@ static void draw_map(void)
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_LAND_TRADE_ROUTE);
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_SEA_TRADE_ROUTE);
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_CITY);
+    //draw army and battle icons over cities
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_BATTLE_ICON);
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_ENEMY_ARMY);
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_ROMAN_ARMY);
 
     draw_coordinates();
 
