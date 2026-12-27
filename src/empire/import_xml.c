@@ -4,6 +4,7 @@
 #include "core/array.h"
 #include "core/buffer.h"
 #include "core/calc.h"
+#include "core/encoding.h"
 #include "core/file.h"
 #include "core/image_group.h"
 #include "core/image_group_editor.h"
@@ -335,7 +336,7 @@ static int xml_start_city(void)
                                           "tr_land", "our_city", "tr_city", "ro_city", "dis_city", "tower", "button" };
     const char *name = xml_parser_get_attribute_string("name");
     if (name) {
-        string_copy((const uint8_t *) name, city_obj->city_custom_name, sizeof(city_obj->city_custom_name));
+        encoding_from_utf8(name, city_obj->city_custom_name, sizeof(city_obj->city_custom_name));
     } else {
         city_obj->city_name_id = xml_parser_get_attribute_int("name_id");
     }
