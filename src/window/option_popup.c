@@ -39,7 +39,7 @@ static scrollbar_type scrollbar = { 420, START_Y_OFFSET + 40, 0, 400, 0, on_scro
 
 static struct {
     int title;
-    int subtitle;
+    const uint8_t *subtitle;
     option_menu_item *options;
     unsigned int num_options;
     int width_blocks;
@@ -55,7 +55,7 @@ static struct {
     option_menu_row_size row_size;
 } data;
 
-static int init(int title, int subtitle, option_menu_item *options, int num_options,
+static int init(int title, const uint8_t *subtitle, option_menu_item *options, int num_options,
     void (*close_func)(int selection), int original_option, int price, option_menu_row_size row_size)
 {
     if (window_is(WINDOW_POPUP_DIALOG)) {
@@ -130,7 +130,7 @@ static void draw_background(void)
     outer_panel_draw(0, 0, data.width_blocks, data.height_blocks);
 
     text_draw_centered(translation_for(data.title), 0, 20, 480, FONT_LARGE_BLACK, 0);
-    text_draw_multiline(translation_for(data.subtitle), 20, 60, 440, 0, FONT_NORMAL_BLACK, 0);
+    text_draw_multiline(data.subtitle, 20, 60, 440, 0, FONT_NORMAL_BLACK, 0);
     if (data.price) {
         text_draw_with_money(translation_for(TR_OPTION_MENU_COST), data.price, " ", ".",
             20, 110, 0, FONT_NORMAL_BLACK, 0);
@@ -157,9 +157,15 @@ static void draw_background(void)
         text_draw_multiline(translation_for(data.options[i + scrollbar.scroll_position].header),
             text_x, y_offset + 49, text_width - 8, 0,
             data.selected_option == i + scrollbar.scroll_position + 1 ? FONT_NORMAL_WHITE : FONT_NORMAL_BLACK, 0);
-        text_draw_multiline(translation_for(data.options[i + scrollbar.scroll_position].desc),
-            text_x, y_offset + 69, text_width - 8, 0,
-            data.selected_option == i + scrollbar.scroll_position + 1 ? FONT_NORMAL_WHITE : FONT_NORMAL_BLACK, 0);
+        if (data.options[i + scrollbar.scroll_position].desc_type == OPTION_MENU_DESC_KEY) {
+            text_draw_multiline(translation_for(data.options[i + scrollbar.scroll_position].desc.i),
+                text_x, y_offset + 69, text_width - 8, 0,
+                data.selected_option == i + scrollbar.scroll_position + 1 ? FONT_NORMAL_WHITE : FONT_NORMAL_BLACK, 0);
+        } else {
+            text_draw_multiline(data.options[i + scrollbar.scroll_position].desc.str,
+                text_x, y_offset + 69, text_width - 8, 0,
+                data.selected_option == i + scrollbar.scroll_position + 1 ? FONT_NORMAL_WHITE : FONT_NORMAL_BLACK, 0);
+        }
 
 
         y_offset += Y_OFFSET_PER_OPTION[data.row_size];
@@ -237,7 +243,7 @@ static void button_select_option(const generic_button *button)
     }
 }
 
-void window_option_popup_show(int title, int subtitle, option_menu_item *options, int num_options,
+void window_option_popup_show(int title, const uint8_t *subtitle, option_menu_item *options, int num_options,
     void (*close_func)(int selection), int current_option, int price, option_menu_row_size row_size)
 {
     if (init(title, subtitle, options, num_options, close_func, current_option, price, row_size)) {

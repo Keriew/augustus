@@ -2406,7 +2406,6 @@ static translation_string all_strings[] = {
     {TR_EDITOR_SCENARIO_EVENTS_QUARRY_COLLAPSED, "Обвал карьеров"},
     {TR_CITY_MESSAGE_TITLE_QUARRY_COLLAPSED, "Обвал карьера"},
     {TR_CITY_MESSAGE_TEXT_QUARRY_COLLAPSED, "Произошло ужасное событие. На одном из наших карьеров произошел обвал! Наши инженеры были бессильны предотвратить эту катастрофу."},
-    {TR_CONFIG_UI_SCROLL_CAMERA_UNLOCKED, "Расширить границы прокрутки камеры"},    
     {TR_EDITOR_TOOL_OUTSKIRTS, "Окраины"},
     {TR_EDITOR_TOOL_OUTSKIRTS_REMOVE, "Удалить окраины"},
     {TR_EDITOR_SELECT_LAND, "Выбрать землю"},
@@ -2504,8 +2503,26 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Мелководье"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Болото"},
     {TR_PARAMETER_TERRAIN_BEACH, "Пляж"},
+    {TR_ACTION_TYPE_ADD_DECISION, "Добавить решение"},
+    {TR_PARAMETER_STEM, "Описание"},
+    {TR_PARAMETER_OPTION_1, "Вариант 1"},
+    {TR_PARAMETER_OPTION_2, "Вариант 2"},
+    {TR_PARAMETER_OPTION_3, "Вариант 3"},
+    {TR_PARAMETER_TIME_LEFT, "Время на принятие решения"},
     {TR_DIALOG_RESET_DEFAULTS, "Сбросить по умолчанию"},
     {TR_DIALOG_RESET_DEFAULTS_DESC, "Вы уверены?"},
+    {TR_DIALOG_IMPERIAL_DECISION, "Императорское решение"},
+    {TR_CONDITION_TYPE_DECISION_MADE, "Решение: проверить решение"},
+    {TR_PARAMETER_TYPE_DECISION, "Решение"},
+    {TR_SELECT_DECISION_NOT_FOUND, "Решение не найдено, что-то пошло не так!"},
+    {TR_CONDITION_TYPE_DECISION_EXPIRED, "Решение: время истекло"},
+    {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Императорское решение"},
+    {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "Поступило новое решение! Теперь вам предстоит как можно скорее сделать выбор. Все решения можно найти у императорского советника вместе с запросами."},
+    {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "на решение"},
+    {TR_EDITOR_TOOL_HILLS, "Холмы"}, //Название в боковом меню редактора карт
+    {TR_TERRAIN_HILLS, "Холмы"}, //Название в игре
+    {TR_TERRAIN_HILLS_DESC, "Холмы или песчаные дюны в пустыне. Пешеходы могут ходить но ним, но это замедляет их движение. Строительство на склонах холмов невозможно."},
+    {TR_PARAMETER_TERRAIN_HILLS, "Холмы"}, //название параметра для событий
 };
 
 void translation_russian(const translation_string **strings, int *num_strings)

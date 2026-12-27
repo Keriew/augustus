@@ -35,6 +35,7 @@ typedef struct {
     int decorate_scrollbar;
     void (*draw_item)(const grid_box_item *item);
     void (*on_click)(const grid_box_item *item);
+    void (*on_right_click)(const grid_box_item *item);
     void (*handle_tooltip)(const grid_box_item *item, tooltip_context *c);
 
     /* Private elements */
