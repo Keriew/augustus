@@ -325,7 +325,6 @@ void load_augustus_messages(void)
         TR_CITY_MESSAGE_TEXT_TRIUMPHAL_ARCH_COMPLETE, 0, MESSAGE_TYPE_BUILDING_COMPLETION);
     i += 1;
 
-    m = &data.message_entries[i];
     set_message_parameters(m, TR_CITY_MESSAGE_TITLE_MINE_COLLAPSED,
         TR_CITY_MESSAGE_TEXT_MINE_COLLAPSED, 0, MESSAGE_TYPE_DISASTER);
     i += 1;
@@ -339,7 +338,13 @@ void load_augustus_messages(void)
     set_message_parameters(m, TR_CITY_MESSAGE_TITLE_QUARRY_COLLAPSED,
         TR_CITY_MESSAGE_TEXT_QUARRY_COLLAPSED, 0, MESSAGE_TYPE_DISASTER);
     i += 1;
-
+  
+    m = &data.message_entries[i];
+    set_message_parameters(m, TR_CITY_MESSAGE_TITLE_NEW_DECISION,
+        TR_CITY_MESSAGE_TEXT_NEW_DECISION, 0, MESSAGE_TYPE_IMPERIAL_DECISION);
+    m->video.text = (uint8_t *) "smk/Urgent_message2.smk";
+    i += 1;
+  
 }
 
 
@@ -719,6 +724,8 @@ const uint8_t *lang_get_string(int group, int index)
                 return translation_for(TR_EDITOR_TOOL_LAND);
             case TR_EDITOR_TOOL_BEACH:
                 return translation_for(TR_EDITOR_TOOL_BEACH);
+            case TR_EDITOR_TOOL_HILLS:
+                return translation_for(TR_EDITOR_TOOL_HILLS);
             default:
                 break;
         }
@@ -772,6 +779,8 @@ const uint8_t *lang_get_string(int group, int index)
                 return translation_for(TR_EDITOR_TOOL_MARSHLAND);
             case TOOL_BEACH:
                 return translation_for(TR_EDITOR_TOOL_BEACH);
+            case TOOL_HILLS:
+                return translation_for(TR_EDITOR_TOOL_HILLS);
             default:
                 break;
         }

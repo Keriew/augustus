@@ -50,6 +50,7 @@
 #include "scenario/editor.h"
 #include "scenario/empire.h"
 #include "scenario/event/controller.h"
+#include "scenario/event/copy.h"
 #include "scenario/invasion.h"
 #include "scenario/map.h"
 #include "scenario/property.h"
@@ -139,6 +140,7 @@ static void prepare_map_for_editing(void)
     map_tiles_update_all_beach();
     map_tiles_update_all_earthquake();
     map_tiles_update_all_rocks();
+    map_tiles_update_all_hills();
     map_tiles_update_all_empty_land();
     map_tiles_update_all_meadow();
     map_tiles_update_all_rubble();
@@ -157,6 +159,7 @@ static void prepare_map_for_editing(void)
     map_routing_update_all();
 
     scenario_editor_set_as_saved();
+    scenario_event_copy_set_from_another_file(1, 1);
 
     city_view_init();
     game_state_unpause();
