@@ -122,46 +122,6 @@ static int export_attribute_custom_variable(xml_data_attribute_t *attr, int targ
     return 1;
 }
 
-// Text ids change on import, so a decision is referenced by the stem of its add_decision action.
-// If several decisions share a stem, the position of the action in the file is written instead.
-static int export_attribute_decision(int stem_text_id)
-{
-    const uint8_t *stem = scenario_text_get_text(stem_text_id);
-    int count = 0;
-    int number = 0;
-    int same_stem = 0;
-    int event_count = scenario_events_get_count();
-    for (int i = 0; i < event_count; i++) {
-        scenario_event_t *event = scenario_event_get(i);
-        if (event->state == EVENT_STATE_UNDEFINED) {
-            continue;
-        }
-        for (unsigned int j = 0; j < event->actions.size; j++) {
-            scenario_action_t *action = array_item(event->actions, j);
-            if (action->type != ACTION_TYPE_ADD_DECISION) {
-                continue;
-            }
-            count++;
-            const uint8_t *other = scenario_text_get_text(action->parameter1);
-            if (stem && other && string_equals(stem, other)) {
-                same_stem++;
-            }
-            if (!number && action->parameter1 == stem_text_id) {
-                number = count;
-            }
-        }
-    }
-    if (number && same_stem == 1 && *stem) {
-        xml_exporter_add_attribute_encoded_text("decision", stem);
-    } else if (number) {
-        xml_exporter_add_attribute_int("decision_number", number);
-    } else {
-        // no action creates this decision: an empty name keeps the condition unfulfilled
-        xml_exporter_add_attribute_text("decision", "");
-    }
-    return 1;
-}
-
 static int export_parse_attribute_with_resolved_type(xml_data_attribute_t *attr, parameter_type resolved_type, int target)
 {
     switch (resolved_type) {
@@ -215,6 +175,7 @@ static int export_parse_attribute_with_resolved_type(xml_data_attribute_t *attr,
         case PARAMETER_TYPE_GRID_SLICE:
         case PARAMETER_TYPE_GRID_OFFSET:
         case PARAMETER_TYPE_FIGURE_CATEGORY:
+        case PARAMETER_TYPE_DECISION:
             return export_attribute_number(attr, target);
         case PARAMETER_TYPE_RESOURCE:
         case PARAMETER_TYPE_RESOURCE_ALL:
@@ -226,8 +187,6 @@ static int export_parse_attribute_with_resolved_type(xml_data_attribute_t *attr,
             return export_attribute_custom_message(attr, target);
         case PARAMETER_TYPE_CUSTOM_VARIABLE:
             return export_attribute_custom_variable(attr, target);
-        case PARAMETER_TYPE_DECISION:
-            return export_attribute_decision(target);
         case PARAMETER_TYPE_FORMULA:
         {
             if (!attr->name) {
@@ -310,6 +269,11 @@ static void export_event_action(scenario_action_t *action)
     } else {
         log_exporting_error("Error while exporting action.");
         return;
+    }
+
+    if (action->type == ACTION_TYPE_ADD_DECISION) {
+        // lets check_decision conditions point to this action
+        xml_exporter_add_attribute_int("decision_number", action->parameter1);
     }
 
     export_parse_attribute(&action_data->xml_parm1, action->parameter1);
