@@ -685,10 +685,11 @@ static void draw_background_video(void)
             if (lines_required > lines_available) {
                 y_text += 8;
             }
-            int width = lang_text_draw(CUSTOM_TRANSLATION, TR_CITY_MESSAGE_TEXT_TIME_LEFT,
+            //timer
+            int width2 = lang_text_draw_amount(8, 4, player_message.param1 / 16,
                 data.x + 16, y_text, FONT_NORMAL_WHITE);
-            width += text_draw_number(player_message.param1 / 16, '@', " ", data.x + 16 + width, y_text, FONT_NORMAL_WHITE, 0);
-            lang_text_draw(8, 5, data.x + 16 + width, y_text, FONT_NORMAL_WHITE); // months
+            lang_text_draw(CUSTOM_TRANSLATION, TR_CITY_MESSAGE_TEXT_TIME_LEFT,
+                data.x + 16 + width2, y_text, FONT_NORMAL_WHITE);
         }
     }
 
