@@ -22,9 +22,7 @@
 #define MINIMUM_DISTANCE_FOR_PILLARS 9
 
 static struct {
-    int end_grid_offset;
     int length;
-    int direction;
     int direction_grid_delta;
 } bridge;
 
@@ -51,17 +49,18 @@ void map_bridge_reset_building_length(void)
 
 static void add_blocking_tile(grid_slice *blocking_tiles, int grid_offset, int *blocked)
 {
-    blocking_tiles->grid_offsets[blocking_tiles->size++] = grid_offset;
+    if (blocking_tiles) {
+        blocking_tiles->grid_offsets[blocking_tiles->size++] = grid_offset;
+    }
     *blocked = 1;
 }
 
 int map_bridge_calculate_length_direction(int x, int y, int *length, int *direction, grid_slice *blocking_tiles)
 {
     int grid_offset = map_grid_offset(x, y);
-    bridge.end_grid_offset = 0;
     bridge.direction_grid_delta = 0;
     bridge.length = *length = 0;
-    bridge.direction = *direction = 0;
+    *direction = 0;
 
     if (!map_terrain_is(grid_offset, TERRAIN_WATER)) {
         return 0;
@@ -74,20 +73,19 @@ int map_bridge_calculate_length_direction(int x, int y, int *length, int *direct
     }
     if (!map_terrain_is(grid_offset + map_grid_delta(0, -1), TERRAIN_WATER)) {
         bridge.direction_grid_delta = map_grid_delta(0, 1);
-        bridge.direction = DIR_4_BOTTOM;
+        *direction = DIR_4_BOTTOM;
     } else if (!map_terrain_is(grid_offset + map_grid_delta(1, 0), TERRAIN_WATER)) {
         bridge.direction_grid_delta = map_grid_delta(-1, 0);
-        bridge.direction = DIR_6_LEFT;
+        *direction = DIR_6_LEFT;
     } else if (!map_terrain_is(grid_offset + map_grid_delta(0, 1), TERRAIN_WATER)) {
         bridge.direction_grid_delta = map_grid_delta(0, -1);
-        bridge.direction = DIR_0_TOP;
+        *direction = DIR_0_TOP;
     } else if (!map_terrain_is(grid_offset + map_grid_delta(-1, 0), TERRAIN_WATER)) {
         bridge.direction_grid_delta = map_grid_delta(1, 0);
-        bridge.direction = DIR_2_RIGHT;
+        *direction = DIR_2_RIGHT;
     } else {
         return 0;
     }
-    *direction = bridge.direction;
     bridge.length = 1;
     // a blocked bridge is still measured to the end, so the ghost can be drawn in full
     int blocked = 0;
@@ -104,7 +102,7 @@ int map_bridge_calculate_length_direction(int x, int y, int *length, int *direct
                 add_blocking_tile(blocking_tiles, previous_offset, &blocked);
             }
             // the following tiles are checked as next_offset, but this one never is
-            if (map_terrain_is(grid_offset, BRIDGE_BLOCKING_TERRAIN_ON_WATER)) {
+            if (map_terrain_is(grid_offset, BRIDGE_BLOCKING_TERRAIN_ON_WATER | TERRAIN_BUILDING)) {
                 add_blocking_tile(blocking_tiles, grid_offset, &blocked);
             }
         }
@@ -117,9 +115,8 @@ int map_bridge_calculate_length_direction(int x, int y, int *length, int *direct
             if (map_terrain_count_directly_adjacent_with_type(grid_offset, TERRAIN_WATER) != 3) {
                 add_blocking_tile(blocking_tiles, grid_offset, &blocked);
             }
-            bridge.end_grid_offset = blocked ? 0 : grid_offset;
             *length = bridge.length;
-            return bridge.end_grid_offset;
+            return blocked ? 0 : grid_offset;
         }
         if (map_is_bridge(grid_offset)) {
             add_blocking_tile(blocking_tiles, grid_offset, &blocked);
@@ -255,36 +252,69 @@ int map_bridge_get_sprite_id(int index, int length, int direction, int is_ship_b
 
 int map_bridge_add(int x, int y, int is_ship_bridge)
 {
+    // The cursor may have moved since the last preview was drawn.
+    int length, direction;
     int min_length = is_ship_bridge ? 5 : 2;
-    if (bridge.end_grid_offset <= 0 || bridge.length < min_length) {
+    if (!map_bridge_calculate_length_direction(x, y, &length, &direction, 0) || length < min_length) {
         bridge.length = 0;
-        return bridge.length;
+        return 0;
     }
 
-    bridge.direction -= city_view_orientation();
-    if (bridge.direction < 0) {
-        bridge.direction += 8;
+    direction -= city_view_orientation();
+    if (direction < 0) {
+        direction += 8;
     }
 
     int grid_offset = map_grid_offset(x, y);
     int bridge_type = !is_ship_bridge ? BUILDING_LOW_BRIDGE : BUILDING_SHIP_BRIDGE;
 
     building *b = building_create(bridge_type, x, y);
-    for (int i = 0; i < bridge.length; i++) {
+    if (!b->id) {
+        return 0;
+    }
+    for (int i = 0; i < length; i++) {
         map_terrain_add(grid_offset, TERRAIN_ROAD);
         map_terrain_add(grid_offset, TERRAIN_BUILDING);
         map_building_set(grid_offset, b->id);
-        int value = map_bridge_get_sprite_id(i, bridge.length, bridge.direction, is_ship_bridge);
+        int value = map_bridge_get_sprite_id(i, length, direction, is_ship_bridge);
         map_sprite_bridge_set(grid_offset, value);
 
         grid_offset += bridge.direction_grid_delta;
     }
 
-
     map_routing_update_land();
     map_routing_update_water();
     map_tiles_update_region_water(x, y, map_grid_offset_to_x(grid_offset), map_grid_offset_to_y(grid_offset));
-    return bridge.length;
+    return length;
+}
+
+void map_bridge_repair_tiles(void)
+{
+    unsigned int count = building_count();
+    int offset = map_data.start_offset;
+    for (int y = 0; y < map_data.height; y++, offset += map_data.border_size) {
+        for (int x = 0; x < map_data.width; x++, offset++) {
+            if (!map_terrain_is_roadblock(offset)) {
+                continue;
+            }
+            unsigned int id = map_building_at(offset);
+            if (!id) {
+                continue;
+            }
+            int water = map_terrain_is(offset, TERRAIN_WATER);
+            const building *b = id < count ? building_get(id) : 0;
+            if (b && b->state != BUILDING_STATE_UNUSED) {
+                // A dry road can refer to a real bridge elsewhere. Keep the bridge and the road.
+                if (water || !building_type_is_bridge(b->type)) {
+                    continue;
+                }
+            }
+            // If the bridge was already deleted, discard its orphaned sections on water too.
+            map_building_set(offset, 0);
+            map_terrain_remove(offset, water ? TERRAIN_BUILDING | TERRAIN_ROAD : TERRAIN_BUILDING);
+            map_sprite_clear_tile(offset);
+        }
+    }
 }
 
 int map_is_bridge(int grid_offset)

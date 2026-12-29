@@ -748,11 +748,11 @@ void building_update_state(void)
             continue;
         }
 
-        // patch the phantom bridge entry in the buildings array after a bridge deletion
-        if ((b->type == BUILDING_LOW_BRIDGE || b->type == BUILDING_SHIP_BRIDGE)
-            && (b->state == BUILDING_STATE_IN_USE || b->state == BUILDING_STATE_MOTHBALLED)
-            && (map_building_at(b->grid_offset) != b->id)) {
-                b->state = BUILDING_STATE_UNUSED;
+        // Unlink removed or undone bridges before their IDs can be reused.
+        if (building_type_is_bridge(b->type) &&
+            (b->state == BUILDING_STATE_IN_USE || b->state == BUILDING_STATE_MOTHBALLED) &&
+            map_building_at(b->grid_offset) != b->id) {
+            b->state = BUILDING_STATE_DELETED_BY_GAME;
         }
 
         if (b->state == BUILDING_STATE_UNDO || b->state == BUILDING_STATE_DELETED_BY_PLAYER) {

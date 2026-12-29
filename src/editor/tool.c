@@ -704,19 +704,10 @@ static void place_native_palisade(const map_tile *start_tile, const map_tile *en
 
 static void place_bridge(const map_tile *tile, int is_ship_bridge)
 {
-    int length, direction;
-    grid_slice blocked = { .size = 0 };
-    int min_length = is_ship_bridge ? 5 : 2;
-    if (!map_bridge_calculate_length_direction(tile->x, tile->y, &length, &direction, &blocked) ||
-        length < min_length) {
-        city_warning_show(WARNING_SHORE_NEEDED, NEW_WARNING_SLOT);
-        return;
-    }
-    int placed = map_bridge_add(tile->x, tile->y, is_ship_bridge);
-    if (placed > 0) {
+    if (map_bridge_add(tile->x, tile->y, is_ship_bridge)) {
         scenario_editor_set_as_unsaved();
     } else {
-        city_warning_show(WARNING_EDITOR_CANNOT_PLACE, NEW_WARNING_SLOT);
+        city_warning_show(WARNING_SHORE_NEEDED, NEW_WARNING_SLOT);
     }
 }
 
