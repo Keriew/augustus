@@ -419,6 +419,7 @@ static translation_string all_strings[] = {
     {TR_FIGURE_TYPE_CARAVANSERAI_COLLECTOR, "Porteur du Caravansérail"},
     {TR_BUILDING_CARAVANSERAI_POLICY_TITLE, "Commerce terrestre"},
     {TR_BUILDING_CARAVANSERAI_NO_POLICY, "Aucune politique commerciale terrestre actuellement"},
+    {TR_BUILDING_CARAVANSERAI_NOT_WORKING, "Caravansérail non opérationnel !"},
     {TR_BUILDING_CARAVANSERAI_POLICY_TEXT, "Sélectionnez une politique commerciale terrestre pour votre cité. Vous pouvez modifier celle-ci à tout moment."},
     {TR_BUILDING_CARAVANSERAI_POLICY_1_TITLE, "Consilium venditoris terrestris"},
     {TR_BUILDING_CARAVANSERAI_POLICY_1, "Les exportations terrestres rapportent 20 % de plus, mais les importations terrestres sont 10 % plus chères."},
@@ -441,6 +442,7 @@ static translation_string all_strings[] = {
     {TR_BUILDING_LIGHTHOUSE_NO_TIMBER, "Le gardien peine à trouver le bois nécessaire pour entretenir la flamme. Les navires près de vos côtes distinguent à peine la lumière du Phare."},
     {TR_BUILDING_LIGHTHOUSE_POLICY_TITLE, "Commerce maritime"},
     {TR_BUILDING_LIGHTHOUSE_NO_POLICY, "Aucune politique commerciale maritime actuellement"},
+    {TR_BUILDING_LIGHTHOUSE_NOT_WORKING, "Phare non opérationnel !"},
     {TR_BUILDING_LIGHTHOUSE_POLICY_TEXT, "Sélectionnez une politique commerciale maritime pour votre cité. Vous pouvez modifier celle-ci à tout moment."},
     {TR_BUILDING_LIGHTHOUSE_POLICY_1_TITLE, "Consilium venditoris maritimi"},
     {TR_BUILDING_LIGHTHOUSE_POLICY_1, "Les exportations maritimes rapportent 20 % de plus, mais les importations maritimes sont 10 % plus chères."},
@@ -2433,7 +2435,7 @@ static translation_string all_strings[] = {
     {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "Délai décision"},
     {TR_EDITOR_TOOL_HILLS, "Collines"},
     {TR_TERRAIN_HILLS, "Collines"},
-    {TR_TERRAIN_HILLS_DESC, "Des collines ondulantes, ou des dunes de sable dans le désert. Les marcheurs peuvent les traverser, même si la montée les ralentit, mais rien ne peut être bâti sur leurs pentes."},
+    {TR_TERRAIN_HILLS_DESC, "Des terrains vallonnés, ou des dunes de sable dans le désert. Les marcheurs peuvent les parcourir, bien qu'ils soient ralentis par la pente, mais rien ne peut être bâti à flanc de colline ou sur les dunes instables."},
     {TR_PARAMETER_TERRAIN_HILLS, "Collines"},
 };
 
