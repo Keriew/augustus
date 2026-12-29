@@ -1006,6 +1006,8 @@ static void button_copy_selected(const generic_button *button)
         data.event->actions.in_use);
     array_init(data.copied_condition_groups, SCENARIO_CONDITION_GROUPS_ARRAY_SIZE_STEP,
         data.event->condition_groups.constructor, data.event->condition_groups.in_use);
+    scenario_event_copy_set_from_another_file(-1, 0);
+    scenario_event_copy_set_parameters(0, 1);
     for (unsigned int i = 0; i < data.event->actions.size; i++) {
         if (!data.actions.selected[i]) {
             continue;
@@ -1014,8 +1016,7 @@ static void button_copy_selected(const generic_button *button)
         array_new_item(data.copied_actions, action);
         *action = *array_item(data.event->actions, i);
 
-        scenario_parameters_foreach_in_action(action, copy_formulas_action);
-        scenario_parameters_foreach_in_action(action, copy_texts_action);
+        scenario_parameters_foreach_in_action(action, copy_flexible_ids_action);
     }
 
     if (data.conditions.selection_type != CHECKBOX_NO_SELECTION) {
@@ -1049,8 +1050,7 @@ static void button_copy_selected(const generic_button *button)
             array_new_item(group->conditions, condition);
             *condition = *data.conditions.list[i].condition;
 
-            scenario_parameters_foreach_in_condition(condition, copy_formulas_condition);
-            scenario_parameters_foreach_in_condition(condition, copy_texts_condition);
+            scenario_parameters_foreach_in_condition(condition, copy_flexible_ids_condition);
         }
     }
     data.did_copy_selected = 1;
@@ -1064,13 +1064,14 @@ static void button_paste_selected(const generic_button *button)
         return;
     }
 
+    scenario_event_copy_set_parameters(1, 1);
+
     for (unsigned int i = 0; i < data.copied_actions.size; i++) {
         scenario_action_t *action;
         array_new_item(data.event->actions, action);
         *action = *array_item(data.copied_actions, i);
 
-        scenario_parameters_foreach_in_action(action, copy_formulas_action);
-        scenario_parameters_foreach_in_action(action, copy_texts_action);
+        scenario_parameters_foreach_in_action(action, copy_flexible_ids_action);
     }
 
     for (unsigned int i = 0; i < data.copied_condition_groups.size; i++) {
@@ -1091,8 +1092,7 @@ static void button_paste_selected(const generic_button *button)
             array_new_item(group->conditions, condition);
             *condition = *array_item(original_group->conditions, j);
 
-            scenario_parameters_foreach_in_condition(condition, copy_formulas_condition);
-            scenario_parameters_foreach_in_condition(condition, copy_texts_condition);
+            scenario_parameters_foreach_in_condition(condition, copy_flexible_ids_condition);
         }
     }
 

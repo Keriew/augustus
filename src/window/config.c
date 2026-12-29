@@ -33,6 +33,7 @@
 #include "window/hotkey_config.h"
 #include "window/main_menu.h"
 #include "window/plain_message_dialog.h"
+#include "window/popup_dialog.h"
 #include "window/select_list.h"
 #include "window/text_input.h"
 #include "window/user_path_setup.h"
@@ -1923,12 +1924,16 @@ static void draw_background(void)
 {
     check_for_changes();
 
+    // The city view underneath already draws the weather, clipped to the map
+    unsigned int weather_updates = weather_update_count();
     if (data.show_background_image) {
         image_draw_fullscreen_background(image_group(GROUP_INTERMEZZO_BACKGROUND) + 5);
     } else {
         window_draw_underlying_window();
     }
-    update_weather();
+    if (weather_update_count() == weather_updates) {
+        update_weather();
+    }
     graphics_in_dialog();
 
     outer_panel_draw(0, 0, 40, 30);
@@ -2083,8 +2088,12 @@ static void button_hotkeys(const generic_button *button)
     window_hotkey_config_show(0);
 }
 
-static void button_reset_defaults(const generic_button *button)
+static void confirm_reset_defaults(int accepted, int checked)
 {
+    if (!accepted) {
+        return;
+    }
+
     for (int i = 0; i < CONFIG_MAX_ENTRIES; i++) {
         data.config_values[i].new_value = config_get_default_value(i);
     }
@@ -2094,6 +2103,15 @@ static void button_reset_defaults(const generic_button *button)
     }
     set_language(0);
     window_invalidate();
+}
+
+static void button_reset_defaults(const generic_button *button)
+{
+    window_popup_dialog_show_confirmation(
+        translation_for(TR_DIALOG_RESET_DEFAULTS),
+        translation_for(TR_DIALOG_RESET_DEFAULTS_DESC),
+        0,
+        confirm_reset_defaults);
 }
 
 static void button_close(const generic_button *button)

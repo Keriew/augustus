@@ -161,6 +161,7 @@ static void initialize_scenario_data(const uint8_t *scenario_name)
     map_tiles_update_all_beach();
     map_tiles_update_all_earthquake();
     map_tiles_update_all_rocks();
+    map_tiles_update_all_hills();
     map_tiles_add_entry_exit_flags();
     map_tiles_update_all_empty_land();
     map_tiles_update_all_meadow();
@@ -218,7 +219,7 @@ static void initialize_scenario_data(const uint8_t *scenario_name)
     image_load_enemy(scenario_property_enemy());
 
     city_data_init_scenario();
-
+    city_resource_determine_available(1);
     setting_set_default_game_speed();
     game_state_unpause();
 
@@ -368,6 +369,7 @@ static int start_scenario(const uint8_t *scenario_name, const char *scenario_fil
 
     if (!is_save_game) {
         scenario_events_init();
+        scenario_decisions_clear();
     }
     building_menu_update();
     city_message_init_scenario();
@@ -440,6 +442,7 @@ int game_file_start_scenario_from_buffer(uint8_t *data, int length, int is_save_
 
     if (!is_save_game) {
         scenario_events_init();
+        scenario_decisions_clear();
     }
     building_menu_update();
     city_message_init_scenario();

@@ -25,6 +25,7 @@
 #include "window/editor/select_city_by_type.h"
 #include "window/editor/select_city_trade_route.h"
 #include "window/editor/select_custom_message.h"
+#include "window/editor/select_decision.h"
 #include "window/editor/select_special_attribute_mapping.h"
 #include "window/numeric_input.h"
 #include "window/select_list.h"
@@ -507,6 +508,9 @@ static void change_parameter(xml_data_attribute_t *parameter, const generic_butt
             return;
         case PARAMETER_TYPE_FIGURE_CATEGORY:
             window_editor_compose_figure_category_show(set_param_value, data.condition->parameter3);
+            return;
+        case PARAMETER_TYPE_DECISION:
+            window_editor_select_decision_show(set_param_value);
             return;
         default:
             return;

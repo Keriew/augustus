@@ -82,7 +82,7 @@ static int export_attribute_resource(xml_data_attribute_t *attr, int target)
         return 0;
     }
 
-    const char *resource_name = target ? resource_get_data(target)->xml_attr_name : "architect";
+    const char *resource_name = target ? resource_get_data(target)->xml_attr_name : "architects";
     char resource_name_to_use[50];
 
     const char *next = strchr(resource_name, '|');
@@ -166,16 +166,16 @@ static int export_parse_attribute_with_resolved_type(xml_data_attribute_t *attr,
             int value = window_editor_select_city_trade_route_decode_resource_id(target);
             return export_attribute_number(attr, value);
         }
-        case PARAMETER_TYPE_REQUEST:
-            return export_attribute_number(attr, target);
         case PARAMETER_TYPE_FUTURE_CITY:
         case PARAMETER_TYPE_CITY:
             return export_attribute_future_city(attr, target);
+        case PARAMETER_TYPE_REQUEST:
         case PARAMETER_TYPE_MIN_MAX_NUMBER:
         case PARAMETER_TYPE_NUMBER:
         case PARAMETER_TYPE_GRID_SLICE:
         case PARAMETER_TYPE_GRID_OFFSET:
         case PARAMETER_TYPE_FIGURE_CATEGORY:
+        case PARAMETER_TYPE_DECISION:
             return export_attribute_number(attr, target);
         case PARAMETER_TYPE_RESOURCE:
         case PARAMETER_TYPE_RESOURCE_ALL:
@@ -269,6 +269,11 @@ static void export_event_action(scenario_action_t *action)
     } else {
         log_exporting_error("Error while exporting action.");
         return;
+    }
+
+    if (action->type == ACTION_TYPE_ADD_DECISION) {
+        // lets check_decision conditions point to this action
+        xml_exporter_add_attribute_int("decision_number", action->parameter1);
     }
 
     export_parse_attribute(&action_data->xml_parm1, action->parameter1);

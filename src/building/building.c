@@ -660,6 +660,11 @@ int building_repair_at(int grid_offset)
         map_tiles_update_all_roads();
     }
 
+    // Refresh aqueduct connections when rebuilding reservoirs
+    if (type_to_place == BUILDING_RESERVOIR) {
+        map_tiles_update_all_aqueducts(0);
+    }
+
     if (building_is_storage(type_to_place) && b->storage_id) {
         if (new_building->storage_id != og_storage_id) {
             building_storage_delete(new_building->storage_id);

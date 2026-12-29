@@ -18,7 +18,7 @@
 #include <string.h>
 
 #define XML_EXPORT_MAX_SIZE 200000
-#define ERROR_MESSAGE_LENGTH 200
+#define ERROR_MESSAGE_LENGTH 256
 
 static struct {
     int success;
@@ -127,7 +127,7 @@ static void export_model_data(buffer *buf)
 
         xml_exporter_new_element("building_model");
         xml_exporter_add_attribute_text("building_type", props->event_data.attr);
-        
+
         for (building_model_data_type data_type = MODEL_COST; data_type < MODEL_BUILDING_MAX; data_type++) {
             xml_exporter_add_attribute_int(string_for_building_data_type(data_type), *model_get_ptr_for_building_data_type(model, data_type));
         }
@@ -140,7 +140,7 @@ static void export_model_data(buffer *buf)
 
         edited_models++;
     }
-    
+
     for (house_level level = HOUSE_MIN; level <= HOUSE_MAX; level++) {
         const building_properties *props = building_properties_for_type(level + 10);
         model_house *model = model_get_house(level);
@@ -155,10 +155,10 @@ static void export_model_data(buffer *buf)
         if (memcmp(model, prop_model, sizeof(*model)) == 0) {
             continue;
         }
-        
+
         xml_exporter_new_element("house_model");
         xml_exporter_add_attribute_text("house_level", props->event_data.attr);
-        
+
         for (house_model_data_type data_type = MODEL_DEVOLVE_DESIRABILITY; data_type < MODEL_HOUSE_MAX; data_type++) {
             xml_exporter_add_attribute_int(string_for_house_data_type(data_type), *model_get_ptr_for_house_data_type(model, data_type));
         }
@@ -228,7 +228,7 @@ static int start_building_model(void)
         return 0;
     }
     building_type type = found->value;
-    
+
     for (building_model_data_type data_type = MODEL_COST; data_type < MODEL_BUILDING_MAX; data_type++) {
         if (!xml_parser_has_attribute(string_for_building_data_type(data_type))) {
             char error_msg[256];
@@ -260,7 +260,7 @@ static int start_house_model(void)
         return 0;
     }
     house_level level = found->value - 10;
-    
+
     for (house_model_data_type data_type = MODEL_DEVOLVE_DESIRABILITY; data_type < MODEL_HOUSE_MAX; data_type++) {
         if (!xml_parser_has_attribute(string_for_house_data_type(data_type))) {
             char error_msg[256];
@@ -275,7 +275,7 @@ static int start_house_model(void)
     for (house_model_data_type data_type = MODEL_DEVOLVE_DESIRABILITY; data_type < MODEL_HOUSE_MAX; data_type++) {
         *model_get_ptr_for_house_data_type(model_ptr, data_type) = xml_parser_get_attribute_int(string_for_house_data_type(data_type));
     }
-    
+
     return 1;
 }
 

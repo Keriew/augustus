@@ -274,13 +274,16 @@ int grid_box_handle_input(grid_box_type *grid_box, const mouse *m, int in_dialog
         grid_box_request_refresh(grid_box);
     }
 
-    if (!m->left.went_up || grid_box->focused_item.index == NO_POSITION) {
+    if (m->right.went_up && grid_box->focused_item.index != NO_POSITION && grid_box->on_right_click) {
+        grid_box->on_right_click(&grid_box->focused_item);
+        return 1;
+    }
 
+    if (!m->left.went_up || grid_box->focused_item.index == NO_POSITION) {
         return 0;
     }
 
     if (grid_box->on_click) {
-
         grid_box->on_click(&grid_box->focused_item);
     }
 

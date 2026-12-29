@@ -17,19 +17,24 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 #define SCENARIO_EVENTS_SIZE_STEP 50
 #define SCENARIO_FORMULAS_SIZE_STEP 100
-#define SCENARIO_TEXTS_SIZE_STEP 25
+#define SCENARIO_TEXTS_SIZE_STEP 100
+#define SCENARIO_DECISIONS_SIZE_STEP 20
 
 static array(scenario_event_t) scenario_events;
 static array(scenario_formula_t) scenario_formulas;
 static array(scenario_text_t) scenario_texts;
+static array(scenario_decision_t) scenario_decisions;
 
 static void formulas_save_state(buffer *buf);
 static void formulas_load_state(buffer *buf);
 static void texts_save_state(buffer *buf);
 static void texts_load_state(buffer *buf);
+static void decisions_save_state(buffer *buf);
+static void decisions_load_state(buffer *buf);
 
 void scenario_events_init(void)
 {
@@ -47,6 +52,11 @@ static void new_formula(scenario_formula_t *formula, unsigned int id)
 static void new_text(scenario_text_t *text, unsigned int id)
 {
     text->id = id;
+}
+
+static void new_decision(scenario_decision_t *decision, unsigned int id)
+{
+    decision->id = id;
 }
 
 unsigned int scenario_text_get_new(const uint8_t *initial_text)
@@ -80,6 +90,80 @@ const uint8_t *scenario_text_get_text(unsigned int id)
     scenario_text_t *text = array_item(scenario_texts, id);
 
     return text->text;
+}
+
+// Parses "name]" or "id]", advancing *text past the ']'.
+// Returns the variable ID, or 0 if the reference is invalid.
+static unsigned int parse_variable_reference(const uint8_t **text)
+{
+    const uint8_t *cursor = *text;
+    unsigned int variable_id = 0;
+
+    if (isalpha(*cursor)) {
+        uint8_t name[CUSTOM_VARIABLE_NAME_LENGTH];
+        size_t length = 0;
+        while (isalpha(*cursor)) {
+            if (length >= CUSTOM_VARIABLE_NAME_LENGTH - 1) {
+                return 0; // name too long
+            }
+            name[length++] = *cursor++;
+        }
+        name[length] = 0;
+        variable_id = scenario_custom_variable_get_id_by_name(name);
+    } else {
+        for (int digits = 0; isdigit(*cursor); digits++) {
+            if (digits >= 9) {
+                return 0; // ID too long
+            }
+            variable_id = variable_id * 10 + (*cursor++ - '0');
+        }
+    }
+
+    if (!variable_id || *cursor != ']' || !scenario_custom_variable_exists(variable_id)) {
+        return 0;
+    }
+
+    *text = cursor + 1; // skip ']'
+    return variable_id;
+}
+
+const uint8_t *scenario_text_parse_text(unsigned int id)
+{
+    const uint8_t *text = scenario_text_get_text(id);
+
+    // double since parsed texts can be longer
+    static uint8_t parsed_text[MAX_SCENARIO_TEXT_LENGTH * 2];
+    memset(parsed_text, 0, sizeof(parsed_text));
+
+    const size_t max_index = sizeof(parsed_text) - 1; // keep room for '\0'
+    size_t index = 0;
+
+    while (*text && index < max_index) {
+        if (*text != '[') {
+            parsed_text[index++] = *text++;
+            continue;
+        }
+        text++; // skip '['
+
+        if (*text == '[') { // "[[" is a literal '['
+            parsed_text[index++] = *text++;
+            continue;
+        }
+
+        unsigned int variable_id = parse_variable_reference(&text);
+        if (!variable_id) {
+            string_copy((const uint8_t *) "Error", parsed_text, sizeof(parsed_text));
+            break;
+        }
+
+        uint8_t value[16] = {0};
+        string_from_int(value, scenario_custom_variable_get_value(variable_id), 0);
+        for (const uint8_t *v = value; *v && index < max_index; v++) {
+            parsed_text[index++] = *v;
+        }
+    }
+
+    return parsed_text;
 }
 
 void scenario_text_change(unsigned int id, const uint8_t *new_text)
@@ -163,6 +247,131 @@ int scenario_formula_evaluate_formula(unsigned int id)
     return evaluation;
 }
 
+unsigned int scenario_decision_get_new(uint32_t initial_text_ids[DECISION_MAX], int time_left)
+{
+    scenario_decision_t *decision = array_advance(scenario_decisions);
+
+    if (!decision) {
+        log_error("Unable to allocate memory for a new scenario decision. The game will now crash.", 0, 0);
+        return 0;
+    }
+
+    decision->time_left = time_left;
+    for (int i = DECISION_MIN; i < DECISION_MAX; i++)
+        decision->text_ids[i] = initial_text_ids[i];
+
+    return decision->id;
+}
+
+scenario_decision_t *scenario_decision_get(unsigned int id)
+{
+    if (id == 0 || id >= scenario_decisions.size) {
+        log_error("Invalid scenario decision index.", 0, 0);
+        return NULL;
+    }
+    return array_item(scenario_decisions, id);
+}
+
+const scenario_decision_t *scenario_decision_get_visible(int index)
+{
+    const scenario_decision_t *decision;
+    array_foreach(scenario_decisions, decision)
+    {
+        if (decision->time_left > 0 && decision->decision == DECISION_NOT_MADE) {
+            if (index == 0) {
+                return scenario_decision_get(decision->id);
+            }
+            index--;
+        }
+    }
+    return 0;
+}
+
+int scenario_decision_count_visible(void)
+{
+    int count = 0;
+    const scenario_decision_t *decision;
+    array_foreach(scenario_decisions, decision)
+    {
+        if (decision->time_left > 0 && decision->decision == DECISION_NOT_MADE) {
+            count++;
+        }
+    }
+    return count;
+}
+
+int scenario_decision_get_option(const scenario_decision_t *decision, int index)
+{
+    for (int i = DECISION_OPTION_1; i < DECISION_MAX; i++) {
+        if (decision->text_ids[i] && scenario_text_get_text(decision->text_ids[i]) &&
+            *scenario_text_get_text(decision->text_ids[i])) {
+            index--;
+            if (!index) {
+                return i;
+            }
+        }
+    }
+    return 0;
+}
+
+int scenario_decision_count_options(const scenario_decision_t *decision)
+{
+    int count = 0;
+    for (int i = DECISION_OPTION_1; i < DECISION_MAX; i++) {
+        if (decision->text_ids[i] && scenario_text_get_text(decision->text_ids[i]) &&
+            *scenario_text_get_text(decision->text_ids[i])) {
+            count++;
+        }
+    }
+    return count;
+}
+
+void scenario_decisions_clear(void)
+{
+    if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, 0)) {
+        log_error("Unable to allocate enough memory for the scenario decisions array. The game will now crash.", 0, 0);
+    }
+    array_advance(scenario_decisions); // Reserve ID 0 as invalid
+}
+
+void scenario_decision_fill_from_actions(void)
+{
+    scenario_decisions_clear();
+
+    // loop through all actions and create decisions for them
+    scenario_event_t *current;
+    array_foreach(scenario_events, current)
+    {
+        scenario_action_t *action;
+        for (unsigned int j = 0; j < current->actions.size; j++) {
+            action = array_item(current->actions, j);
+            if (action->type != ACTION_TYPE_ADD_DECISION) {
+                continue;
+            }
+            // create new decision from action parameters
+            unsigned int initial_text_ids[] = {action->parameter1, action->parameter2, action->parameter3, action->parameter4};
+            scenario_decision_get_new(initial_text_ids, 0);
+        }
+    }
+}
+
+const scenario_decision_t *scenario_decision_get_from_stem(int stem_text_id)
+{
+    const scenario_decision_t *decision;
+    array_foreach(scenario_decisions, decision)
+    {
+        if (decision->text_ids[0] == stem_text_id) {
+            return decision;
+        }
+    }
+    return 0;
+}
+
+int scenario_decision_count(void)
+{
+    return scenario_decisions.size;
+}
+
 void scenario_events_clear(void)
 {
     scenario_event_t *current;
@@ -173,13 +382,15 @@ void scenario_events_clear(void)
         log_error("Unable to allocate enough memory for the scenario events array. The game will now crash.", 0, 0);
     }
 
-    // Clear formulas and texts
+    // Clear formulas, texts and decisions
     if (!array_init(scenario_formulas, SCENARIO_FORMULAS_SIZE_STEP, new_formula, 0)) {
         log_error("Unable to allocate enough memory for the scenario formulas array. The game will now crash.", 0, 0);
     }
     if (!array_init(scenario_texts, SCENARIO_TEXTS_SIZE_STEP, new_text, 0)) {
         log_error("Unable to allocate enough memory for the scenario texts array. The game will now crash.", 0, 0);
     }
+
+    scenario_decisions_clear();
 
     array_advance(scenario_formulas); // Reserve ID 0 as invalid
     array_advance(scenario_texts); // Reserve ID 0 as invalid
@@ -309,13 +520,15 @@ static void actions_save_state(buffer *buf)
 
 }
 
-void scenario_events_save_state(buffer *buf_events, buffer *buf_conditions, buffer *buf_actions, buffer *buf_formulas, buffer *buf_texts)
+void scenario_events_save_state(buffer *buf_events, buffer *buf_conditions, buffer *buf_actions,
+    buffer *buf_formulas, buffer *buf_texts, buffer *buf_decisions)
 {
     info_save_state(buf_events);
     conditions_save_state(buf_conditions);
     actions_save_state(buf_actions);
     formulas_save_state(buf_formulas);
     texts_save_state(buf_texts);
+    decisions_save_state(buf_decisions);
 }
 
 static void info_load_state(buffer *buf, int scenario_version)
@@ -448,7 +661,6 @@ static void formulas_load_state(buffer *buf)
     array_advance(scenario_formulas); // Advance once to skip index 0, which is reserved for invalid formulas
 
     for (size_t i = 0; i < array_size; ++i) {
-
         scenario_formula_t *formula = array_advance(scenario_formulas);
 
         unsigned int id = buffer_read_u32(buf);
@@ -497,7 +709,6 @@ static void texts_load_state(buffer *buf)
     array_advance(scenario_texts); // Advance once to skip index 0, which is reserved for invalid texts
 
     for (size_t i = 0; i < array_size; ++i) {
-
         scenario_text_t *text = array_advance(scenario_texts);
 
         unsigned int id = buffer_read_u32(buf);
@@ -511,8 +722,60 @@ static void texts_load_state(buffer *buf)
     }
 }
 
+static void decisions_save_state(buffer *buf)
+{
+    int struct_size =
+        sizeof(uint32_t)                              // id
+        + sizeof(uint8_t)                             // decision taken
+        + sizeof(int32_t)                             // timer
+        + sizeof(uint32_t) * DECISION_MAX;            // scenario_text_ids
+    buffer_init_dynamic_array(buf, scenario_decisions.size, struct_size);
+
+    scenario_decision_t *decision;
+
+    array_foreach(scenario_decisions, decision) {
+        if (array_index == 0) {
+            continue; // Skip index 0 as it's reserved for invalid decisions
+        }
+        buffer_write_u32(buf, decision->id);
+        buffer_write_u8(buf, decision->decision);
+        buffer_write_i32(buf, decision->time_left);
+        for (int i = DECISION_MIN; i < DECISION_MAX; i++) {
+            buffer_write_u32(buf, decision->text_ids[i]);
+        }
+    }
+}
+
+static void decisions_load_state(buffer *buf)
+{
+    size_t array_size = buffer_load_dynamic_array(buf);
+
+    if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, 0) ||
+        !array_expand(scenario_decisions, array_size)) {
+        log_error("Unable to allocate enough memory for the scenario decisions array. The game will now crash.", 0, 0);
+    }
+
+    array_advance(scenario_decisions); // Advance once to skip index 0, which is reserved for invalid decisions
+
+    for (size_t i = 0; i < array_size; ++i) {
+        scenario_decision_t *decision = array_advance(scenario_decisions);
+
+        unsigned int id = buffer_read_u32(buf);
+        if (id != decision->id) {
+            log_error("Decision ID mismatch during loading. Something has gone wrong.", 0, 0);
+            return;
+        }
+
+        decision->decision = buffer_read_u8(buf);
+        decision->time_left = buffer_read_i32(buf);
+        for (int i = DECISION_MIN; i < DECISION_MAX; i++) {
+            decision->text_ids[i] = buffer_read_u32(buf);
+        }
+    }
+}
+
 void scenario_events_load_state(buffer *buf_events, buffer *buf_conditions, buffer *buf_actions, buffer *buf_formulas,
-     buffer *buf_texts, int scenario_version)
+     buffer *buf_texts, buffer *buf_decisions, int scenario_version)
 {
     scenario_events_clear();
     info_load_state(buf_events, scenario_version);
@@ -528,6 +791,9 @@ void scenario_events_load_state(buffer *buf_events, buffer *buf_conditions, buff
     if (scenario_version > SCENARIO_LAST_NO_HOUSE_MODELS) {
         texts_load_state(buf_texts);
     }
+    if (scenario_version > SCENARIO_LAST_NO_DECISIONS) {
+        decisions_load_state(buf_decisions);
+    }
 
     scenario_event_t *current;
     array_foreach(scenario_events, current) {
@@ -540,8 +806,16 @@ void scenario_events_load_state(buffer *buf_events, buffer *buf_conditions, buff
 void scenario_events_process_all(void)
 {
     scenario_event_t *current;
+    scenario_decision_t *decision;
     array_foreach(scenario_events, current) {
         scenario_event_conditional_execute(current);
+    }
+    array_foreach(scenario_decisions, decision) {
+        if (!decision || decision->time_left) {
+            continue;
+        }
+        // check decision expiration
+        decision->decision = DECISION_EXPIRED;
     }
 }
 
@@ -559,9 +833,16 @@ scenario_event_t *scenario_events_get_using_custom_variable(int custom_variable_
 void scenario_events_progress_paused(int days_passed)
 {
     scenario_event_t *current;
+    scenario_decision_t *decision;
     array_foreach(scenario_events, current)
     {
         scenario_event_decrease_pause_time(current, days_passed);
+    }
+    array_foreach(scenario_decisions, decision) {
+        if (!decision || decision->time_left < 0) {
+            continue;
+        }
+        decision->time_left -= days_passed;
     }
 }
 
