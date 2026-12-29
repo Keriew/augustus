@@ -253,3 +253,57 @@ jobs:
           git clone https://github.com/DiscordHooks/github-actions-discord-webhook.git webhook
           bash webhook/send.sh $JOB_STATUS $WEBHOOK_URL
         shell: bash
+  # Imperium: publish a rolling "latest" release with stable download links (no GitHub login needed)
+  publish-latest:
+    name: Publish latest downloads
+    needs: [build, windows]
+    # run even if unrelated platforms (e.g. iOS) failed; only on pushes to master of this fork
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'eliakuster6/augustus-imperium' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows build
+        uses: actions/download-artifact@v7
+        with:
+          name: Windows MinGW x64
+          path: dl/windows
+      - name: Download macOS build
+        uses: actions/download-artifact@v7
+        with:
+          name: macOS
+          path: dl/mac
+      - name: Prepare files
+        run: |
+          set -e
+          mkdir out
+          cp dl/windows/*.zip out/augustus-imperium-windows-x64.zip
+          cp dl/mac/*.dmg out/augustus-imperium-mac.dmg
+          ls -l out
+      - name: Update "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          cat > notes.md <<NOTES
+          Automatischer Build von \`${GITHUB_SHA::7}\` (master).
+
+          **Windows:** \`augustus-imperium-windows-x64.zip\` herunterladen, entpacken, \`augustus.exe\` starten.
+
+          **Mac (Intel und Apple Silicon):** \`augustus-imperium-mac.dmg\` öffnen und Augustus in den Ordner „Programme“ ziehen.
+          Die App ist nicht von Apple notarisiert. Beim ersten Start daher **Rechtsklick → Öffnen** wählen
+          (oder unter Systemeinstellungen → Datenschutz & Sicherheit „Dennoch öffnen“ klicken).
+          Falls macOS meldet, die App sei „beschädigt“, einmal im Terminal ausführen:
+          \`xattr -cr /Applications/augustus.app\`
+
+          Die Originaldateien von Caesar 3 werden weiterhin benötigt.
+          NOTES
+          git_sha="$GITHUB_SHA"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "Augustus Imperium – neueste Version" --notes-file notes.md --prerelease=false --latest
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$git_sha" -F force=true
+          else
+            gh release create latest --target "$git_sha" --title "Augustus Imperium – neueste Version" --notes-file notes.md --latest
+          fi
+          gh release upload latest out/* --clobber

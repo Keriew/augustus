@@ -18,7 +18,12 @@ case "$BUILD_TARGET" in
 	make -j4
 	make install
 	echo "Creating disk image"
-	hdiutil create -volname Augustus -srcfolder augustus.app -ov -format UDZO augustus.dmg
+	# Imperium: ship maps and manual inside the disk image, plus an Applications shortcut for drag-and-drop install
+	rm -rf dmg_root && mkdir dmg_root
+	cp -R augustus.app dmg_root/
+	cp -R maps manual dmg_root/
+	ln -s /Applications dmg_root/Applications
+	hdiutil create -volname Augustus -srcfolder dmg_root -ov -format UDZO augustus.dmg
 	if [[ "$GITHUB_REF" =~ ^refs/tags/v ]]
 	then
 		zip -r augustus.zip augustus.dmg maps manual

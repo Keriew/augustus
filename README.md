@@ -2,6 +2,14 @@
 
 [![Github Actions](https://github.com/Keriew/augustus/workflows/Build%20Augustus/badge.svg)](https://github.com/Keriew/Augustus/actions)
 
+## Augustus Imperium – Download
+
+Die neueste Version für **Windows** und **Mac** (Intel und Apple Silicon) gibt es hier:
+**[Releases → latest](https://github.com/eliakuster6/augustus-imperium/releases/tag/latest)**
+
+- Windows: `augustus-imperium-windows-x64.zip` entpacken und `augustus.exe` starten.
+- Mac: `augustus-imperium-mac.dmg` öffnen und Augustus nach „Programme“ ziehen. Beim ersten Start **Rechtsklick → Öffnen** (die App ist nicht von Apple notarisiert). Meldet macOS „beschädigt“: `xattr -cr /Applications/augustus.app` im Terminal ausführen.
+
  **💬 Join the Augustus Community - players, mapmakers, and developers**  
 [![Discord](https://img.shields.io/badge/Discord-TheZakhcolytes-5865F2?logo=discord&logoColor=white)](https://discord.gg/GamerZakh)  
 kindly hosted by GamerZakh.
