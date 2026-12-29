@@ -4,6 +4,7 @@
 #include "building/industry.h"
 #include "building/monument.h"
 #include "building/roadblock.h"
+#include "core/log.h"
 #include "figure/figure.h"
 #include "game/save_version.h"
 #include "map/building.h"
@@ -141,6 +142,8 @@ static void write_type_data(buffer *buf, const building *b)
 
 void building_state_save_to_buffer(buffer *buf, const building *b)
 {
+    size_t record_start = buf->index;
+
     buffer_write_u8(buf, b->state);
     buffer_write_u8(buf, b->faction_id);
     buffer_write_u8(buf, b->unknown_value);
@@ -255,6 +258,14 @@ void building_state_save_to_buffer(buffer *buf, const building *b)
     // Also, don't forget to update BUILDING_STATE_CURRENT_BUFFER_SIZE and if possible, add a new macro like
     // BUILDING_STATE_NEW_FEATURE_BUFFER_SIZE with the full building state buffer size including all added features
     // up until that point in Augustus' development
+
+    // The save buffer is sized from BUILDING_STATE_CURRENT_BUFFER_SIZE, so larger records would truncate the save
+    static int size_error_logged;
+    size_t record_size = buf->index - record_start;
+    if (record_size > BUILDING_STATE_CURRENT_BUFFER_SIZE && !size_error_logged) {
+        log_error("Building record is larger than BUILDING_STATE_CURRENT_BUFFER_SIZE, type", 0, b->type);
+        size_error_logged = 1;
+    }
 }
 
 static void read_type_data(buffer *buf, building *b, int version)
