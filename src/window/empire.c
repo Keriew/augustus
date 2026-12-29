@@ -2840,7 +2840,10 @@ static void handle_input(const mouse *m, const hotkeys *h)
             data.finished_scroll = scroll_drag_end();
             data.is_scrolling = 0;
         }
-        return;
+        // A right click without dragging must still reach the handlers below, to deselect or leave the map
+        if (m->is_touch || !m->right.went_up || data.finished_scroll) {
+            return;
+        }
     }
     // Allow right-dragging regardless of map size or the selected object.
     if (m->right.went_down && is_map(m)) {
