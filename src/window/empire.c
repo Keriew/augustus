@@ -2485,6 +2485,9 @@ static void draw_foreground(void)
 
 static void determine_selected_object(const mouse *m)
 {
+    if (m->left.went_down) {
+        data.finished_scroll = 0;
+    }
     if (is_map(m)) {
         if (!m->left.went_up || data.finished_scroll) {
             int hovered_obj_id = empire_get_hovered_object(m->x - data.x_min - 16, m->y - data.y_min - 16);
