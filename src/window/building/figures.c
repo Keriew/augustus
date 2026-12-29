@@ -301,13 +301,15 @@ static void draw_trader(building_info_context *c, figure *f)
 
     //LAND TRADE POLICY (Caravanserai)
     if (f->type != FIGURE_TRADE_SHIP) {
-        if (!building_monument_working(BUILDING_CARAVANSERAI) || !building_caravanserai_is_fully_functional()) {
-            text_draw(translation_for(TR_BUILDING_CARAVANSERAI_NOT_WORKING), x_offset, y_offset, FONT_NORMAL_RED, 0);
+        building *b = building_first_of_type(BUILDING_CARAVANSERAI);
+        if (!b || b->monument.phase != MONUMENT_FINISHED) {
             return;
         }
         trade_policy policy = city_trade_policy_get(LAND_TRADE_POLICY);
         if (!policy) {
             text_draw(translation_for(TR_BUILDING_CARAVANSERAI_NO_POLICY), x_offset, y_offset, FONT_NORMAL_BROWN, 0);
+        } else if (!building_caravanserai_is_fully_functional()) {
+            text_draw(translation_for(TR_BUILDING_CARAVANSERAI_NOT_WORKING), x_offset, y_offset, FONT_NORMAL_RED, 0);
         } else {
             int text_width = text_draw(translation_for(TR_BUILDING_CARAVANSERAI_POLICY_TITLE),
                 x_offset, y_offset, FONT_NORMAL_BROWN, 0);
@@ -334,13 +336,15 @@ static void draw_trader(building_info_context *c, figure *f)
 
     //SEA TRADE POLICY (Lighthouse)
     if (f->type == FIGURE_TRADE_SHIP) {
-        if (!building_monument_working(BUILDING_LIGHTHOUSE) || !building_lighthouse_is_fully_functional()) {
-            text_draw(translation_for(TR_BUILDING_LIGHTHOUSE_NOT_WORKING), x_offset, y_offset, FONT_NORMAL_RED, 0);
+        building *b = building_first_of_type(BUILDING_LIGHTHOUSE);
+        if (!b || b->monument.phase != MONUMENT_FINISHED) {
             return;
         }
         trade_policy policy = city_trade_policy_get(SEA_TRADE_POLICY);
         if (!policy) {
             text_draw(translation_for(TR_BUILDING_LIGHTHOUSE_NO_POLICY), x_offset, y_offset, FONT_NORMAL_BROWN, 0);
+        } else if (!building_lighthouse_is_fully_functional()) {
+            text_draw(translation_for(TR_BUILDING_LIGHTHOUSE_NOT_WORKING), x_offset, y_offset, FONT_NORMAL_RED, 0);
         } else {
             int text_width = text_draw(translation_for(TR_BUILDING_LIGHTHOUSE_POLICY_TITLE),
                 x_offset, y_offset, FONT_NORMAL_BROWN, 0);
