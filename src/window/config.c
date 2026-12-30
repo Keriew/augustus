@@ -2187,9 +2187,10 @@ static void handle_input(const mouse *m, const hotkeys *h)
         }
     }
 
-    //  bottom and page buttons
-
-    handled |= complex_button_handle_mouse_array(bottom_buttons, md, NUM_BOTTOM_BUTTONS);
+    // Leave right-click to the window's back action.
+    mouse footer_mouse = *md;
+    footer_mouse.right = (mouse_button) { 0 };
+    handled |= complex_button_handle_mouse_array(bottom_buttons, &footer_mouse, NUM_BOTTOM_BUTTONS);
     handled |= generic_buttons_handle_mouse(md, 0, 0, page_buttons, CONFIG_PAGES, &data.page_focus_button);
 
     if (!handled && (m->right.went_up || h->close_pressed)) {

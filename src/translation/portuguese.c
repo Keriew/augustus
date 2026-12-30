@@ -2340,6 +2340,8 @@ static translation_string all_strings[] = {
     {TR_SIDEBAR_EXTRA_POPULATION_GOAL_NOT_MET, "Meta de população não atingida"},
     {TR_SIDEBAR_EXTRA_ROOM_FOR_NEEDED_EMPLOYEES, "Há moradia para todos os trabalhadores necessários"},
     {TR_SIDEBAR_EXTRA_NOT_ENOUGH_ROOM_FOR_NEEDED_EMPLOYEES, "Falta moradia para os trabalhadores necessários"},
+    {TR_DIALOG_RESET_DEFAULTS, "Restaurar padrão"},
+    {TR_DIALOG_RESET_DEFAULTS_DESC, "Deseja restaurar as configurações padrão?"},
 };
 
 void translation_portuguese(const translation_string **strings, int *num_strings)
