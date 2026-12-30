@@ -181,7 +181,7 @@ void game_file_editor_create_scenario(int size)
 
 void game_file_editor_resize_scenario(int new_size)
 {
-    int old_grid_offsets[5] = {0, 0, 0, 0, 0};
+    int old_grid_offsets[13] = { 0 };
 
     scenario_editor_resize_cache_points(old_grid_offsets);
 
