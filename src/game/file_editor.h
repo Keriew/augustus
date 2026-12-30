@@ -26,4 +26,10 @@ int game_file_editor_load_scenario(const char *scenario_file);
  */
 int game_file_editor_write_scenario(const char *scenario_file);
 
+/**
+ * Resizes an already existing map keeping it's previous functionality
+ * @param new_size The new size for the map to get (must be bigger than the previous size)
+ */
+void game_file_editor_resize_scenario(int new_size);
+
 #endif // GAME_FILE_EDITOR_H
