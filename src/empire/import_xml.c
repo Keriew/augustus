@@ -352,13 +352,13 @@ static int xml_start_city(void)
     int future_trade_after_icon = EMPIRE_CITY_ICON_DEFAULT;
     if (city_type == EMPIRE_CITY_FUTURE_TRADE) {
         if (xml_parser_has_attribute("icon_before")) {
-            city_icon_type = xml_parser_get_attribute_enum("icon_before", city_icons, 18, EMPIRE_CITY_ICON_DEFAULT + 1);
+            city_icon_type = xml_parser_get_attribute_enum("icon_before", city_icons, 19, EMPIRE_CITY_ICON_DEFAULT + 1);
         } else {
-            city_icon_type = xml_parser_get_attribute_enum("icon", city_icons, 18, EMPIRE_CITY_ICON_DEFAULT + 1);
+            city_icon_type = xml_parser_get_attribute_enum("icon", city_icons, 19, EMPIRE_CITY_ICON_DEFAULT + 1);
         }
-        future_trade_after_icon = xml_parser_get_attribute_enum("icon_after", city_icons, 18, EMPIRE_CITY_ICON_DEFAULT + 1);
+        future_trade_after_icon = xml_parser_get_attribute_enum("icon_after", city_icons, 19, EMPIRE_CITY_ICON_DEFAULT + 1);
     } else {
-        city_icon_type = xml_parser_get_attribute_enum("icon", city_icons, 18, EMPIRE_CITY_ICON_DEFAULT + 1);
+        city_icon_type = xml_parser_get_attribute_enum("icon", city_icons, 19, EMPIRE_CITY_ICON_DEFAULT + 1);
     }
 
     city_obj->empire_city_icon = city_icon_type;
