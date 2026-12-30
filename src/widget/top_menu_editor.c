@@ -14,6 +14,7 @@
 #include "graphics/screen.h"
 #include "graphics/text.h"
 #include "graphics/window.h"
+#include "map/grid.h"
 #include "scenario/data.h"
 #include "scenario/editor.h"
 #include "scenario/editor_map.h"
@@ -30,7 +31,20 @@
 #include "window/editor/empire.h"
 #include "window/editor/map.h"
 
+static const struct {
+    int width;
+    int height;
+} MAP_SIZES[] = {
+    {40, 40},
+    {60, 60},
+    {80, 80},
+    {100, 100},
+    {120, 120},
+    {160, 160}
+};
+
 void menu_file_new_map(int param);
+static void menu_file_resize_map(int param);
 static void menu_file_load_map(int param);
 static void menu_file_save_map(int param);
 static void menu_file_exit_to_menu(int param);
@@ -54,6 +68,7 @@ static void menu_empire_create(int param);
 
 static menu_item menu_file[] = {
     {7, 1, menu_file_new_map, 0},
+    {CUSTOM_TRANSLATION, TR_EDITOR_FILE_RESIZE_MAP, menu_file_resize_map, 0},
     {7, 2, menu_file_load_map, 0},
     {7, 3, menu_file_save_map, 0},
     {CUSTOM_TRANSLATION, TR_BUTTON_BACK_TO_MAIN_MENU, menu_file_exit_to_menu, 0},
@@ -244,6 +259,24 @@ void menu_file_new_map(int centered)
         y += 200;
     }
     window_select_list_show(x, y, 0, 33, 7, map_size_selected);
+}
+
+static void map_size_selected_resize(int size)
+{
+    clear_state();
+    if (size >= 0 && size <= 5 && MAP_SIZES[size].width > map_grid_width()) {
+        game_file_editor_resize_scenario(size);
+        window_editor_map_show();
+    } else {
+        window_go_back();
+    }
+}
+
+static void menu_file_resize_map(int param)
+{
+    int x = 50;
+    int y = 70;
+    window_select_list_show(x, y, 0, 33, 7, map_size_selected_resize);
 }
 
 static void menu_file_load_map(int param)

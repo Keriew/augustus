@@ -529,6 +529,14 @@ static int delete_object_at(int mouse_x, int mouse_y)
     return data.deletion_success;
 }
 
+static void shift_army_months(const empire_object *const_obj)
+{
+    if (const_obj->distant_battle_travel_months > data.foreach_param1) {
+        empire_object *obj = empire_object_get(const_obj->id);
+        obj->distant_battle_travel_months--;
+    }
+}
+
 int empire_editor_delete_object(unsigned int obj_id)
 {
     if (!obj_id) {
@@ -554,6 +562,12 @@ int empire_editor_delete_object(unsigned int obj_id)
         empire_city_remove(empire_city_get_for_object(obj_id));
     }
     empire_object_remove(obj_id);
+
+    if (full->obj.type == EMPIRE_OBJECT_ROMAN_ARMY || full->obj.type == EMPIRE_OBJECT_ENEMY_ARMY) {
+        data.foreach_param1 = full->obj.distant_battle_travel_months;
+        empire_object_foreach_of_type(shift_army_months, full->obj.type);
+        data.foreach_param1 = -1;
+    }
 
     if (full->obj.type == EMPIRE_OBJECT_TRADE_WAYPOINT) {
         // empire_object_get is fine here to use on the deleted object because no other was created since deletion

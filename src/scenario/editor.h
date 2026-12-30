@@ -5,6 +5,16 @@
 
 void scenario_editor_create(int map_size);
 
+void scenario_editor_init_size(int map_size);
+
+/**
+ * Functions used to fix editor points (like herd points) when resizing a map
+ * First function caches the grid_offsets to a list since they're not saved
+ * Second functon calculates the xy values out of cashed offsets after resize
+ */
+void scenario_editor_resize_cache_points(int *old_grid_offsets);
+void scenario_editor_resize_fix_points(int *old_grid_offsets);
+
 int scenario_editor_is_saved(void);
 void scenario_editor_set_as_saved(void);
 void scenario_editor_set_as_unsaved(void);

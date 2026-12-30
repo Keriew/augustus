@@ -442,6 +442,7 @@ int game_file_start_scenario_from_buffer(uint8_t *data, int length, int is_save_
 
     if (!is_save_game) {
         scenario_events_init();
+        scenario_decisions_clear();
     }
     building_menu_update();
     city_message_init_scenario();
