@@ -101,6 +101,7 @@ typedef struct {
     buffer *scenario_actions;
     buffer *scenario_formulas;
     buffer *scenario_texts;
+    buffer *scenario_decisions;
     buffer *custom_messages;
     buffer *custom_media;
     buffer *requests;
@@ -177,6 +178,7 @@ typedef struct {
     buffer *scenario_actions;
     buffer *scenario_formulas;
     buffer *scenario_texts;
+    buffer *scenario_decisions;
     buffer *custom_messages;
     buffer *custom_media;
     buffer *requests;
@@ -291,6 +293,7 @@ typedef struct {
         int scenario_actions;
         int scenario_formulas;
         int scenario_texts;
+        int scenario_decisions;
         int custom_messages_and_media;
         int city_faction_info;
         int resource_version;
@@ -433,6 +436,9 @@ static void init_scenario_data(scenario_version_t version)
         state->sprite_grid = create_scenario_piece(GRID_SIZE_BUF_U8, 1);
         state->sprite_backup_grid = create_scenario_piece(GRID_SIZE_BUF_U8, 1);
     }
+    if (version > SCENARIO_LAST_NO_DECISIONS) {
+        state->scenario_decisions = create_scenario_piece(PIECE_SIZE_DYNAMIC, 1);
+    }
     state->end_marker = create_scenario_piece(4, 0);
 }
 
@@ -484,6 +490,11 @@ static void get_version_data(savegame_version_data *version_data, savegame_versi
         if (version > SAVE_GAME_LAST_NO_FIXED_CITY_DATA_SIZE) {
             version_data->piece_sizes.city_data += 16 + 12 + 8 + 8;
         }
+
+        if (version > SAVE_GAME_LAST_NO_QUARRY_COLLAPSE) {
+            version_data->piece_sizes.city_data += 2;
+        }
+
     }
     if (version <= SAVE_GAME_LAST_STATIC_SCENARIO_OBJECTS) {
         // Bug - this should have acconted the new resource types, but since it hasn't before,
@@ -541,12 +552,18 @@ static void get_version_data(savegame_version_data *version_data, savegame_versi
         } else {
             version_data->features.scenario_texts = 0;
         }
+        if (version > SAVE_GAME_LAST_NO_DECISIONS) {
+            version_data->features.scenario_decisions = 1;
+        } else {
+            version_data->features.scenario_decisions = 0;
+        }
     } else {
         version_data->features.scenario_events = 0;
         version_data->features.scenario_conditions = 0;
         version_data->features.scenario_actions = 0;
         version_data->features.scenario_formulas = 0;
         version_data->features.scenario_texts = 0;
+        version_data->features.scenario_decisions = 0;
     }
 
     if (version > SAVE_GAME_LAST_NO_CUSTOM_MESSAGES) {
@@ -659,6 +676,9 @@ static void init_savegame_data(savegame_version_t version)
     }
     if (version_data.features.scenario_texts) {
         state->scenario_texts = create_savegame_piece(PIECE_SIZE_DYNAMIC, 0);
+    }
+    if (version_data.features.scenario_decisions) {
+        state->scenario_decisions = create_savegame_piece(PIECE_SIZE_DYNAMIC, 0);
     }
     if (version_data.features.scenario_conditions) {
         state->scenario_conditions = create_savegame_piece(PIECE_SIZE_DYNAMIC, 0);
@@ -794,7 +814,7 @@ static void scenario_load_from_state(scenario_state *file, scenario_version_t ve
     }
     if (version > SCENARIO_LAST_NO_EVENTS) {
         scenario_events_load_state(file->scenario_events, file->scenario_conditions, file->scenario_actions,
-            file->scenario_formulas, file->scenario_texts, version);
+            file->scenario_formulas, file->scenario_texts, file->scenario_decisions, version);
     } else {
         scenario_events_clear();
     }
@@ -870,7 +890,8 @@ static void scenario_save_to_state(scenario_state *file)
     scenario_price_change_save_state(file->price_changes);
     scenario_allowed_building_save_state(file->allowed_buildings);
     scenario_custom_variable_save_state(file->custom_variables);
-    scenario_events_save_state(file->scenario_events, file->scenario_conditions, file->scenario_actions, file->scenario_formulas, file->scenario_texts);
+    scenario_events_save_state(file->scenario_events, file->scenario_conditions, file->scenario_actions,
+        file->scenario_formulas, file->scenario_texts, file->scenario_decisions);
     custom_messages_save_state(file->custom_messages);
     custom_media_save_state(file->custom_media);
     message_media_text_blob_save_state(file->message_media_text_blob, file->message_media_metadata);
@@ -926,7 +947,7 @@ static void savegame_load_from_state(savegame_state *state, savegame_version_t v
 
     if (scenario_version > SCENARIO_LAST_NO_EVENTS) {
         scenario_events_load_state(state->scenario_events, state->scenario_conditions, state->scenario_actions,
-            state->scenario_formulas, state->scenario_texts, scenario_version);
+            state->scenario_formulas, state->scenario_texts, state->scenario_decisions, scenario_version);
     } else {
         scenario_events_clear();
     }
@@ -1134,7 +1155,8 @@ static void savegame_save_to_state(savegame_state *state)
     scenario_price_change_save_state(state->price_changes);
     scenario_allowed_building_save_state(state->allowed_buildings);
     scenario_custom_variable_save_state(state->custom_variables);
-    scenario_events_save_state(state->scenario_events, state->scenario_conditions, state->scenario_actions, state->scenario_formulas, state->scenario_texts);
+    scenario_events_save_state(state->scenario_events, state->scenario_conditions, state->scenario_actions,
+        state->scenario_formulas, state->scenario_texts, state->scenario_decisions);
     custom_messages_save_state(state->custom_messages);
     custom_media_save_state(state->custom_media);
     message_media_text_blob_save_state(state->message_media_text_blob, state->message_media_metadata);
@@ -1802,14 +1824,7 @@ static unsigned int savegame_get_building_id(int grid_offset)
 
 static building *savegame_building(unsigned int id)
 {
-    static building b;
-    // Old savegame versions had a bug where the caravanserai's building save data size was one byte too small, so all
-    // buildings saved after the caravanserai need to have their offset pushed back by 1
-    int offset = minimap_data.version <= SAVE_GAME_LAST_CARAVANSERAI_WRONG_OFFSET && minimap_data.caravanserai_id &&
-        id > minimap_data.caravanserai_id ? -1 : 0;
-    building_get_from_buffer(savegame_data.state.buildings, id, &b,
-        minimap_data.version > SAVE_GAME_LAST_STATIC_VERSION, minimap_data.version, offset);
-    return &b;
+    return building_get_preview(id);
 }
 
 static void get_saved_game_origin(saved_game_info *info, const savegame_state *state)
@@ -1890,9 +1905,11 @@ static savegame_load_status savegame_read_file_info(saved_game_info *info, saveg
     minimap_data.functions.offset.terrain = savegame_terrain_at;
     minimap_data.functions.offset.tile_size = savegame_tile_size_at;
 
+    building_load_preview_from_buffer(state->buildings, version);
     city_view_set_custom_lookup(grid_start, minimap_data.city_width, minimap_data.city_height, grid_border_size);
     widget_minimap_update(&minimap_data.functions);
     city_view_restore_lookup();
+    building_free_preview();
 
     clear_savegame_pieces();
 

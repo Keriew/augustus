@@ -26,6 +26,7 @@
 #include "graphics/text.h"
 #include "graphics/video.h"
 #include "graphics/window.h"
+#include "input/mouse.h"
 #include "input/scroll.h"
 #include "input/zoom.h"
 #include "input/touch.h"
@@ -76,6 +77,8 @@ static void display_zoom_warning(int zoom)
     warning_id = city_warning_show_custom(zoom_string, warning_id);
 }
 
+static void update_city_view_coords(int x, int y, map_tile *tile);
+
 static void update_zoom_level(void)
 {
     int zoom = city_view_get_scale();
@@ -85,6 +88,13 @@ static void update_zoom_level(void)
         city_view_set_scale(zoom);
         city_view_set_camera_from_pixel_position(offset.x, offset.y);
         display_zoom_warning(zoom);
+
+        //Fix building ghost offset while zooming
+        const mouse *m = mouse_get();
+        if (!m->is_touch) {
+            update_city_view_coords(m->x, m->y, &data.current_tile);
+        }
+
         sound_city_decay_views();
     }
 }

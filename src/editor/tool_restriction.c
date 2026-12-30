@@ -90,7 +90,6 @@ int editor_tool_can_place_access_ramp(const map_tile *tile, int *orientation_ind
     }
     for (int orientation = 0; orientation < 4; orientation++) {
         int right_tiles = 0;
-        int wrong_tiles = 0;
         int top_elevation = 0;
         for (int index = 0; index < 6; index++) {
             int tile_offset = tile->grid_offset + ACCESS_RAMP_TILE_OFFSETS_BY_ORIENTATION[orientation][index];
@@ -98,28 +97,18 @@ int editor_tool_can_place_access_ramp(const map_tile *tile, int *orientation_ind
             if (index < 2) {
                 if (map_terrain_is(tile_offset, TERRAIN_ELEVATION)) {
                     right_tiles++;
-                } else {
-                    wrong_tiles++;
                 }
                 top_elevation = elevation;
             } else if (index < 4) {
                 if (map_terrain_is(tile_offset, TERRAIN_ELEVATION)) {
-                    if (elevation == top_elevation) {
-                        wrong_tiles++;
-                    } else {
+                    if (elevation != top_elevation) {
                         right_tiles++;
                     }
                 } else if (elevation >= top_elevation) {
                     right_tiles++;
-                } else {
-                    wrong_tiles++;
                 }
             } else {
-                if (map_terrain_is(tile_offset, TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP)) {
-                    wrong_tiles++;
-                } else if (elevation >= top_elevation) {
-                    wrong_tiles++;
-                } else {
+                if (!map_terrain_is(tile_offset, TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP) && elevation < top_elevation) {
                     right_tiles++;
                 }
             }

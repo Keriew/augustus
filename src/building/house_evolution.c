@@ -70,7 +70,8 @@ static int has_required_goods_and_services(building *house, int for_upgrade, int
             return 0;
         } else if (water > 1 && !house->has_latrines_access) {
             return 0;
-        } if (water == 1 && !house->has_well_access) {
+        }
+        if ((water == 1 || water == 2) && !house->has_well_access) {
             ++demands->missing.well;
             return 0;
         }
@@ -624,7 +625,7 @@ void building_house_determine_evolve_text(building *house, int worst_desirabilit
     }
     // water
     int water = model->water;
-    if (water == 1 && !house->has_water_access) {
+    if ((water == 1 || water == 2) && !house->has_water_access) {
         if (!house->has_well_access) {
             house->data.house.evolve_text_id = 1;
             return;
@@ -640,6 +641,7 @@ void building_house_determine_evolve_text(building *house, int worst_desirabilit
 
     if (water == 3 && !house->has_water_access) {
         house->data.house.evolve_text_id = 2;
+        return;
     }
 
     // entertainment
@@ -794,7 +796,7 @@ void building_house_determine_evolve_text(building *house, int worst_desirabilit
     model = model_get_house(++level);
     // water
     water = model->water;
-    if (water == 1 && !house->has_water_access) {
+    if ((water == 1 || water == 2) && !house->has_water_access) {
         if (!house->has_well_access) {
             house->data.house.evolve_text_id = 31;
             return;
@@ -802,7 +804,7 @@ void building_house_determine_evolve_text(building *house, int worst_desirabilit
     }
 
     if (water == 2 && !house->has_water_access) {
-        if (!house->has_latrines_access || !house->has_well_access) {
+        if (!house->has_latrines_access) {
             house->data.house.evolve_text_id = TR_BUILDING_LATRINES_MISSING_EVOLVE;
             return;
         }

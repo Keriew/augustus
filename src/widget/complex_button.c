@@ -378,7 +378,7 @@ static void handle_animation(complex_button *button)
         return;
     }
 
-    if (anim->max_loop_count && anim->loops_left > 0) { // decrement finite loop count 
+    if (anim->max_loop_count && anim->loops_left > 0) { // decrement finite loop count
         anim->loops_left--;
     }
 
@@ -435,7 +435,7 @@ static const btn_img *get_current_animation_frame_info(const complex_button *but
     return frame_img;
 }
 
-const static image *get_current_animation_frame(const complex_button *button)
+static const image *get_current_animation_frame(const complex_button *button)
 {
     const btn_img *frame_img = get_current_animation_frame_info(button);
     if (!frame_img || frame_img->id <= 0) {
@@ -643,7 +643,7 @@ static void draw_main_menu_style(const complex_button *button, font_t base_font,
             }
         }
     }
-    // text and images 
+    // text and images
     draw_button_contents(button, base_font, font_primary, font_secondary);
 
     if (button->is_disabled && !button->disabled_no_effect) {

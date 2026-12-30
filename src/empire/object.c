@@ -667,7 +667,7 @@ const empire_object *empire_object_get_distant_battle(int month, int enemy)
 {
     full_empire_object *obj;
     array_foreach(objects, obj) {
-        if (obj->obj.type == (enemy ? EMPIRE_OBJECT_ENEMY_ARMY : EMPIRE_OBJECT_ROMAN_ARMY) &&
+        if (obj->in_use && obj->obj.type == (enemy ? EMPIRE_OBJECT_ENEMY_ARMY : EMPIRE_OBJECT_ROMAN_ARMY) &&
             obj->obj.distant_battle_travel_months == month) {
             return &obj->obj;
         }
@@ -680,7 +680,7 @@ int empire_object_get_latest_distant_battle(int enemy)
     int highest_month = 0;
     full_empire_object *obj;
     array_foreach(objects, obj) {
-        if (obj->obj.type == (enemy ? EMPIRE_OBJECT_ENEMY_ARMY : EMPIRE_OBJECT_ROMAN_ARMY) &&
+        if (obj->in_use && obj->obj.type == (enemy ? EMPIRE_OBJECT_ENEMY_ARMY : EMPIRE_OBJECT_ROMAN_ARMY) &&
             obj->obj.distant_battle_travel_months > highest_month) {
             highest_month = obj->obj.distant_battle_travel_months;
         }

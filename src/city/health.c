@@ -307,7 +307,7 @@ int city_health_get_house_health_level(const building *b, int update_city_data)
     if (building_is_house(b->type)) {
         // House Level: What is the level of the house?
         house_health = calc_bound(b->subtype.house_level, 0, 10);
-        
+
         // Healthcare: Do they have access to a Clinic and/or Hospital?
         if (b->data.house.clinic && b->data.house.hospital) {
             house_health += 50; // Hospital + Clinic is best
@@ -445,7 +445,6 @@ void city_health_update(void)
 int city_health_get_global_sickness_level(void)
 {
     int building_number = 0;
-    int building_sickness_level = 0;
     int max_sickness_level = 0;
 
     for (building_type type = BUILDING_HOUSE_SMALL_TENT; type <= BUILDING_HOUSE_LUXURY_PALACE; type++) {
@@ -454,7 +453,6 @@ int city_health_get_global_sickness_level(void)
             next_of_type = b->next_of_type;
             if (b->state == BUILDING_STATE_IN_USE && b->house_size && b->house_population) {
                 building_number++;
-                building_sickness_level += calc_bound(b->sickness_level, 0, MAX_SICKNESS_LEVEL);
 
                 if (b->sickness_level > max_sickness_level) {
                     max_sickness_level = b->sickness_level;
@@ -467,7 +465,6 @@ int city_health_get_global_sickness_level(void)
         building_type type = PLAGUE_BUILDINGS[i];
         for (building *b = building_first_of_type(type); b; b = b->next_of_type) {
             building_number++;
-            building_sickness_level += calc_bound(b->sickness_level, 0, MAX_SICKNESS_LEVEL);
             if (b->sickness_level > max_sickness_level) {
                 max_sickness_level = b->sickness_level;
             }

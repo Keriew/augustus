@@ -1,5 +1,6 @@
 #include "export_xml.h"
 
+#include "core/encoding.h"
 #include "core/image_group_editor.h"
 #include "core/image_group.h"
 #include "core/image.h"
@@ -95,7 +96,7 @@ static void export_city(const empire_object *obj)
     }
     xml_exporter_new_element("city");
     if (string_length(city->city_custom_name)) {
-        xml_exporter_add_attribute_text("name", (const char *)city->city_custom_name);
+        xml_exporter_add_attribute_encoded_text("name", city->city_custom_name);
     } else {
         xml_exporter_add_attribute_int("name_id", city->city_name_id);
     }
@@ -209,51 +210,36 @@ static void export_invasion_paths(void)
     xml_exporter_close_element();
 }
 
-static void export_roman_path(void)
+static void export_waypoint(const empire_object *obj)
 {
-    const empire_object *first_roman = empire_object_get_distant_battle(1, 0);
-    if (!first_roman) {
-        return;
-    }
-    xml_exporter_new_element("path");
-    xml_exporter_add_attribute_text("type", "roman");
-    xml_exporter_add_attribute_int("start_x", first_roman->x);
-    xml_exporter_add_attribute_int("start_y", first_roman->y);
-    for (int month = 2; month <= empire_object_get_latest_distant_battle(0); month++) {
-        const empire_object *roman_army = empire_object_get_distant_battle(month, 0);
-        if (!roman_army) {
-            return;
-        }
-        xml_exporter_new_element("waypoint");
-        xml_exporter_add_attribute_int("num_months", 1);
-        xml_exporter_add_attribute_int("x", roman_army->x);
-        xml_exporter_add_attribute_int("y", roman_army->y);
-        xml_exporter_close_element();
-    }
+    xml_exporter_new_element("waypoint");
+    xml_exporter_add_attribute_int("num_months", 1);
+    xml_exporter_add_attribute_int("x", obj->x);
+    xml_exporter_add_attribute_int("y", obj->y);
     xml_exporter_close_element();
 }
 
-static void export_enemy_path(void)
+static void export_distant_battle_path(const char *type, int enemy)
 {
-    const empire_object *first_enemy = empire_object_get_distant_battle(1, 1);
-    if (!first_enemy) {
+    const empire_object *last = empire_object_get_distant_battle(1, enemy);
+    if (!last) {
         return;
     }
     xml_exporter_new_element("path");
-    xml_exporter_add_attribute_text("type", "enemy");
-    xml_exporter_add_attribute_int("start_x", first_enemy->x);
-    xml_exporter_add_attribute_int("start_y", first_enemy->y);
-    for (int month = 2; month <= empire_object_get_latest_distant_battle(1); month++) {
-        const empire_object *enemy_army = empire_object_get_distant_battle(month, 1);
-        if (!enemy_army) {
-            return;
+    xml_exporter_add_attribute_text("type", type);
+    xml_exporter_add_attribute_int("start_x", last->x);
+    xml_exporter_add_attribute_int("start_y", last->y);
+    for (int month = 2; month <= empire_object_get_latest_distant_battle(enemy); month++) {
+        const empire_object *army = empire_object_get_distant_battle(month, enemy);
+        if (!army) {
+            continue;
         }
-        xml_exporter_new_element("waypoint");
-        xml_exporter_add_attribute_int("num_months", 1);
-        xml_exporter_add_attribute_int("x", enemy_army->x);
-        xml_exporter_add_attribute_int("y", enemy_army->y);
-        xml_exporter_close_element();
+        export_waypoint(army);
+        last = army;
     }
+    // The importer places each month at the start of its segment,
+    // so the last point needs a closing waypoint
+    export_waypoint(last);
     xml_exporter_close_element();
 }
 
@@ -261,8 +247,8 @@ static void export_distant_battles(void)
 {
     xml_exporter_new_element("distant_battle_paths");
 
-    export_roman_path();
-    export_enemy_path();
+    export_distant_battle_path("roman", 0);
+    export_distant_battle_path("enemy", 1);
 
     xml_exporter_close_element();
 }

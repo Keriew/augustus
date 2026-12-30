@@ -161,7 +161,6 @@ static void setup_buttons_for_selected_depot(void)
         depot_view_storage_buttons[i].parameter1 = 0;
     }
 
-    int button_index = 0;
     int storage_array_size = building_storage_get_array_size();
     unsigned int row_count = 0;
     unsigned int drawn_rows = 0;
@@ -189,12 +188,11 @@ static void setup_buttons_for_selected_depot(void)
             if (row_count <= scrollbar.scroll_position || drawn_rows >= MAX_VISIBLE_ROWS) {
                 continue;
             }
-            // Map button_index to the correct drawn_row position
+            // Assign the building ids to the buttons
             depot_select_storage_buttons[drawn_rows].parameter2 = storage->building_id;
             depot_view_storage_buttons[drawn_rows].parameter1 = storage->building_id;
             depot_goto_storage_orders_buttons[drawn_rows].parameter1 = storage->building_id;
             drawn_rows++;
-            button_index++;
         }
     }
     if (!data.advanced_mode) {
@@ -226,13 +224,12 @@ static void setup_buttons_for_selected_depot(void)
             if (row_count <= scrollbar.scroll_position || drawn_rows >= MAX_VISIBLE_ROWS) {
                 continue;
             }
-            // Map button_index to the correct drawn_row position
+            // Assign the building ids to the buttons
             depot_select_storage_buttons[drawn_rows].parameter1 = -1; // indicate secondary storage
             depot_select_storage_buttons[drawn_rows].parameter2 = storage->building_id;
             depot_view_storage_buttons[drawn_rows].parameter1 = storage->building_id;
             depot_goto_storage_orders_buttons[drawn_rows].parameter1 = storage->building_id;
             drawn_rows++;
-            button_index++;
         }
     }
     scrollbar_update_total_elements(&scrollbar, row_count);

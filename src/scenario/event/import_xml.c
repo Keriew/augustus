@@ -20,9 +20,12 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#define XML_TOTAL_ELEMENTS 95
+#define XML_TOTAL_ELEMENTS 99
 #define ERROR_MESSAGE_LENGTH 200
+
 
 static struct {
     int success;
@@ -33,6 +36,12 @@ static struct {
     scenario_event_t *current_event;
     scenario_condition_group_t *current_group;
     int variables_count;
+    // text ids change on import: maps the decision_number in the file to the new stem text id
+    struct {
+        int number;
+        int stem_text_id;
+    } *decisions;
+    int decisions_count;
 } data;
 
 static int xml_import_start_scenario_events(void);
@@ -45,6 +54,7 @@ static int xml_import_create_action(void);
 static int xml_import_start_custom_variables(void);
 static int xml_import_create_custom_variable(void);
 static void xml_import_log_error(const char *msg);
+static const uint8_t *string_from_utf8(const char *value);
 
 static int xml_import_special_parse_attribute(xml_data_attribute_t *attr, int *target);
 static int xml_import_special_parse_building_counting(xml_data_attribute_t *attr, int *target);
@@ -65,6 +75,7 @@ static action_types get_action_type_from_element_name(const char *name);
 
 static int condition_populate_parameters(scenario_condition_t *condition);
 static int action_populate_parameters(scenario_action_t *action);
+static int remember_decision(int number, int stem_text_id);
 
 static const xml_parser_element xml_elements[XML_TOTAL_ELEMENTS] = {
     { "events", xml_import_start_scenario_events },
@@ -161,8 +172,20 @@ static const xml_parser_element xml_elements[XML_TOTAL_ELEMENTS] = {
     { "change_resource_cost", xml_import_create_action, 0, "actions"},
     { "kill_walkers_in_area", xml_import_create_action, 0, "actions"},
     { "figures_in_area", xml_import_create_condition, 0, "conditions|group"},
-    { "send_warning", xml_import_create_action, 0, "actions"}
+    { "send_city_warning", xml_import_create_action, 0, "actions"},
+    { "add_decision", xml_import_create_action, 0, "actions"},
+    { "check_decision", xml_import_create_condition, 0, "conditions|group"},
+    { "check_decision_expired", xml_import_create_condition, 0, "conditions|group"},
+    { "change_house_model_data", xml_import_create_action, 0, "actions"},
 };
+
+// XML files are UTF-8, the game stores text in its own encoding
+static const uint8_t *string_from_utf8(const char *value)
+{
+    static uint8_t buffer[300];
+    encoding_from_utf8(value, buffer, sizeof(buffer));
+    return buffer;
+}
 
 static int xml_import_start_scenario_events(void)
 {
@@ -451,7 +474,13 @@ static int xml_import_create_action(void)
     }
 
     scenario_action_t *action = scenario_event_action_create(data.current_event, type);
-    return action_populate_parameters(action);
+    if (!action_populate_parameters(action)) {
+        return 0;
+    }
+    if (type == ACTION_TYPE_ADD_DECISION && xml_parser_has_attribute("decision_number")) {
+        return remember_decision(xml_parser_get_attribute_int("decision_number"), action->parameter1);
+    }
+    return 1;
 }
 
 static void xml_import_log_error(const char *msg)
@@ -541,6 +570,7 @@ static int xml_import_special_parse_attribute_with_resolved_type(xml_data_attrib
         case PARAMETER_TYPE_MONUMENT:
             return xml_import_special_parse_type(attr, resolved_type, target);
         case PARAMETER_TYPE_ROUTE_RESOURCE:
+        case PARAMETER_TYPE_DECISION:
             return xml_import_special_parse_number(attr, target);
         case PARAMETER_TYPE_BUILDING_COUNTING:
             return xml_import_special_parse_building_counting(attr, target);
@@ -634,7 +664,7 @@ static int xml_import_special_parse_future_city(xml_data_attribute_t *attr, int 
     }
 
     const char *value = xml_parser_get_attribute_string(attr->name);
-    const uint8_t *converted_name = string_from_ascii(value);
+    const uint8_t *converted_name = string_from_utf8(value);
     int city_id = empire_city_get_id_by_name(converted_name);
     empire_city *city = empire_city_get(city_id);
     if (city) {
@@ -664,7 +694,7 @@ static int xml_import_special_parse_city(xml_data_attribute_t *attr, int *target
     }
 
     const char *value = xml_parser_get_attribute_string(attr->name);
-    const uint8_t *converted_name = string_from_ascii(value);
+    const uint8_t *converted_name = string_from_utf8(value);
     int city_id = empire_city_get_id_by_name(converted_name);
     empire_city *city = empire_city_get(city_id);
     if (city) {
@@ -714,7 +744,7 @@ static int xml_import_special_parse_route(xml_data_attribute_t *attr, int *targe
     }
 
     const char *value = xml_parser_get_attribute_string(attr->name);
-    const uint8_t *converted_name = string_from_ascii(value);
+    const uint8_t *converted_name = string_from_utf8(value);
     int city_id = empire_city_get_id_by_name(converted_name);
     empire_city *city = empire_city_get(city_id);
     if (city) {
@@ -771,6 +801,48 @@ static int xml_import_special_parse_number(xml_data_attribute_t *attr, int *targ
     return 1;
 }
 
+static int remember_decision(int number, int stem_text_id)
+{
+    void *decisions = realloc(data.decisions, (data.decisions_count + 1) * sizeof(*data.decisions));
+    if (!decisions) {
+        return 0;
+    }
+    data.decisions = decisions;
+    data.decisions[data.decisions_count].number = number;
+    data.decisions[data.decisions_count].stem_text_id = stem_text_id;
+    data.decisions_count++;
+    return 1;
+}
+
+static int find_decision_stem_text_id(int number)
+{
+    for (int i = 0; i < data.decisions_count; i++) {
+        if (data.decisions[i].number == number) {
+            return data.decisions[i].stem_text_id;
+        }
+    }
+    log_error("Could not find the decision with number", 0, number);
+    return 0;
+}
+
+static void resolve_decision_references(void)
+{
+    int event_count = scenario_events_get_count();
+    for (int i = 0; i < event_count; i++) {
+        scenario_event_t *event = scenario_event_get(i);
+        for (unsigned int j = 0; j < event->condition_groups.size; j++) {
+            scenario_condition_group_t *group = array_item(event->condition_groups, j);
+            for (unsigned int k = 0; k < group->conditions.size; k++) {
+                scenario_condition_t *condition = array_item(group->conditions, k);
+                if ((condition->type == CONDITION_TYPE_DECISION_MADE ||
+                    condition->type == CONDITION_TYPE_DECISION_EXPIRED) && condition->parameter1) {
+                    condition->parameter1 = find_decision_stem_text_id(condition->parameter1);
+                }
+            }
+        }
+    }
+}
+
 static int xml_import_special_parse_min_max_number(xml_data_attribute_t *attr, int *target)
 {
     int has_attr = xml_parser_has_attribute("amount");
@@ -794,7 +866,7 @@ static int xml_import_special_parse_custom_message(xml_data_attribute_t *attr, i
     }
 
     const char *value = xml_parser_get_attribute_string(attr->name);
-    const uint8_t *converted_name = string_from_ascii(value);
+    const uint8_t *converted_name = string_from_utf8(value);
     int message_id = custom_messages_get_id_by_uid(converted_name);
 
     if (message_id) {
@@ -815,7 +887,7 @@ static int xml_import_special_parse_custom_variable(xml_data_attribute_t *attr, 
     }
 
     const char *value = xml_parser_get_attribute_string(attr->name);
-    const uint8_t *converted_name = string_from_ascii(value);
+    const uint8_t *converted_name = string_from_utf8(value);
     int variable_id = scenario_custom_variable_get_id_by_name(converted_name);
 
     if (variable_id) {
@@ -850,7 +922,7 @@ static int xml_import_special_parse_formula(xml_data_attribute_t *attr, int *tar
         // If attribute is empty, treat as "0"
         value = "0";
     }
-    const uint8_t *converted_formula = string_from_ascii(value);
+    const uint8_t *converted_formula = string_from_utf8(value);
 
     // Create a new formula with the imported string
     // Using default limits of -1000000000 to 1000000000 (no effective limit)
@@ -878,7 +950,7 @@ static int xml_import_special_parse_text(xml_data_attribute_t *attr, int *target
     }
 
     const char *value = xml_parser_get_attribute_string(attr->name);
-    const uint8_t *converted_text = string_from_ascii(value);
+    const uint8_t *converted_text = string_from_utf8(value);
     unsigned int text_id = scenario_text_get_new(converted_text);
 
     if (text_id) {
@@ -912,6 +984,13 @@ static int parse_xml(char *buf, int buffer_length)
         }
     }
     xml_parser_free();
+
+    if (data.success) {
+        resolve_decision_references();
+    }
+    free(data.decisions);
+    data.decisions = 0;
+    data.decisions_count = 0;
 
     return data.success;
 }

@@ -4,6 +4,7 @@
 #include "building/industry.h"
 #include "building/monument.h"
 #include "building/roadblock.h"
+#include "core/log.h"
 #include "figure/figure.h"
 #include "game/save_version.h"
 #include "map/building.h"
@@ -11,7 +12,8 @@
 #include "map/image.h"
 
 #define TYPE_DATA_ORIGINAL_BUFFER_SIZE 42
-#define TYPE_DATA_CURRENT_BUFFER_SIZE 26
+#define TYPE_DATA_SHORT_BUFFER_SIZE 26
+#define TYPE_DATA_CURRENT_BUFFER_SIZE 27
 
 static int is_industry_type(const building *b)
 {
@@ -40,9 +42,9 @@ static building_type get_fort_type(building *b)
 
 static void write_type_data(buffer *buf, const building *b)
 {
-    // This function should ALWAYS write 26 bytes.
-    // If you don't write 26 bytes, the function will pad them at the end.
-    // If you need more than 26 bytes, don't use the type data.
+    // This function should ALWAYS write 27 bytes.
+    // If you don't write 27 bytes, the function will pad them at the end.
+    // If you need more than 27 bytes, don't use the type data.
     size_t buffer_index = buf->index;
 
     if (building_is_house(b->type)) {
@@ -141,6 +143,8 @@ static void write_type_data(buffer *buf, const building *b)
 
 void building_state_save_to_buffer(buffer *buf, const building *b)
 {
+    size_t record_start = buf->index;
+
     buffer_write_u8(buf, b->state);
     buffer_write_u8(buf, b->faction_id);
     buffer_write_u8(buf, b->unknown_value);
@@ -201,6 +205,13 @@ void building_state_save_to_buffer(buffer *buf, const building *b)
     buffer_write_u8(buf, b->is_close_to_water);
     buffer_write_u8(buf, b->storage_id);
     buffer_write_i8(buf, b->sentiment.house_happiness); // which union field we use does not matter
+
+    if (building_is_house(b->type)) {
+        buffer_write_u8(buf, b->cooldown_advanced_sentiment);
+    } else {
+        buffer_skip(buf, sizeof(b->cooldown_advanced_sentiment));
+    }
+
     buffer_write_u8(buf, b->has_problem);
 
     // expanded building data
@@ -248,13 +259,22 @@ void building_state_save_to_buffer(buffer *buf, const building *b)
     // Also, don't forget to update BUILDING_STATE_CURRENT_BUFFER_SIZE and if possible, add a new macro like
     // BUILDING_STATE_NEW_FEATURE_BUFFER_SIZE with the full building state buffer size including all added features
     // up until that point in Augustus' development
+
+    // The save buffer is sized from BUILDING_STATE_CURRENT_BUFFER_SIZE, so every record must match it
+    static int size_error_logged;
+    size_t record_size = buf->index - record_start;
+    if (record_size != BUILDING_STATE_CURRENT_BUFFER_SIZE && !size_error_logged) {
+        log_error("Building record size differs from BUILDING_STATE_CURRENT_BUFFER_SIZE, type", 0, b->type);
+        size_error_logged = 1;
+    }
 }
 
 static void read_type_data(buffer *buf, building *b, int version)
 {
     // This function should ALWAYS read 42 bytes for versions before or at SAVE_GAME_LAST_STATIC_RESOURCES.
     // The only exception is for Caravanserai on old savegame versions, which due to an oversight only read 41 bytes.
-    // For versions after SAVE_GAME_LAST_STATIC_RESOURCES, the function should ALWAYS read 26 bytes.
+    // For versions after SAVE_GAME_LAST_STATIC_RESOURCES, the function should ALWAYS read 26 bytes up to
+    // SAVE_GAME_LAST_UNEVEN_BUILDING_RECORDS (houses read 27 since the u16 evolve_text_id) and 27 bytes after it.
     // If you don't need to read all bytes, they will be automatically skipped at the end.
     int type_data_bytes;
     if (version <= SAVE_GAME_LAST_STATIC_RESOURCES) {
@@ -265,6 +285,8 @@ static void read_type_data(buffer *buf, building *b, int version)
         if (b->type == BUILDING_CARAVANSERAI && version <= SAVE_GAME_LAST_CARAVANSERAI_WRONG_OFFSET) {
             type_data_bytes -= 1;
         }
+    } else if (version <= SAVE_GAME_LAST_UNEVEN_BUILDING_RECORDS) {
+        type_data_bytes = TYPE_DATA_SHORT_BUFFER_SIZE;
     } else {
         type_data_bytes = TYPE_DATA_CURRENT_BUFFER_SIZE;
     }
@@ -555,6 +577,13 @@ void building_state_load_from_buffer(buffer *buf, building *b, int building_buf_
     b->is_close_to_water = buffer_read_u8(buf);
     b->storage_id = buffer_read_u8(buf);
     b->sentiment.house_happiness = buffer_read_i8(buf); // which union field we use does not matter
+    if (save_version > SAVE_GAME_LAST_NO_ADVANCED_SENTIMENT) {
+        if (building_is_house(b->type)) {
+            b->cooldown_advanced_sentiment = buffer_read_u8(buf);
+        } else {
+            buffer_skip(buf, sizeof(b->cooldown_advanced_sentiment));
+        }
+    }
     b->has_problem = buffer_read_u8(buf);
 
     // Wharves produce fish and don't need any progress
@@ -759,7 +788,9 @@ void building_state_load_from_buffer(buffer *buf, building *b, int building_buf_
     // The following code should only be executed if the savegame includes building information that is not
     // supported on this specific version of Augustus. The extra bytes in the buffer must be skipped in order
     // to prevent reading bogus data for the next building
-    if (building_buf_size > BUILDING_STATE_CURRENT_BUFFER_SIZE) {
+    // Older saves declare a larger record size than they actually wrote, so there is nothing to skip in them
+    if (save_version > SAVE_GAME_LAST_UNEVEN_BUILDING_RECORDS &&
+        building_buf_size > BUILDING_STATE_CURRENT_BUFFER_SIZE) {
         buffer_skip(buf, building_buf_size - BUILDING_STATE_CURRENT_BUFFER_SIZE);
     }
 }

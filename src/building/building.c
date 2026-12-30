@@ -46,6 +46,8 @@
 #include "map/terrain.h"
 #include "map/tiles.h"
 
+#include <stdlib.h>
+
 #define BUILDING_ARRAY_SIZE_STEP 2000
 
 static struct {
@@ -59,6 +61,11 @@ static struct {
     int incorrect_houses;
     int unfixable_houses;
 } extra;
+
+static struct {
+    building *buildings;
+    unsigned int size;
+} preview;
 
 building *building_get(unsigned int id)
 {
@@ -86,20 +93,44 @@ int building_dist(int x, int y, int w, int h, building *b)
     return dist;
 }
 
-void building_get_from_buffer(buffer *buf, int id, building *b, int includes_building_size, int save_version,
-    int buffer_offset)
+int building_load_preview_from_buffer(buffer *buf, int save_version)
 {
-    buffer_set(buf, 0);
-    int building_buf_size = BUILDING_STATE_ORIGINAL_BUFFER_SIZE;
-    int buf_skip = 0;
+    building_free_preview();
 
-    if (includes_building_size) {
+    int building_buf_size = BUILDING_STATE_ORIGINAL_BUFFER_SIZE;
+    size_t buf_size = buf->size;
+    buffer_set(buf, 0);
+
+    if (save_version > SAVE_GAME_LAST_STATIC_VERSION) {
         building_buf_size = buffer_read_i32(buf);
-        buf_skip = 4;
+        buf_size -= 4;
     }
-    buf_skip += buffer_offset;
-    buffer_set(buf, building_buf_size * id + buf_skip);
-    building_state_load_from_buffer(buf, b, building_buf_size, save_version, 1);
+
+    int total = (int) buf_size / building_buf_size;
+    preview.buildings = calloc(total, sizeof(building));
+    if (!preview.buildings) {
+        return 0;
+    }
+    preview.size = total;
+
+    // Records must be read one after another: their real length can differ from building_buf_size
+    for (int i = 0; i < total; i++) {
+        building_state_load_from_buffer(buf, &preview.buildings[i], building_buf_size, save_version, 1);
+    }
+    return 1;
+}
+
+building *building_get_preview(unsigned int id)
+{
+    static building empty;
+    return id < preview.size ? &preview.buildings[id] : &empty;
+}
+
+void building_free_preview(void)
+{
+    free(preview.buildings);
+    preview.buildings = 0;
+    preview.size = 0;
 }
 
 int building_count(void)
@@ -251,6 +282,7 @@ building *building_create(building_type type, int x, int y)
 
     // subtype
     if (building_is_house(type)) {
+        b->cooldown_advanced_sentiment = type < BUILDING_HOUSE_SMALL_VILLA ? ADVANCED_SENTIMENT_COOLDOWN_TICKS : 0;
         b->subtype.house_level = type - BUILDING_HOUSE_VACANT_LOT;
     }
 
@@ -657,6 +689,11 @@ int building_repair_at(int grid_offset)
     if (type_to_place == BUILDING_PALISADE_GATE) {
         map_terrain_add(new_building->grid_offset, TERRAIN_ROAD);
         map_tiles_update_all_roads();
+    }
+
+    // Refresh aqueduct connections when rebuilding reservoirs
+    if (type_to_place == BUILDING_RESERVOIR) {
+        map_tiles_update_all_aqueducts(0);
     }
 
     if (building_is_storage(type_to_place) && b->storage_id) {

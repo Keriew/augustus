@@ -408,6 +408,8 @@ int debug_shade = 2;
 
 static void init(void)
 {
+    data.is_scrolling = 0;
+    data.finished_scroll = 0;
     data.selected_button = NO_POSITION; // no button selected
     data.trade_route_anim_start = 0;
     process_selection();
@@ -2323,6 +2325,9 @@ static void draw_map(void)
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_LAND_TRADE_ROUTE);
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_SEA_TRADE_ROUTE);
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_CITY);
+    //draw army icons over cities
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_ENEMY_ARMY);
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_ROMAN_ARMY);
 
     scenario_invasion_foreach_warning(draw_invasion_warning);
     int map_width = map_clip_x_max - map_clip_x_min;
@@ -2480,6 +2485,9 @@ static void draw_foreground(void)
 
 static void determine_selected_object(const mouse *m)
 {
+    if (m->left.went_down) {
+        data.finished_scroll = 0;
+    }
     if (is_map(m)) {
         if (!m->left.went_up || data.finished_scroll) {
             int hovered_obj_id = empire_get_hovered_object(m->x - data.x_min - 16, m->y - data.y_min - 16);
@@ -2824,15 +2832,26 @@ static void handle_input(const mouse *m, const hotkeys *h)
     }
     widget_empire_funds_handle_mouse(m, 0, 0);
     if (data.is_scrolling) {
-        if (m->right.went_up) {
+        if (m->is_touch) {
+            const touch *t = touch_get_earliest();
+            if (!t || t->has_ended) {
+                data.is_scrolling = 0;
+                data.finished_scroll = t ? !touch_was_click(t) : 1;
+                scroll_drag_end();
+            }
+        } else if (m->right.went_up) {
             data.finished_scroll = scroll_drag_end();
             data.is_scrolling = 0;
         }
-        return;
+        // A right click without dragging must still reach the handlers below, to deselect or leave the map
+        if (m->is_touch || !m->right.went_up || data.finished_scroll) {
+            return;
+        }
     }
     // Allow right-dragging regardless of map size or the selected object.
     if (m->right.went_down && is_map(m)) {
         scroll_drag_start(0);
+        data.is_scrolling = 1;
     }
     if (m->right.went_up && scroll_drag_end()) {
         return; // A completed drag must not also deselect or leave the map.
