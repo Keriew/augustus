@@ -2427,7 +2427,7 @@ static translation_string all_strings[] = {
     {TR_TOOLTIP_OVERLAY_DESIRABILITY_7, "This lovely area is the minimum acceptable for patricians"},
     {TR_TOOLTIP_OVERLAY_DESIRABILITY_8, "This ravishing area is well-regarded by patricians"},
     {TR_TOOLTIP_OVERLAY_DESIRABILITY_9, "This magnificent area is appreciated by the high-end patricians"},
-    {TR_TOOLTIP_OVERLAY_DESIRABILITY_10, "This truly splendid area is whithout equal for the wealthiest patricians"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_10, "This truly splendid area is without equal for the wealthiest patricians"},
     {TR_ACTION_TYPE_ADD_DECISION, "Add decision"},
     {TR_PARAMETER_STEM, "Stem"},
     {TR_PARAMETER_OPTION_1, "Option 1"},
