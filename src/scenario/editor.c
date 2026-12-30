@@ -51,14 +51,75 @@ void scenario_editor_set_as_unsaved(void)
     is_saved = 0;
 }
 
-void scenario_editor_create(int map_size)
+void scenario_editor_resize_cache_points(int *old_grid_offsets)
 {
-    memset(&scenario, 0, sizeof(scenario));
+    for (int i = 0; i < MAX_FISH_POINTS; i++) {
+        old_grid_offsets[i] = scenario.fishing_points[i].x < 0 || scenario.fishing_points[i].y < 0 ? -1 :
+            map_grid_offset(scenario.fishing_points[i].x, scenario.fishing_points[i].y);
+    }
+    for (int i = 0; i < MAX_HERD_POINTS; i++) {
+        old_grid_offsets[i + MAX_FISH_POINTS] = scenario.herd_points[i].x < 0 || scenario.herd_points[i].y < 0 ? -1 :
+            map_grid_offset(scenario.herd_points[i].x, scenario.herd_points[i].y);
+    }
+    old_grid_offsets[MAX_HERD_POINTS + MAX_FISH_POINTS] = scenario.earthquake_point.x < 0 || scenario.earthquake_point.y < 0 ? -1 :
+            map_grid_offset(scenario.earthquake_point.x, scenario.earthquake_point.y);
+}
 
+void scenario_editor_resize_fix_points(int *old_grid_offsets)
+{
+    // Points are based on xy coordinates and therefore not properly shifted
+    // Points with edge requirement are very likely to be no longer on any edge after resize and are therefore deleted
+    init_point(&scenario.entry_point);
+    init_point(&scenario.exit_point);
+    init_point(&scenario.river_entry_point);
+    init_point(&scenario.river_exit_point);
+    for (int i = 0; i < MAX_INVASION_POINTS; i++) {
+        init_point(&scenario.invasion_points[i]);
+    }
+
+    // Earthquake, fishing and herd points can be recovered out of the old grid_offsets
+    for (int i = 0; i < MAX_FISH_POINTS; i++) {
+        int grid_offset = old_grid_offsets[i];
+        if (grid_offset >= 0) {
+            scenario.fishing_points[i].x = map_grid_offset_to_x(grid_offset);
+            scenario.fishing_points[i].y = map_grid_offset_to_y(grid_offset);
+        } else {
+            init_point(&scenario.fishing_points[i]);
+        }
+    }
+    for (int i = 0; i < MAX_HERD_POINTS; i++) {
+        int grid_offset = old_grid_offsets[i + MAX_FISH_POINTS];
+        if (grid_offset >= 0) {
+            scenario.herd_points[i].x = map_grid_offset_to_x(grid_offset);
+            scenario.herd_points[i].y = map_grid_offset_to_y(grid_offset);
+        } else {
+            init_point(&scenario.herd_points[i]);
+        }
+    }
+    int grid_offset = old_grid_offsets[MAX_HERD_POINTS + MAX_FISH_POINTS];
+    if (grid_offset >= 0) {
+        scenario.earthquake_point.x = map_grid_offset_to_x(grid_offset);
+        scenario.earthquake_point.y = map_grid_offset_to_y(grid_offset);
+    } else {
+        init_point(&scenario.earthquake_point);
+    }
+
+
+}
+
+void scenario_editor_init_size(int map_size)
+{
     scenario.map.width = MAP_SIZES[map_size].width;
     scenario.map.height = MAP_SIZES[map_size].height;
     scenario.map.grid_border_size = GRID_SIZE - scenario.map.width;
     scenario.map.grid_start = (GRID_SIZE - scenario.map.height) / 2 * GRID_SIZE + (GRID_SIZE - scenario.map.width) / 2;
+}
+
+void scenario_editor_create(int map_size)
+{
+    memset(&scenario, 0, sizeof(scenario));
+
+    scenario_editor_init_size(map_size);
 
     string_copy(lang_get_string(44, 37), scenario.brief_description, MAX_BRIEF_DESCRIPTION);
     string_copy(lang_get_string(44, 38), scenario.briefing, MAX_BRIEFING);
