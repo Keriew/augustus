@@ -640,7 +640,7 @@ int building_repair_at(int grid_offset)
             success = building_construction_place_building(type_to_place, x, y, 1);
         }
 
-    } else if(type_to_place == BUILDING_AQUEDUCT) {
+    } else if (type_to_place == BUILDING_AQUEDUCT) {
         int cost = 0;
         aqueduct = 1;
         // aqueduct placement relies on routing
