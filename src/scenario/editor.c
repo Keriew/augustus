@@ -54,9 +54,11 @@ void scenario_editor_set_as_unsaved(void)
 void scenario_editor_resize_cache_points(int *old_grid_offsets)
 {
     for (int i = 0; i < MAX_HERD_POINTS; i++) {
-        old_grid_offsets[i] = map_grid_offset(scenario.herd_points[i].x, scenario.herd_points[i].y);
+        old_grid_offsets[i] = scenario.herd_points[i].x < 0 || scenario.herd_points[i].y < 0 ? -1 :
+            map_grid_offset(scenario.herd_points[i].x, scenario.herd_points[i].y);
     }
-    old_grid_offsets[MAX_HERD_POINTS] = map_grid_offset(scenario.earthquake_point.x, scenario.earthquake_point.y);
+    old_grid_offsets[MAX_HERD_POINTS] = scenario.earthquake_point.x < 0 || scenario.earthquake_point.y < 0 ? -1 :
+            map_grid_offset(scenario.earthquake_point.x, scenario.earthquake_point.y);
 }
 
 void scenario_editor_resize_fix_points(int *old_grid_offsets)
@@ -76,11 +78,21 @@ void scenario_editor_resize_fix_points(int *old_grid_offsets)
 
     // Earthquake and herd points can be recovered out of the old grid_offsets
     for (int i = 0; i < MAX_HERD_POINTS; i++) {
-        scenario.herd_points[i].x = map_grid_offset_to_x(old_grid_offsets[i]);
-        scenario.herd_points[i].y = map_grid_offset_to_y(old_grid_offsets[i]);
+        int grid_offset = old_grid_offsets[i];
+        if (grid_offset >= 0) {
+            scenario.herd_points[i].x = map_grid_offset_to_x(grid_offset);
+            scenario.herd_points[i].y = map_grid_offset_to_y(grid_offset);
+        } else {
+            init_point(&scenario.herd_points[i]);
+        }
     }
-    scenario.earthquake_point.x = map_grid_offset_to_x(old_grid_offsets[MAX_HERD_POINTS]);
-    scenario.earthquake_point.y = map_grid_offset_to_y(old_grid_offsets[MAX_HERD_POINTS]);
+    int grid_offset = old_grid_offsets[MAX_HERD_POINTS];
+    if (grid_offset >= 0) {
+        scenario.earthquake_point.x = map_grid_offset_to_x(grid_offset);
+        scenario.earthquake_point.y = map_grid_offset_to_y(grid_offset);
+    } else {
+        init_point(&scenario.earthquake_point);
+    }
 
 
 }
