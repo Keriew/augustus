@@ -660,7 +660,7 @@ int building_repair_at(int grid_offset)
     building *new_building = building_get(map_building_at(map_grid_offset(x, y)));
     if (!success || !cleared) {
         map_terrain_restore(); // restore terrain on failure
-        if(aqueduct) {
+        if (aqueduct) {
             map_routing_update_land(); // restore routing on failure
         }
         city_finance_process_construction(-cleared); // refund clearing cost
