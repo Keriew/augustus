@@ -920,6 +920,32 @@
           Module.loadDirFromZipFile(files[0]);
         }
       };
+      // Emscripten sizes the fullscreen canvas to the whole screen, but the browser may get less (e.g. the notch on Macs).
+      // The picture is then drawn smaller than the area the mouse is mapped to, so match the canvas to the real size.
+      function fitFullscreenCanvas() {
+        var canvas = Module.canvas;
+        if ((document.fullscreenElement || document.webkitFullscreenElement) !== canvas) {
+          return;
+        }
+        var width = Math.floor(canvas.clientWidth * devicePixelRatio);
+        var height = Math.floor(canvas.clientHeight * devicePixelRatio);
+        if (canvas.width === width && canvas.height === height) {
+          return;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        // Let SDL know, in case it still has the old size
+        if (currentFullscreenStrategy && currentFullscreenStrategy.canvasResizedCallback) {
+          getWasmTableEntry(currentFullscreenStrategy.canvasResizedCallback)(37, 0,
+            currentFullscreenStrategy.canvasResizedCallbackUserData);
+        }
+      }
+      document.addEventListener('fullscreenchange', fitFullscreenCanvas);
+      document.addEventListener('webkitfullscreenchange', fitFullscreenCanvas);
+      window.addEventListener('resize', fitFullscreenCanvas);
+      // The game may request fullscreen again while already in it, which resets the size without any of the events above
+      new MutationObserver(fitFullscreenCanvas).observe(Module.canvas, { attributeFilter: ['width', 'height'] });
+
       window.onerror = function(error) {
         Module.setStatus("Unhandled error:<br><br>" + error + "<br><br>Please click to refresh your browser");
         addInfoElementClickEvent(function() {
