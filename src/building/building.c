@@ -647,7 +647,7 @@ int building_repair_at(int grid_offset)
         map_routing_update_land(); // updating routing after preparing the terrain
         success =  building_construction_place_aqueduct(0, x, y, x, y, &cost, 0);
         if (success) {
-            map_tiles_update_all_aqueducts(0);
+            map_tiles_update_region_aqueducts(x-1, y-1, x+1, y+1);
             // routing is not updated in building_construction_place_aqueduct
             map_routing_update_land(); // updating routing after successful placement
         }
