@@ -42,6 +42,17 @@ unsigned int map_building_rubble_building_id(int grid_offset);
 
 void map_building_set_rubble_grid_building_id(int grid_offset, unsigned int building_id, int size);
 
+/**
+ * Remembers the road/highway terrain that crossed a destroyed aqueduct.
+ * Must be called after the rubble building id has been set for the tile.
+ */
+void map_building_set_rubble_crossing(int grid_offset, int terrain);
+
+/**
+ * @return TERRAIN_ROAD and/or TERRAIN_HIGHWAY_* flags stored for a rubble tile
+ */
+int map_building_rubble_crossing(int grid_offset);
+
 int map_building_ruins_left(unsigned int building_id);
 
 void map_building_backup(void);

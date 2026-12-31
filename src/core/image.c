@@ -51,6 +51,9 @@
 
 #define IMAGE_TYPE_ISOMETRIC 30
 
+// External images wider than this are cached separately from the smaller ones
+#define EXTERNAL_LARGE_WIDTH 1024
+
 enum {
     NO_EXTRA_FONT = 0,
     FULL_CHARSET_IN_FONT = 1,
@@ -242,7 +245,7 @@ static struct {
     image *font;
     image_draw_data *external_draw_data;
 
-    int external_image_id;
+    int external_image_id[2]; // one cached image per slot: regular and large
     int total_external_images;
     int images_with_tops;
 
@@ -811,7 +814,8 @@ static int image_load_main_aux_prepare(int climate_id)
     aux_data.external_draw_data = data.external_draw_data;
     aux_data.total_external_images = data.total_external_images;
     // aux external images changed, so the cached external image may be wrong
-    data.external_image_id = -1;
+    data.external_image_id[0] = -1;
+    data.external_image_id[1] = -1;
 
     data.images_with_tops = saved_images_with_tops;
     data.total_external_images = saved_total_external;
@@ -1489,36 +1493,49 @@ int image_load_external_pixels(color_t *dst, const image *img, int row_width)
     return 1;
 }
 
-void image_load_external_data(const image *img, int is_aux)
+const image *image_load_external_data(const image *img, int is_aux)
 {
+    // Large images (the empire map) get their own slot, so that drawing a small one does not evict them.
+    // The renderers draw external images from CUSTOM_IMAGE_EXTERNAL, so a large one is returned
+    // as a custom image that points to its own slot.
+    static image large_image;
+    int is_large = img->width > EXTERNAL_LARGE_WIDTH;
+    custom_image_type slot = is_large ? CUSTOM_IMAGE_EMPIRE_MAP : CUSTOM_IMAGE_EXTERNAL;
+    const image *draw_image = img;
+    if (is_large) {
+        large_image = *img;
+        large_image.atlas.id = (ATLAS_CUSTOM << IMAGE_ATLAS_BIT_OFFSET) | slot;
+        draw_image = &large_image;
+    }
     int external_image_id = img->atlas.id & IMAGE_ATLAS_BIT_MASK;
     // main and aux use the same custom image, so keep the aux flag in the cached id
     int cached_id = is_aux ? (external_image_id | IMAGE_AUX_FLAG) : external_image_id;
-    if (data.external_image_id == cached_id && graphics_renderer()->has_custom_image(CUSTOM_IMAGE_EXTERNAL)) {
-        return;
+    if (data.external_image_id[is_large] == cached_id && graphics_renderer()->has_custom_image(slot)) {
+        return draw_image;
     }
     image_draw_data *draw_data;
     if (is_aux) {
         if (!aux_data.external_draw_data || external_image_id >= aux_data.total_external_images) {
-            return;
+            return draw_image;
         }
         draw_data = &aux_data.external_draw_data[external_image_id];
     } else {
         draw_data = &data.external_draw_data[external_image_id];
     }
-    data.external_image_id = cached_id;
-    graphics_renderer()->create_custom_image(CUSTOM_IMAGE_EXTERNAL, draw_data->width, draw_data->height, 0);
+    data.external_image_id[is_large] = cached_id;
+    graphics_renderer()->create_custom_image(slot, draw_data->width, draw_data->height, 0);
     int row_width;
-    color_t *dst = graphics_renderer()->get_custom_image_buffer(CUSTOM_IMAGE_EXTERNAL, &row_width);
+    color_t *dst = graphics_renderer()->get_custom_image_buffer(slot, &row_width);
     if (!dst) {
-        return;
+        return draw_image;
     }
     int loaded = is_aux ? image_load_external_pixels_aux(dst, img, row_width) :
         image_load_external_pixels(dst, img, row_width);
     if (loaded) {
-        graphics_renderer()->update_custom_image(CUSTOM_IMAGE_EXTERNAL);
+        graphics_renderer()->update_custom_image(slot);
     }
-    graphics_renderer()->release_custom_image_buffer(CUSTOM_IMAGE_EXTERNAL);
+    graphics_renderer()->release_custom_image_buffer(slot);
+    return draw_image;
 }
 
 int image_get_external_dimensions(const image *img, int *width, int *height)

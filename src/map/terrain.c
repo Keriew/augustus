@@ -480,6 +480,15 @@ void map_terrain_clear(void)
     map_grid_clear_u32(terrain_grid.items);
 }
 
+void map_terrain_clear_outside_map(void)
+{
+    for (int grid_offset = 0; grid_offset < GRID_SIZE * GRID_SIZE; grid_offset++) {
+        if (terrain_grid.items[grid_offset] == TERRAIN_MAP_EDGE) {
+            terrain_grid.items[grid_offset] = TERRAIN_CLEAR;
+        }
+    }
+}
+
 void map_terrain_init_outside_map(void)
 {
     int map_width, map_height;
@@ -609,7 +618,7 @@ void map_terrain_migrate_old_bridges(void)
             }
             if (legacy_map_is_bridge(grid_offset) && !map_is_bridge(grid_offset)) {
                 // Find true start of the old bridge
-                // Only process tiles that are part of a legacy bridge and haven't been upgraded yet 
+                // Only process tiles that are part of a legacy bridge and haven't been upgraded yet
                 int axis, dir;
                 int start = map_bridge_find_start_and_direction_legacy(grid_offset, &axis, &dir);
                 if (start < 0) {

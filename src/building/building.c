@@ -5,6 +5,7 @@
 #include "building/construction.h"
 #include "building/construction_building.h"
 #include "building/construction_clear.h"
+#include "building/construction_routed.h"
 #include "building/data_transfer.h"
 #include "building/destruction.h"
 #include "building/distribution.h"
@@ -601,6 +602,49 @@ static int warehouse_repair(building *b)
     return full_cost;
 }
 
+// A highway quarter is only restored if the rest of its 2x2 block still exists
+// (or is remembered by another aqueduct ruin), so that no partial highway appears
+static int restorable_highway(int grid_offset, int crossing)
+{
+    static const int flags[4] = { TERRAIN_HIGHWAY_TOP_LEFT, TERRAIN_HIGHWAY_BOTTOM_LEFT,
+        TERRAIN_HIGHWAY_TOP_RIGHT, TERRAIN_HIGHWAY_BOTTOM_RIGHT };
+    static const int x_offset[4] = { 0, 0, 1, 1 };
+    static const int y_offset[4] = { 0, 1, 0, 1 };
+    int result = 0;
+    for (int i = 0; i < 4; i++) {
+        if (!(crossing & flags[i])) {
+            continue;
+        }
+        int top_left = grid_offset - map_grid_delta(x_offset[i], y_offset[i]);
+        int complete = 1;
+        for (int j = 0; j < 4; j++) {
+            int offset = top_left + map_grid_delta(x_offset[j], y_offset[j]);
+            if (j != i && !map_terrain_is(offset, flags[j]) &&
+                !(map_building_rubble_crossing(offset) & flags[j])) {
+                complete = 0;
+                break;
+            }
+        }
+        if (complete) {
+            result |= flags[i];
+        }
+    }
+    return result;
+}
+
+static void restore_aqueduct_crossing(int grid_offset, int crossing)
+{
+    int terrain = (crossing & TERRAIN_ROAD) | restorable_highway(grid_offset, crossing);
+    if (!terrain) {
+        return;
+    }
+    int x = map_grid_offset_to_x(grid_offset);
+    int y = map_grid_offset_to_y(grid_offset);
+    map_terrain_add(grid_offset, terrain);
+    map_tiles_update_area_roads(x, y, 3);
+    map_tiles_update_area_highways(x - 1, y - 1, 3);
+}
+
 int building_repair_at(int grid_offset)
 {
     building *b = building_get(map_building_rubble_building_id(grid_offset));
@@ -624,7 +668,7 @@ int building_repair_at(int grid_offset)
         return warehouse_repair(b);
     }
     // flags and placeholders
-    int og_size = 0, og_grid_offset = 0, og_orientation = 0, og_storage_id = 0, wall = 0, is_house_lot = 0, success = 0;
+    int og_size = 0, og_grid_offset = 0, og_orientation = 0, og_storage_id = 0, wall = 0, aqueduct = 0, is_house_lot = 0, success = 0;
     building_type og_type = BUILDING_NONE;
     get_rubble_data(b, &og_size, &og_grid_offset, &og_orientation, &og_type);
     //  Backup building data
@@ -655,6 +699,7 @@ int building_repair_at(int grid_offset)
     }
     map_terrain_backup(); // backup the terrain in case of failure
     int cleared = building_construction_prepare_terrain(grid_slice, CLEAR_MODE_RUBBLE, COST_PROCESS);
+    int crossing = map_building_rubble_crossing(grid_offset);
     if (is_house_lot) {
         success = building_construction_fill_vacant_lots(grid_slice);
     } else if (type_to_place == BUILDING_WALL || type_to_place == BUILDING_TOWER) {
@@ -671,6 +716,18 @@ int building_repair_at(int grid_offset)
             success = building_construction_place_building(type_to_place, x, y, 1);
         }
 
+    } else if (type_to_place == BUILDING_AQUEDUCT) {
+        int cost = 0;
+        aqueduct = 1;
+        // aqueduct placement relies on routing
+        map_routing_update_land(); // updating routing after preparing the terrain
+        success =  building_construction_place_aqueduct(0, x, y, x, y, &cost, 0);
+        if (success) {
+            restore_aqueduct_crossing(grid_offset, crossing);
+            map_tiles_update_region_aqueducts(x-1, y-1, x+1, y+1);
+            // routing is not updated in building_construction_place_aqueduct
+            map_routing_update_land(); // updating routing after successful placement
+        }
     } else {
         if (type_to_place == BUILDING_GATEHOUSE) {
             wall = 1;
@@ -680,6 +737,9 @@ int building_repair_at(int grid_offset)
     building *new_building = building_get(map_building_at(map_grid_offset(x, y)));
     if (!success || !cleared) {
         map_terrain_restore(); // restore terrain on failure
+        if (aqueduct) {
+            map_routing_update_land(); // restore routing on failure
+        }
         city_finance_process_construction(-cleared); // refund clearing cost
         city_warning_show(WARNING_REPAIR_IMPOSSIBLE, NEW_WARNING_SLOT);
         return 0;
@@ -689,6 +749,7 @@ int building_repair_at(int grid_offset)
     if (type_to_place == BUILDING_PALISADE_GATE) {
         map_terrain_add(new_building->grid_offset, TERRAIN_ROAD);
         map_tiles_update_all_roads();
+        map_routing_update_land();
     }
 
     // Refresh aqueduct connections when rebuilding reservoirs
