@@ -275,6 +275,7 @@ static void check_hippodrome_compatibility(building *b)
 
 static void check_backward_compatibility(void)
 {
+    map_bridge_repair_tiles();
     for (building *b = building_first_of_type(BUILDING_HIPPODROME); b; b = b->next_of_type) {
         check_hippodrome_compatibility(b);
     }
