@@ -2448,6 +2448,7 @@ static translation_string all_strings[] = {
     {TR_TERRAIN_HILLS, "Холмы"}, //Название в игре
     {TR_TERRAIN_HILLS_DESC, "Холмы или песчаные дюны в пустыне. Пешеходы могут ходить но ним, но это замедляет их движение. Строительство на склонах холмов невозможно."},
     {TR_PARAMETER_TERRAIN_HILLS, "Холмы"}, //название параметра для событий
+    {TR_EDITOR_FILE_RESIZE_MAP, "Изменить размер карты"},
 };
 
 void translation_russian(const translation_string **strings, int *num_strings)
