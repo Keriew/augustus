@@ -1019,7 +1019,7 @@ static int clear_highway_from_top(int grid_offset, int measure_only)
     int y = map_grid_offset_to_y(grid_offset);
     int terrain = TERRAIN_HIGHWAY_TOP_LEFT;
     for (int xx = x; xx <= x + 1; xx++) {
-        for (int yy = y; yy <= y + 1; yy++) {
+        for (int yy = y; yy <= y + 1; yy++, terrain <<= 1) { // each position has its own flag, even if a tile is missing
             int highway_offset = map_grid_offset(xx, yy);
             if (!map_terrain_is(highway_offset, TERRAIN_HIGHWAY)) {
                 continue;
@@ -1028,7 +1028,6 @@ static int clear_highway_from_top(int grid_offset, int measure_only)
             if (!measure_only) {
                 map_terrain_remove(highway_offset, terrain);
             }
-            terrain <<= 1;
             cleared = 1;
         }
     }

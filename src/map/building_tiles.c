@@ -218,6 +218,10 @@ void map_building_tiles_set_rubble(unsigned int building_id, int x, int y, int s
                 map_building_set_rubble_grid_building_id(grid_offset, b->id, 1);
                 // set rubble building id for the original. Collapsing into burning ruin sets this in destruction.c
             }
+            if (building_id && map_terrain_is(grid_offset, TERRAIN_AQUEDUCT)) {
+                // the road/highway flags are removed below, remember them for repairs
+                map_building_set_rubble_crossing(grid_offset, map_terrain_get(grid_offset));
+            }
             map_property_clear_constructing(grid_offset);
             map_property_set_multi_tile_size(grid_offset, 1);
             map_aqueduct_remove(grid_offset);
