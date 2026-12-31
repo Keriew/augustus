@@ -2417,6 +2417,17 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Hauts-fonds"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Marécage"},
     {TR_PARAMETER_TERRAIN_BEACH, "Plage"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_0, "Personne ne veut vivre dans ce secteur"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_1, "Ce secteur ne convient qu'aux immigrants les plus pauvres"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_2, "Ce secteur peut convenir aux habitants de logements rudimentaires"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_3, "Ce secteur est décent pour les plébéiens de bas rang"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_4, "Ce secteur est adapté aux conditions de base de la vie citadine romaine"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_5, "Ce secteur est désirable pour les plébéiens de classe sociale supérieure"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_6, "Ce secteur est attrayant pour les plébéiens les plus riches"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_7, "Ce charmant secteur est le minimum acceptable pour les patriciens"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_8, "Ce ravissant secteur est apprécié par les patriciens"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_9, "Ce magnifique secteur est prisé par les patriciens de haut rang"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_10, "Ce secteur de toute beauté est sans égal pour les patriciens les plus riches"},
     {TR_ACTION_TYPE_ADD_DECISION, "Ajouter décision"},
     {TR_PARAMETER_STEM, "Intitulé"},
     {TR_PARAMETER_OPTION_1, "Option 1"},
@@ -2437,6 +2448,7 @@ static translation_string all_strings[] = {
     {TR_TERRAIN_HILLS, "Collines"},
     {TR_TERRAIN_HILLS_DESC, "Des terrains vallonnés, ou des dunes de sable dans le désert. Les marcheurs peuvent les parcourir, bien qu'ils soient ralentis par la pente, mais rien ne peut être bâti à flanc de colline ou sur les dunes instables."},
     {TR_PARAMETER_TERRAIN_HILLS, "Collines"},
+    {TR_EDITOR_FILE_RESIZE_MAP, "Modif. taille carte"}
 };
 
 void translation_french(const translation_string **strings, int *num_strings)
