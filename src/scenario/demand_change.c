@@ -7,6 +7,7 @@
 #include "core/log.h"
 #include "core/random.h"
 #include "empire/city.h"
+#include "empire/object.h"
 #include "empire/trade_route.h"
 #include "game/time.h"
 #include "game/save_version.h"
@@ -180,12 +181,12 @@ void scenario_demand_change_load_state(buffer *buf, scenario_version_t version)
             demand_change->buys = buffer_read_u8(buf);
         } else {
             // Migration not guaranteed to be right (wasn't before as well though)
-            int city_id = empire_city_get_for_trade_route(demand_change->route_id);
-            if (!city_id) {
+            const empire_object *city = empire_object_get_trade_city(demand_change->route_id);
+            if (!city) {
                 demand_change->buys = 1;
                 continue;
             }
-            demand_change->buys = empire_city_get(city_id)->buys_resource[demand_change->resource];
+            demand_change->buys = empire_object_get_full(city->id)->city_buys_resource[demand_change->resource] ? 1 : 0;
         }
     }
 
@@ -233,11 +234,11 @@ void scenario_demand_change_migrate_old_version(void)
 {
     demand_change_t *demand_change;
     array_foreach(demand_changes, demand_change) {
-        int city_id = empire_city_get_for_trade_route(demand_change->route_id);
-        if (!city_id) {
+        const empire_object *city = empire_object_get_trade_city(demand_change->route_id);
+        if (!city) {
             demand_change->buys = 1;
             continue;
         }
-        demand_change->buys = empire_city_get(city_id)->buys_resource[demand_change->resource];
+        demand_change->buys = empire_object_get_full(city->id)->city_buys_resource[demand_change->resource] ? 1 : 0;
     }
 }
