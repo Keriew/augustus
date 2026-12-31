@@ -120,10 +120,10 @@ elseif(CMAKE_C_COMPILER_ID STREQUAL "Clang" AND "${CMAKE_BUILD_TYPE}" MATCHES "D
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fsanitize=undefined -Wall -Wextra -Wpedantic -Wdocumentation -Wno-unused-parameter -Wno-missing-field-initializers -Wno-sign-compare -Wno-unused-but-set-variable")
 endif()
 
-set(PROJECT_VERSION_MAJOR 4)
+set(PROJECT_VERSION_MAJOR 5)
 set(PROJECT_VERSION_MINOR 0)
 set(PROJECT_VERSION_PATCH 0)
-set(IS_RELEASE_VERSION FALSE)
+set(IS_RELEASE_VERSION TRUE)
 
 if(IS_RELEASE_VERSION)
     set(PROJECT_VERSION_TWEAK 0)
