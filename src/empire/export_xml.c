@@ -232,7 +232,7 @@ static void export_distant_battle_path(const char *type, int enemy)
     for (int month = 2; month <= empire_object_get_latest_distant_battle(enemy); month++) {
         const empire_object *army = empire_object_get_distant_battle(month, enemy);
         if (!army) {
-            break;
+            continue;
         }
         export_waypoint(army);
         last = army;

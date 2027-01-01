@@ -275,7 +275,6 @@ void scrollbar_draw(scrollbar_type *scrollbar)
                 scrollbar->y + scrollbar->image_button_scroll_dot.y_offset, calculate_thumb_midsections_count(scrollbar),
                 !scrollbar->is_horizontal, frame);
         }
-        window_invalidate();
     }
 }
 
@@ -326,10 +325,12 @@ static int handle_touch(scrollbar_type *scrollbar, const touch *t, int in_dialog
     if (t->has_ended) {
         scrollbar->touch_drag_state = TOUCH_DRAG_NONE;
     }
-    if (scrollbar->on_scroll_callback && old_position != scrollbar->scroll_position) {
-        scrollbar->on_scroll_callback();
+    if (old_position != scrollbar->scroll_position) {
+        if (scrollbar->on_scroll_callback) {
+            scrollbar->on_scroll_callback();
+        }
+        window_request_refresh();
     }
-    window_request_refresh();
     return active;
 }
 
@@ -351,6 +352,10 @@ static int handle_scrollbar_dot(scrollbar_type *scrollbar, const mouse *m)
     }
 
     if (!m->left.is_down) {
+        if (scrollbar->is_dragging_scrollbar_dot) {
+            // the thumb snaps to the scroll position on release, so the old one must be erased
+            window_request_refresh();
+        }
         scrollbar->is_dragging_scrollbar_dot = 0;
         scrollbar->scrollbar_dot_mouse_offset = 0;
         return 0;
