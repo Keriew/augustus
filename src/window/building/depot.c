@@ -37,6 +37,7 @@ static void goto_special_orders_on_top(const generic_button *button);
 static void copy_settings(const generic_button *button);
 static void paste_settings(const generic_button *button);
 static void depot_recall_all_cart_pushers(const generic_button *button);
+static void depot_deliver_all_cart_pushers(const generic_button *button);
 static void order_clear_source(const generic_button *button);
 static void order_clear_destination(const generic_button *button);
 
@@ -146,7 +147,8 @@ static generic_button depot_order_buttons[] = {
     {384, 82,  32, ROW_HEIGHT, set_camera_position},
     {40, 112,  22, ROW_HEIGHT, copy_settings},
     {63, 112,  22, ROW_HEIGHT, paste_settings},
-    {100, 112, 250, ROW_HEIGHT, depot_recall_all_cart_pushers},
+    {100, 112, 130, ROW_HEIGHT, depot_recall_all_cart_pushers},
+    {233, 112, 130, ROW_HEIGHT, depot_deliver_all_cart_pushers},
     {100, 56,  22, ROW_HEIGHT, order_clear_source, 0, 11},
     {100, 82,  22, ROW_HEIGHT, order_clear_destination, 0, 12},
 };
@@ -570,27 +572,33 @@ void window_building_draw_depot_foreground(building_info_context *c)
     // Return all carts button
     button_border_draw(x_offset + depot_order_buttons[9].x, y_offset + depot_order_buttons[9].y,
         depot_order_buttons[9].width, depot_order_buttons[9].height, data.focus_button_id == 10);
-    lang_text_draw_centered(CUSTOM_TRANSLATION, TR_FIGURE_INFO_DEPOT_RECALL,
+    lang_text_draw_centered(CUSTOM_TRANSLATION, TR_BUILDING_DEPOT_RECALL_BUTTON,
         x_offset + depot_order_buttons[9].x, y_offset + depot_order_buttons[9].y + 6,
         depot_order_buttons[9].width, FONT_NORMAL_RED);
-    // clear src
+    // Deliver all carts button
     button_border_draw(x_offset + depot_order_buttons[10].x, y_offset + depot_order_buttons[10].y,
         depot_order_buttons[10].width, depot_order_buttons[10].height, data.focus_button_id == 11);
-    image_draw(assets_get_image_id("UI", "Denied_Walker_Checkmark"),
-        x_offset + depot_order_buttons[10].x + 5,
-        y_offset + depot_order_buttons[10].y + 5, COLOR_MASK_NONE, SCALE_NONE);
-    // clear dst
+    lang_text_draw_centered(CUSTOM_TRANSLATION, TR_BUILDING_DEPOT_DELIVER_BUTTON,
+        x_offset + depot_order_buttons[10].x, y_offset + depot_order_buttons[10].y + 6,
+        depot_order_buttons[10].width, FONT_NORMAL_GREEN);
+    // clear src
     button_border_draw(x_offset + depot_order_buttons[11].x, y_offset + depot_order_buttons[11].y,
         depot_order_buttons[11].width, depot_order_buttons[11].height, data.focus_button_id == 12);
     image_draw(assets_get_image_id("UI", "Denied_Walker_Checkmark"),
         x_offset + depot_order_buttons[11].x + 5,
         y_offset + depot_order_buttons[11].y + 5, COLOR_MASK_NONE, SCALE_NONE);
+    // clear dst
+    button_border_draw(x_offset + depot_order_buttons[12].x, y_offset + depot_order_buttons[12].y,
+        depot_order_buttons[12].width, depot_order_buttons[12].height, data.focus_button_id == 13);
+    image_draw(assets_get_image_id("UI", "Denied_Walker_Checkmark"),
+        x_offset + depot_order_buttons[12].x + 5,
+        y_offset + depot_order_buttons[12].y + 5, COLOR_MASK_NONE, SCALE_NONE);
 }
 
 int window_building_handle_mouse_depot(const mouse *m, building_info_context *c)
 {
     return generic_buttons_handle_mouse(m, c->x_offset + DEPOT_BUTTONS_X_OFFSET, c->y_offset + DEPOT_BUTTONS_Y_OFFSET,
-        depot_order_buttons, data.advanced_mode ? 12 : 10, &data.focus_button_id);
+        depot_order_buttons, data.advanced_mode ? 13 : 11, &data.focus_button_id);
 }
 
 static void order_set_source(const generic_button *button)
@@ -907,26 +915,36 @@ int window_building_handle_mouse_depot_select_destination(const mouse *m, buildi
     return handle_mouse_depot_select_source_destination(m, c, 0);
 }
 
-static void depot_recall_all_cart_pushers(const generic_button *button)
+static void order_all_cart_pushers(void (*give_order)(figure *f))
 {
     building *b = building_get(data.depot_building_id);
     if (!b || b->type != BUILDING_DEPOT) {
         return;
     }
-    int recalled_count = 0;
+    int ordered_count = 0;
     for (int i = 0; i < 3; i++) {
         if (b->data.distribution.cartpusher_ids[i]) {
             figure *f = figure_get(b->data.distribution.cartpusher_ids[i]);
             if (f && f->state != FIGURE_STATE_DEAD) {
-                figure_depot_recall(f);
-                recalled_count++;
+                give_order(f);
+                ordered_count++;
             }
         }
     }
-    if (recalled_count > 0) {
+    if (ordered_count > 0) {
         city_warning_show(WARNING_DEPOT_CART_PUSHER_RECALL_ALL, NEW_WARNING_SLOT);
     }
     window_request_refresh();
+}
+
+static void depot_recall_all_cart_pushers(const generic_button *button)
+{
+    order_all_cart_pushers(figure_depot_recall);
+}
+
+static void depot_deliver_all_cart_pushers(const generic_button *button)
+{
+    order_all_cart_pushers(figure_depot_deliver);
 }
 
 static void order_set_resource(const generic_button *button)
@@ -973,10 +991,16 @@ void window_building_depot_get_tooltip_main(int *translation)
     if (data.focus_button_id == 9) {
         *translation = TR_HOTKEY_PASTE_SETTINGS;
     }
+    if (data.focus_button_id == 10) {
+        *translation = TR_BUILDING_DEPOT_RECALL_BUTTON_TOOLTIP;
+    }
     if (data.focus_button_id == 11) {
-        *translation = TR_TOOLTIP_DEPOT_CLEAR_SRC;
+        *translation = TR_BUILDING_DEPOT_DELIVER_BUTTON_TOOLTIP;
     }
     if (data.focus_button_id == 12) {
+        *translation = TR_TOOLTIP_DEPOT_CLEAR_SRC;
+    }
+    if (data.focus_button_id == 13) {
         *translation = TR_TOOLTIP_DEPOT_CLEAR_DST;
     }
 }
