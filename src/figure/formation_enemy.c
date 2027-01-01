@@ -616,7 +616,7 @@ static int formation_fully_in_city(const formation *m)
 {
     for (int n = 0; n < MAX_FORMATION_FIGURES; n++) {
         figure *f = figure_get(m->figures[n]);
-        if (f->state != FIGURE_STATE_DEAD && f->is_ghost) {
+        if (f->state != FIGURE_STATE_DEAD && figure_is_hidden(f)) {
             return 0;
         }
     }

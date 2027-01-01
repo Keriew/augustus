@@ -1210,6 +1210,13 @@ static void draw_animation(int x, int y, int grid_offset)
     }
 }
 
+// A cart trails one tile behind, so it is still over the bridge if its figure was elevated 15 steps ago
+static int is_cart_over_bridge(const figure *f)
+{
+    return f->cart_image_id && !f->is_ghost && !f->use_cross_country &&
+        f->height_history[f->height_history_index];
+}
+
 static void draw_elevated_figures(int x, int y, int grid_offset)
 {
     int figure_id = map_figure_at(grid_offset);
@@ -1219,7 +1226,9 @@ static void draw_elevated_figures(int x, int y, int grid_offset)
 
         if ((!draw_context.overlay->show_figure || draw_context.overlay->show_figure(f)) &&
             ((f->use_cross_country && !f->is_ghost && !f->dont_draw_elevated)
-            || (f->height_adjusted_ticks && f->building_id != draw_context.selected_building_id))) {
+            || (f->height_adjusted_ticks && f->building_id != draw_context.selected_building_id)
+            || is_cart_over_bridge(f)
+            || (f->type == FIGURE_FORT_STANDARD && f->current_height))) {
             int highlight = f->formation_id > 0 && f->formation_id == draw_context.highlighted_formation;
             city_draw_figure(f, x, y, draw_context.scale, highlight);
         } else if (f->building_id == draw_context.selected_building_id) { // Figure originates from selected building

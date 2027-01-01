@@ -14,6 +14,8 @@
 #include "figure/properties.h"
 #include "figure/route.h"
 #include "figuretype/missile.h"
+#include "map/terrain.h"
+#include "map/bridge.h"
 #include "map/figure.h"
 #include "map/grid.h"
 #include "map/point.h"
@@ -62,6 +64,13 @@ void figure_military_standard_action(figure *f)
     f->cross_country_x = 15 * f->x + 7;
     f->cross_country_y = 15 * f->y + 7;
     map_figure_add(f);
+
+    // The standard does not walk onto the bridge, so its height has to be set here
+    if (map_terrain_is(f->grid_offset, TERRAIN_ROAD) && map_terrain_is(f->grid_offset, TERRAIN_WATER)) {
+        f->current_height = map_bridge_height(f->grid_offset);
+    } else {
+        f->current_height = 0;
+    }
 
     int pole_offset = 20 - m->morale / 5;
     if (pole_offset < 0) {

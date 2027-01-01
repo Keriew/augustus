@@ -99,6 +99,8 @@ typedef struct {
     unsigned char height_adjusted_ticks;
     unsigned char current_height;
     unsigned char target_height;
+    unsigned char height_history[15]; // heights of the last steps, for drawing only: not saved
+    unsigned char height_history_index;
     unsigned char collecting_item_id; // NOT a resource ID for cartpushers! IS a resource ID for warehousemen or lighthouse supplier
     unsigned char trade_ship_failed_dock_attempts;
     unsigned char phrase_sequence_exact;
@@ -153,6 +155,8 @@ int figure_is_ranged_enemy(const figure *f);
 int figure_is_mounted_enemy(const figure *f);
 
 int figure_is_caesar_enemy(const figure *f);
+
+int figure_is_hidden(const figure *f);
 
 int figure_is_legion(const figure *f);
 

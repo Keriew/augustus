@@ -183,7 +183,7 @@ int figure_combat_get_target_for_soldier(int x, int y, int max_distance)
     int min_distance = 10000;
     for (unsigned int i = 1; i < figure_count(); i++) {
         figure *f = figure_get(i);
-        if (figure_is_dead(f) || f->is_ghost) {
+        if (figure_is_dead(f) || figure_is_hidden(f)) {
             // Do not allow to target dead and enemies located outside of the map
             continue;
         }
@@ -327,7 +327,7 @@ int figure_combat_get_missile_target_for_soldier(figure *shooter, int max_distan
     formation *l = formation_get(shooter->formation_id);
     for (unsigned int i = 1; i < figure_count(); i++) {
         figure *f = figure_get(i);
-        if (figure_is_dead(f) || f->is_ghost) {
+        if (figure_is_dead(f) || figure_is_hidden(f)) {
             // Do not allow to target dead and enemies located outside of the map
             continue;
         }
@@ -349,7 +349,7 @@ int figure_combat_get_missile_target_for_soldier(figure *shooter, int max_distan
 int figure_combat_get_missile_target_for_enemy(figure *enemy, int max_distance, int attack_citizens,
                                                map_point *tile)
 {
-    if (enemy->is_ghost) {
+    if (figure_is_hidden(enemy)) {
         // Do not allow enemies to attack from outside of the map
         return 0;
     }
@@ -441,7 +441,7 @@ void figure_combat_attack_figure_at(figure *f, int grid_offset)
             break;
         }
         figure *opponent = figure_get(opponent_id);
-        if (opponent_id == f->id || opponent->is_ghost || opponent->type == FIGURE_DOG) {
+        if (opponent_id == f->id || figure_is_hidden(opponent) || opponent->type == FIGURE_DOG) {
             // Do not allow troops to attack themselves or enemies located outside of the map
             opponent_id = opponent->next_figure_id_on_same_tile;
             continue;

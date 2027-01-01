@@ -288,6 +288,13 @@ int figure_enemy_class(const figure *f)
     }
 }
 
+// Figures on and just past bridges are flagged as ghosts only to be drawn elevated: they are not really hidden.
+// Wall figures also have a height, but stay hidden
+int figure_is_hidden(const figure *f)
+{
+    return f->is_ghost && !(f->height_adjusted_ticks && f->terrain_usage != TERRAIN_USAGE_WALLS);
+}
+
 int figure_is_legion(const figure *f)
 {
     return (f->type >= FIGURE_FORT_JAVELIN && f->type <= FIGURE_FORT_LEGIONARY) || f->type == FIGURE_FORT_INFANTRY || f->type == FIGURE_FORT_ARCHER;
