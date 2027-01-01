@@ -3,7 +3,7 @@
 #include "core/array.h"
 #include "core/log.h"
 #include "core/string.h"
-#include "empire/city.h"
+#include "empire/object.h"
 #include "game/save_version.h"
 #include "map/grid.h"
 #include "scenario/custom_variable.h"
@@ -1036,12 +1036,12 @@ void scenario_events_migrate_to_buys_sells(void)
             if (type != ACTION_TYPE_TRADE_ADJUST_ROUTE_AMOUNT) {
                 continue;
             }
-            int city_id = empire_city_get_for_trade_route(action->parameter1);
-            if (!city_id) {
+            const empire_object *city = empire_object_get_trade_city(action->parameter1);
+            if (!city) {
                 action->parameter5 = 1;
                 continue;
             }
-            action->parameter5 = empire_city_get(city_id)->buys_resource[action->parameter2];
+            action->parameter5 = empire_object_get_full(city->id)->city_buys_resource[action->parameter2] ? 1 : 0;
         }
     }
 }

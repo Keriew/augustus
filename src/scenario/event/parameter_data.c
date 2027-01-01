@@ -224,12 +224,12 @@ static scenario_condition_data_t scenario_condition_data[CONDITION_TYPE_MAX] = {
                                         .xml_parm5 = {.name = "formula",             .type = PARAMETER_TYPE_FORMULA,          .min_limit = NEGATIVE_UNLIMITED,         .max_limit = UNLIMITED,       .key = TR_PARAMETER_TYPE_FORMULA }, },
     [CONDITION_TYPE_DECISION_MADE] = {.type = CONDITION_TYPE_DECISION_MADE,
                                         .xml_attr = {.name = "check_decision",      .type = PARAMETER_TYPE_TEXT,             .key = TR_CONDITION_TYPE_DECISION_MADE},
-                                        .xml_parm1 = {.name = "decision",            .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION },
+                                        .xml_parm1 = {.name = "decision_number",     .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION },
                                         .xml_parm2 = {.name = "check",               .type = PARAMETER_TYPE_CHECK,            .min_limit = 1,         .max_limit = 6,             .key = TR_PARAMETER_TYPE_CHECK },
                                         .xml_parm3 = {.name = "value",               .type = PARAMETER_TYPE_FORMULA,          .min_limit = 0,         .max_limit = UNLIMITED,     .key = TR_PARAMETER_TYPE_FORMULA }, },
     [CONDITION_TYPE_DECISION_EXPIRED] = {.type = CONDITION_TYPE_DECISION_EXPIRED,
                                         .xml_attr = {.name = "check_decision_expired",      .type = PARAMETER_TYPE_TEXT,             .key = TR_CONDITION_TYPE_DECISION_EXPIRED},
-                                        .xml_parm1 = {.name = "decision",            .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION }, },
+                                        .xml_parm1 = {.name = "decision_number",     .type = PARAMETER_TYPE_DECISION,         .key = TR_PARAMETER_TYPE_DECISION }, },
 };
 
 scenario_condition_data_t *scenario_events_parameter_data_get_conditions_xml_attributes(condition_types type)
@@ -839,6 +839,7 @@ static special_attribute_mapping_t special_attribute_mappings_terrain[] =
     {.type = PARAMETER_TYPE_TERRAIN,            .text = "Shallows",         .value = TERRAIN_SHALLOW_WATER, .key = TR_PARAMETER_TERRAIN_SHALLOW_WATER },
     {.type = PARAMETER_TYPE_TERRAIN,            .text = "Marshland",        .value = TERRAIN_MARSHLAND,     .key = TR_PARAMETER_TERRAIN_MARSHLAND },
     {.type = PARAMETER_TYPE_TERRAIN,            .text = "Beach",            .value = TERRAIN_BEACH,         .key = TR_PARAMETER_TERRAIN_BEACH },
+    {.type = PARAMETER_TYPE_TERRAIN,            .text = "Hills",            .value = TERRAIN_HILL,          .key = TR_PARAMETER_TERRAIN_HILLS },
 };
 
 special_attribute_mapping_t special_attribute_mappings_data_type[] =

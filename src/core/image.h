@@ -137,8 +137,11 @@ int image_load_external_pixels(color_t *dst, const image *img, int row_width);
  * Loads the external data of an image
  * @param img Image to load
  * @param is_aux Whether to load from aux_data
+ * @return The image to pass to the renderer. Always draw this one, not img: for large images
+ *         it is a copy that points to a separate texture slot. The copy is only valid until
+ *         the next call for a large image, so draw it right away and do not store it
  */
-void image_load_external_data(const image *img, int is_aux);
+const image *image_load_external_data(const image *img, int is_aux);
 
 /**
  * Gets the real width and height of an external image

@@ -2325,6 +2325,9 @@ static void draw_map(void)
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_LAND_TRADE_ROUTE);
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_SEA_TRADE_ROUTE);
     empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_CITY);
+    //draw army icons over cities
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_ENEMY_ARMY);
+    empire_object_foreach_of_type(draw_empire_object, EMPIRE_OBJECT_ROMAN_ARMY);
 
     scenario_invasion_foreach_warning(draw_invasion_warning);
     int map_width = map_clip_x_max - map_clip_x_min;
@@ -2482,6 +2485,9 @@ static void draw_foreground(void)
 
 static void determine_selected_object(const mouse *m)
 {
+    if (m->left.went_down) {
+        data.finished_scroll = 0;
+    }
     if (is_map(m)) {
         if (!m->left.went_up || data.finished_scroll) {
             int hovered_obj_id = empire_get_hovered_object(m->x - data.x_min - 16, m->y - data.y_min - 16);
@@ -2837,7 +2843,10 @@ static void handle_input(const mouse *m, const hotkeys *h)
             data.finished_scroll = scroll_drag_end();
             data.is_scrolling = 0;
         }
-        return;
+        // A right click without dragging must still reach the handlers below, to deselect or leave the map
+        if (m->is_touch || !m->right.went_up || data.finished_scroll) {
+            return;
+        }
     }
     // Allow right-dragging regardless of map size or the selected object.
     if (m->right.went_down && is_map(m)) {

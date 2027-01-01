@@ -121,18 +121,20 @@ static void create_blank_map(int size)
     city_view_reset_orientation();
 }
 
-static void prepare_map_for_editing(void)
+static void prepare_map_for_editing(int is_resize)
 {
-    image_load_climate(scenario_property_climate(), 1, 0, 0);
+    if (!is_resize) {
+        image_load_climate(scenario_property_climate(), 1, 0, 0);
 
-    int empire_id = scenario_empire_id();
-    empire_load(1, empire_id);
-    empire_object_init_cities(empire_id);
-    empire_editor_init(0);
+        int empire_id = scenario_empire_id();
+        empire_load(1, empire_id);
+        empire_object_init_cities(empire_id);
+        empire_editor_init(0);
 
-    figure_init_scenario();
-    figure_create_editor_flags();
-    figure_create_flotsam();
+        figure_init_scenario();
+        figure_create_editor_flags();
+        figure_create_flotsam();
+    }
 
     map_tiles_update_all_elevation_editor();
     map_tiles_update_all_water();
@@ -140,6 +142,7 @@ static void prepare_map_for_editing(void)
     map_tiles_update_all_beach();
     map_tiles_update_all_earthquake();
     map_tiles_update_all_rocks();
+    map_tiles_update_all_hills();
     map_tiles_update_all_empty_land();
     map_tiles_update_all_meadow();
     map_tiles_update_all_rubble();
@@ -153,12 +156,16 @@ static void prepare_map_for_editing(void)
     // tiles with TERRAIN_BUILDING whose image isn't a native — bridges'
     // image_grid still shows water, so they'd be wiped. Reconstructing first
     // sets map_building_at so natives skips those tiles.
-    map_bridge_recalculate_buildings_from_sprites();
-    map_natives_init_editor();
-    map_routing_update_all();
+    if (!is_resize) {
+        map_bridge_recalculate_buildings_from_sprites();
+        map_natives_init_editor();
+        map_routing_update_all();
 
-    scenario_editor_set_as_saved();
-    scenario_event_copy_set_from_another_file(1, 1);
+        scenario_editor_set_as_saved();
+        scenario_event_copy_set_from_another_file(1, 1);
+    } else {
+        scenario_editor_set_as_unsaved();
+    }
 
     city_view_init();
     game_state_unpause();
@@ -167,9 +174,31 @@ static void prepare_map_for_editing(void)
 void game_file_editor_create_scenario(int size)
 {
     create_blank_map(size);
-    prepare_map_for_editing();
+    prepare_map_for_editing(0);
     scenario_editor_set_custom_message_introduction(0);
     scenario_editor_set_custom_victory_message(0);
+}
+
+void game_file_editor_resize_scenario(int new_size)
+{
+    int old_grid_offsets[13] = { 0 };
+
+    scenario_editor_resize_cache_points(old_grid_offsets);
+
+    scenario_editor_init_size(new_size);
+    scenario_map_init();
+
+    scenario_editor_resize_fix_points(old_grid_offsets);
+
+    map_terrain_clear_outside_map();
+
+    map_image_context_init();
+    map_terrain_init_outside_map();
+    map_property_init_alternate_terrain();
+
+    map_image_init_edges();
+
+    prepare_map_for_editing(1);
 }
 
 int game_file_editor_load_scenario(const char *scenario_file)
@@ -181,7 +210,7 @@ int game_file_editor_load_scenario(const char *scenario_file)
     }
     scenario_map_init();
 
-    prepare_map_for_editing();
+    prepare_map_for_editing(0);
     return 1;
 }
 

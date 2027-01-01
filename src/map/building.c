@@ -17,6 +17,12 @@ static grid_u32 buildings_grid_backup;
 static grid_u8 damage_grid_backup;
 static grid_u32 rubble_info_grid_backup;
 
+// The rubble grid holds the building id in the low bits and,
+// for a destroyed aqueduct, the road/highway that crossed it in the high bits
+#define RUBBLE_ID_MASK 0x00ffffff
+#define RUBBLE_ROAD_BIT 24
+#define RUBBLE_HIGHWAY_SHIFT 8 // TERRAIN_HIGHWAY_* bits 17-20 -> bits 25-28
+
 
 unsigned int map_building_at(int grid_offset)
 {
@@ -58,7 +64,27 @@ int map_building_damage_increase(int grid_offset)
 
 unsigned int map_building_rubble_building_id(int grid_offset)
 {
-    return rubble_info_grid.items[grid_offset];
+    return rubble_info_grid.items[grid_offset] & RUBBLE_ID_MASK;
+}
+
+void map_building_set_rubble_crossing(int grid_offset, int terrain)
+{
+    uint32_t value = rubble_info_grid.items[grid_offset] & RUBBLE_ID_MASK;
+    if (terrain & TERRAIN_ROAD) {
+        value |= 1u << RUBBLE_ROAD_BIT;
+    }
+    value |= (uint32_t) (terrain & TERRAIN_HIGHWAY) << RUBBLE_HIGHWAY_SHIFT;
+    rubble_info_grid.items[grid_offset] = value;
+}
+
+int map_building_rubble_crossing(int grid_offset)
+{
+    uint32_t value = rubble_info_grid.items[grid_offset];
+    int terrain = (value >> RUBBLE_HIGHWAY_SHIFT) & TERRAIN_HIGHWAY;
+    if (value & (1u << RUBBLE_ROAD_BIT)) {
+        terrain |= TERRAIN_ROAD;
+    }
+    return terrain;
 }
 
 void map_building_set_rubble_grid_building_id(int grid_offset, unsigned int building_id, int size)

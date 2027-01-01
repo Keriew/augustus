@@ -97,6 +97,8 @@ unsigned int building_construction_clear_select(int x_start, int y_start, int x_
                 continue;
             } else if (map_terrain_is(grid_offset, TERRAIN_BEACH)) {
                 continue;
+            } else if (map_terrain_is(grid_offset, TERRAIN_HILL)) {
+                continue;
             } else if (map_terrain_is(grid_offset, TERRAIN_AQUEDUCT)) {
                 items_placed++;
             } else if (map_terrain_is(grid_offset, TERRAIN_HIGHWAY)) {
@@ -141,6 +143,9 @@ static unsigned int clear_land_confirmed(int x_start, int y_start, int x_end, in
                 continue;
             }
             if (map_terrain_is(grid_offset, TERRAIN_BEACH)) {
+                continue;
+            }
+            if (map_terrain_is(grid_offset, TERRAIN_HILL)) {
                 continue;
             }
 
@@ -214,6 +219,7 @@ static unsigned int clear_land_confirmed(int x_start, int y_start, int x_end, in
                 map_terrain_remove(grid_offset, TERRAIN_CLEARABLE & ~TERRAIN_HIGHWAY);
                 items_placed++;
                 map_aqueduct_remove(grid_offset);
+                map_building_set(grid_offset, 0); // a highway under the aqueduct stays, without a building
             } else if (map_terrain_is(grid_offset, TERRAIN_WATER)) { // only bridges fall here
                 int figures_on_bridge = map_bridge_has_figures(grid_offset);
                 if (city_figures_total_invading_enemies() > 3) { // 3 is also the amount to determine immigration
