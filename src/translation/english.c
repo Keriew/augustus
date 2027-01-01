@@ -464,6 +464,7 @@ static translation_string all_strings[] = {
     {TR_FIGURE_TYPE_CARAVANSERAI_COLLECTOR, "Caravanserai collector"},
     {TR_BUILDING_CARAVANSERAI_POLICY_TITLE, "Land trade policy"},
     {TR_BUILDING_CARAVANSERAI_NO_POLICY, "No land trade policy."},
+    {TR_BUILDING_CARAVANSERAI_NOT_WORKING, "Caravanserai not operational!"},
     {TR_BUILDING_CARAVANSERAI_POLICY_TEXT, "Select a land trade policy for your city. You can change to another policy at any time."},
     {TR_BUILDING_CARAVANSERAI_POLICY_1_TITLE, "Consilium venditoris terrestris"},
     {TR_BUILDING_CARAVANSERAI_POLICY_1, "Landed seller's policy: Land exports earn 20% more, but land imports are 10% more expensive."},
@@ -486,6 +487,7 @@ static translation_string all_strings[] = {
     {TR_BUILDING_LIGHTHOUSE_NO_TIMBER, "Lightkeepers are struggling to find the timber necessary to keep the flame alight. The ships approaching your shores strain to see the fading beacon."},
     {TR_BUILDING_LIGHTHOUSE_POLICY_TITLE, "Sea trade policy"},
     {TR_BUILDING_LIGHTHOUSE_NO_POLICY, "No sea trade policy."},
+    {TR_BUILDING_LIGHTHOUSE_NOT_WORKING, "Lighthouse not operational!"},
     {TR_BUILDING_LIGHTHOUSE_POLICY_TEXT, "Select a sea trade policy for your city. You can change to another policy at any time."},
     {TR_BUILDING_LIGHTHOUSE_POLICY_1_TITLE, "Consilium venditoris maritimi"},
     {TR_BUILDING_LIGHTHOUSE_POLICY_1, "Maritime seller's policy: Sea exports earn 20% more, but sea imports are 10% more expensive."},
@@ -2503,6 +2505,17 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Shallow water"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Marshland"},
     {TR_PARAMETER_TERRAIN_BEACH, "Beach"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_0, "No one wants to live in this area"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_1, "This area is suitable only to the homeless immigrants"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_2, "This area may be suitable to the poorest housing dwellers"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_3, "This area is decent for low-rank plebeians"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_4, "This area is proper for basic conditions of Roman urban life"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_5, "This area is desirable for elevated plebeians"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_6, "This area is attractive for the richest plebeians"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_7, "This lovely area is the minimum acceptable for patricians"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_8, "This ravishing area is well-regarded by patricians"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_9, "This magnificent area is appreciated by the high-end patricians"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_10, "This truly splendid area is without equal for the wealthiest patricians"},
     {TR_ACTION_TYPE_ADD_DECISION, "Add decision"},
     {TR_PARAMETER_STEM, "Stem"},
     {TR_PARAMETER_OPTION_1, "Option 1"},
@@ -2523,6 +2536,7 @@ static translation_string all_strings[] = {
     {TR_TERRAIN_HILLS, "Hills"},
     {TR_TERRAIN_HILLS_DESC, "Rolling hills, or sand dunes in the desert. Walkers can cross them, although the climb slows them down, but nothing can be built on their slopes."},
     {TR_PARAMETER_TERRAIN_HILLS, "Hills"},
+    {TR_EDITOR_FILE_RESIZE_MAP, "Resize map"}
 };
 
 void translation_english(const translation_string **strings, int *num_strings)

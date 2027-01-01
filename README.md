@@ -2,13 +2,13 @@
 
 [![Github Actions](https://github.com/Keriew/augustus/workflows/Build%20Augustus/badge.svg)](https://github.com/Keriew/Augustus/actions)
 
- **💬 Join the Augustus Community - players, mapmakers, and developers**  
-[![Discord](https://img.shields.io/badge/Discord-TheZakhcolytes-5865F2?logo=discord&logoColor=white)](https://discord.gg/GamerZakh)  
+ **💬 Join the Augustus Community - players, mapmakers, and developers**
+[![Discord](https://img.shields.io/badge/Discord-TheZakhcolytes-5865F2?logo=discord&logoColor=white)](https://discord.gg/GamerZakh)
 kindly hosted by GamerZakh.
 
- **📜 Share Maps, Campaigns and Scenarios**  
-[![AugustusScernarios](https://augustus.josecadete.net/badge/c3-heaven.svg)](https://caesar3.heavengames.com/downloads/lister.php?&category=augustus_scen&start=0&s=dls&o=d)  
-Download Julius and Augustus scenarios, create your own and share with others! 
+ **📜 Share Maps, Campaigns and Scenarios**
+[![AugustusScernarios](https://augustus.josecadete.net/badge/c3-heaven.svg)](https://caesar3.heavengames.com/downloads/lister.php?&category=augustus_scen&start=0&s=dls&o=d)
+Download Julius and Augustus scenarios, create your own and share with others!
 
 | Platform | Latest release | Unstable build |
 |----------|----------------|----------------|
@@ -68,11 +68,11 @@ Augustus changes are explained in detail in the comprehensive manual. Below you 
 
 | Language | Manual |
 |----------|--------|
-|English   |[Download](https://github.com/Keriew/augustus/raw/master/res/manual/augustus_manual_en_4_0.pdf)|
+|English   |[Download](https://github.com/Keriew/augustus/raw/master/res/manual/augustus_manual_en_5.0.pdf)|
 |Chinese   |[Download](https://github.com/Keriew/augustus/raw/master/res/translated_manuals/augustus_manual_chinese_3.0.pdf)|
 |French   |[Download](https://github.com/Keriew/augustus/raw/master/res/translated_manuals/augustus_manual_fr_4_0.pdf)|
 |Polish   |[Download](https://github.com/Keriew/augustus/raw/master/res/translated_manuals/augustus_manual_polish_3.0.pdf)|
-|Russian   |[Download](https://github.com/Keriew/augustus/raw/master/res/translated_manuals/augustus_manual_russian_3.0.pdf)|
+|Russian   |[Download](https://github.com/Keriew/augustus/raw/master/res/translated_manuals/augustus_manual_russian_5.0.pdf)|
 
 ## Bugs
 

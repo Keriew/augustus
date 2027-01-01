@@ -20,9 +20,12 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define XML_TOTAL_ELEMENTS 99
 #define ERROR_MESSAGE_LENGTH 200
+
 
 static struct {
     int success;
@@ -33,6 +36,12 @@ static struct {
     scenario_event_t *current_event;
     scenario_condition_group_t *current_group;
     int variables_count;
+    // text ids change on import: maps the decision_number in the file to the new stem text id
+    struct {
+        int number;
+        int stem_text_id;
+    } *decisions;
+    int decisions_count;
 } data;
 
 static int xml_import_start_scenario_events(void);
@@ -59,7 +68,6 @@ static int xml_import_special_parse_custom_variable(xml_data_attribute_t *attr, 
 static int xml_import_special_parse_formula(xml_data_attribute_t *attr, int *target);
 static int xml_import_special_parse_number(xml_data_attribute_t *attr, int *target);
 static int xml_import_special_parse_city(xml_data_attribute_t *attr, int *target);
-static int xml_import_special_parse_decision(xml_data_attribute_t *attr, int *target);
 static int xml_import_special_parse_text(xml_data_attribute_t *attr, int *target);
 
 static condition_types get_condition_type_from_element_name(const char *name);
@@ -67,6 +75,7 @@ static action_types get_action_type_from_element_name(const char *name);
 
 static int condition_populate_parameters(scenario_condition_t *condition);
 static int action_populate_parameters(scenario_action_t *action);
+static int remember_decision(int number, int stem_text_id);
 
 static const xml_parser_element xml_elements[XML_TOTAL_ELEMENTS] = {
     { "events", xml_import_start_scenario_events },
@@ -465,7 +474,13 @@ static int xml_import_create_action(void)
     }
 
     scenario_action_t *action = scenario_event_action_create(data.current_event, type);
-    return action_populate_parameters(action);
+    if (!action_populate_parameters(action)) {
+        return 0;
+    }
+    if (type == ACTION_TYPE_ADD_DECISION && xml_parser_has_attribute("decision_number")) {
+        return remember_decision(xml_parser_get_attribute_int("decision_number"), action->parameter1);
+    }
+    return 1;
 }
 
 static void xml_import_log_error(const char *msg)
@@ -555,9 +570,8 @@ static int xml_import_special_parse_attribute_with_resolved_type(xml_data_attrib
         case PARAMETER_TYPE_MONUMENT:
             return xml_import_special_parse_type(attr, resolved_type, target);
         case PARAMETER_TYPE_ROUTE_RESOURCE:
-            return xml_import_special_parse_number(attr, target);
         case PARAMETER_TYPE_DECISION:
-            return xml_import_special_parse_decision(attr, target);
+            return xml_import_special_parse_number(attr, target);
         case PARAMETER_TYPE_BUILDING_COUNTING:
             return xml_import_special_parse_building_counting(attr, target);
         case PARAMETER_TYPE_FUTURE_CITY:
@@ -787,32 +801,27 @@ static int xml_import_special_parse_number(xml_data_attribute_t *attr, int *targ
     return 1;
 }
 
-static int xml_import_special_parse_decision(xml_data_attribute_t *attr, int *target)
+static int remember_decision(int number, int stem_text_id)
 {
-    // "decision_number" is the position of the add_decision action in the file.
-    // It is stored as a negative value until all events are read, then resolved to the stem text id.
-    if (xml_parser_has_attribute("decision_number")) {
-        *target = -xml_parser_get_attribute_int("decision_number");
-        return 1;
+    void *decisions = realloc(data.decisions, (data.decisions_count + 1) * sizeof(*data.decisions));
+    if (!decisions) {
+        return 0;
     }
-    // Older files store the stem text id directly
-    return xml_import_special_parse_number(attr, target);
+    data.decisions = decisions;
+    data.decisions[data.decisions_count].number = number;
+    data.decisions[data.decisions_count].stem_text_id = stem_text_id;
+    data.decisions_count++;
+    return 1;
 }
 
-static int find_decision_stem_text_id(int decision_number)
+static int find_decision_stem_text_id(int number)
 {
-    int count = 0;
-    int event_count = scenario_events_get_count();
-    for (int i = 0; i < event_count; i++) {
-        scenario_event_t *event = scenario_event_get(i);
-        for (unsigned int j = 0; j < event->actions.size; j++) {
-            scenario_action_t *action = array_item(event->actions, j);
-            if (action->type == ACTION_TYPE_ADD_DECISION && ++count == decision_number) {
-                return action->parameter1;
-            }
+    for (int i = 0; i < data.decisions_count; i++) {
+        if (data.decisions[i].number == number) {
+            return data.decisions[i].stem_text_id;
         }
     }
-    log_error("Could not find the decision with number", 0, decision_number);
+    log_error("Could not find the decision with number", 0, number);
     return 0;
 }
 
@@ -826,8 +835,8 @@ static void resolve_decision_references(void)
             for (unsigned int k = 0; k < group->conditions.size; k++) {
                 scenario_condition_t *condition = array_item(group->conditions, k);
                 if ((condition->type == CONDITION_TYPE_DECISION_MADE ||
-                    condition->type == CONDITION_TYPE_DECISION_EXPIRED) && condition->parameter1 < 0) {
-                    condition->parameter1 = find_decision_stem_text_id(-condition->parameter1);
+                    condition->type == CONDITION_TYPE_DECISION_EXPIRED) && condition->parameter1) {
+                    condition->parameter1 = find_decision_stem_text_id(condition->parameter1);
                 }
             }
         }
@@ -979,6 +988,9 @@ static int parse_xml(char *buf, int buffer_length)
     if (data.success) {
         resolve_decision_references();
     }
+    free(data.decisions);
+    data.decisions = 0;
+    data.decisions_count = 0;
 
     return data.success;
 }
