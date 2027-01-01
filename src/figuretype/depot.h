@@ -6,5 +6,6 @@
 void figure_depot_cartpusher_action(figure *f);
 
 void figure_depot_recall(figure *f);
+void figure_depot_deliver(figure *f);
 
 #endif // FIGURETYPE_DEPOT_H

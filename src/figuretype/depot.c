@@ -454,3 +454,21 @@ void figure_depot_recall(figure *f)
 {
     f->action_state = FIGURE_ACTION_244_DEPOT_CART_PUSHER_CANCEL_ORDER;
 }
+
+void figure_depot_deliver(figure *f)
+{
+    // do not interrupt a fight or revive a corpse
+    if (f->action_state == FIGURE_ACTION_149_CORPSE || f->action_state == FIGURE_ACTION_150_ATTACK) {
+        return;
+    }
+    building *depot = building_get(f->building_id);
+    if (f->loads_sold_or_carrying > 0 && f->resource_id != RESOURCE_NONE) {
+        unsigned int dst_id = depot->data.depot.current_order.dst_storage_id;
+        if (is_storage_valid(building_get(dst_id), f->resource_id)) {
+            set_destination(f, dst_id, FIGURE_ACTION_241_DEPOT_CART_PUSHER_HEADING_TO_DESTINATION);
+            return;
+        }
+    }
+    // empty carts go home, loaded carts without a valid destination go back to the source
+    f->action_state = FIGURE_ACTION_244_DEPOT_CART_PUSHER_CANCEL_ORDER;
+}
