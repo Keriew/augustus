@@ -16,7 +16,6 @@
 #include "figure/visited_buildings.h"
 #include "map/figure.h"
 #include "map/grid.h"
-#include "map/terrain.h"
 #include "figure.h"
 
 #define FIGURE_ARRAY_SIZE_STEP 1000
@@ -289,10 +288,11 @@ int figure_enemy_class(const figure *f)
     }
 }
 
-// Figures on bridges are flagged as ghosts only to be drawn elevated: they are not really hidden
+// Figures on and just past bridges are flagged as ghosts only to be drawn elevated: they are not really hidden.
+// Wall figures also have a height, but stay hidden
 int figure_is_hidden(const figure *f)
 {
-    return f->is_ghost && !(f->height_adjusted_ticks && map_terrain_is(f->grid_offset, TERRAIN_WATER));
+    return f->is_ghost && !(f->height_adjusted_ticks && f->terrain_usage != TERRAIN_USAGE_WALLS);
 }
 
 int figure_is_legion(const figure *f)
