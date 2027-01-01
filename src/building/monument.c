@@ -503,7 +503,7 @@ int building_monument_get_monument(int x, int y, int resource, int road_network_
             if ((needed - building_monument_resource_in_delivery(b, resource)) <= 0) {
                 continue;
             }
-            if (!map_has_road_access(b->x, b->y, b->size, 0) ||
+            if (!map_has_road_access_monument_construction(b->x, b->y, b->size) ||
                 b->distance_from_entry <= 0 || b->road_network_id != road_network_id) {
                 continue;
             }
