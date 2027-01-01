@@ -53,6 +53,8 @@ static void advance_tick(figure *f)
         default:
             break;
     }
+    f->height_history[f->height_history_index] = f->current_height;
+    f->height_history_index = (f->height_history_index + 1) % 15;
     if (f->height_adjusted_ticks) {
         f->height_adjusted_ticks--;
         if (f->height_adjusted_ticks > 0) {

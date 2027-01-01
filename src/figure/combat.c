@@ -327,7 +327,7 @@ int figure_combat_get_missile_target_for_soldier(figure *shooter, int max_distan
     formation *l = formation_get(shooter->formation_id);
     for (unsigned int i = 1; i < figure_count(); i++) {
         figure *f = figure_get(i);
-        if (figure_is_dead(f) || f->is_ghost) {
+        if (figure_is_dead(f) || figure_is_hidden(f)) {
             // Do not allow to target dead and enemies located outside of the map
             continue;
         }

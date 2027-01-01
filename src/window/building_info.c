@@ -484,7 +484,7 @@ static void init(int grid_offset)
             figure *f = figure_get(figure_id);
             if (f->state != FIGURE_STATE_DEAD &&
                 f->action_state != FIGURE_ACTION_149_CORPSE &&
-                !f->is_ghost) {
+                !figure_is_hidden(f)) {
                 switch (f->type) {
                     case FIGURE_NONE:
                     case FIGURE_EXPLOSION:
