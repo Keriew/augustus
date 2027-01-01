@@ -44,6 +44,35 @@ static const int TOWER_SENTRY_FIRING_OFFSETS[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
+// Finds the nearest target in line of fire, and the tower tile to shoot it from. The ballista is drawn on the tower
+// tile at the top of the screen, and from there its own wall can block the shot depending on the map rotation.
+static int ballista_find_target(figure *f, const building *b, map_point *from, map_point *tile)
+{
+    map_point_store_result(f->x, f->y, from);
+    if (!config_get(CONFIG_GP_CH_BALLISTA_ANY_TILE)) {
+        return figure_combat_get_missile_target_for_soldier(f, BALLISTA_RANGE, tile);
+    }
+    int best_id = 0;
+    int best_distance = 0;
+    for (int y = b->y; y < b->y + b->size; y++) {
+        for (int x = b->x; x < b->x + b->size; x++) {
+            map_point target;
+            int id = figure_combat_get_missile_target_for_soldier_at(f, x, y, BALLISTA_RANGE, &target);
+            if (!id) {
+                continue;
+            }
+            int distance = calc_maximum_distance(x, y, target.x, target.y);
+            if (!best_id || distance < best_distance) {
+                best_id = id;
+                best_distance = distance;
+                map_point_store_result(x, y, from);
+                *tile = target;
+            }
+        }
+    }
+    return best_id;
+}
+
 void figure_ballista_action(figure *f)
 {
     building *b = building_get(f->building_id);
@@ -77,8 +106,8 @@ void figure_ballista_action(figure *f)
             f->wait_ticks++;
             if (f->wait_ticks > 20) {
                 f->wait_ticks = 0;
-                map_point tile;
-                if (figure_combat_get_missile_target_for_soldier(f, BALLISTA_RANGE, &tile)) {
+                map_point tile, from;
+                if (ballista_find_target(f, b, &from, &tile)) {
                     f->action_state = FIGURE_ACTION_181_BALLISTA_FIRING;
                     f->wait_ticks_missile = figure_properties_for_type(f->type)->missile_delay;
                 }
@@ -87,12 +116,12 @@ void figure_ballista_action(figure *f)
         case FIGURE_ACTION_181_BALLISTA_FIRING:
             f->wait_ticks_missile++;
             if (f->wait_ticks_missile > figure_properties_for_type(f->type)->missile_delay) {
-                map_point tile;
-                if (figure_combat_get_missile_target_for_soldier(f, BALLISTA_RANGE, &tile)) {
+                map_point tile, from;
+                if (ballista_find_target(f, b, &from, &tile)) {
                     f->direction = calc_missile_shooter_direction(f->x, f->y, tile.x, tile.y);
                     f->wait_ticks_missile = 0;
                     int figure_id = f->id;
-                    figure_create_missile(figure_id, f->x, f->y, tile.x, tile.y, FIGURE_BOLT);
+                    figure_create_missile(figure_id, from.x, from.y, tile.x, tile.y, FIGURE_BOLT);
                     figure_get(figure_id);
                     sound_effect_play(SOUND_EFFECT_BALLISTA_SHOOT);
                 } else {

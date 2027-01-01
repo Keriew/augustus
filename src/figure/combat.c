@@ -319,9 +319,11 @@ static int is_valid_missile_target(figure *f, formation *l)
 
 int figure_combat_get_missile_target_for_soldier(figure *shooter, int max_distance, map_point *tile)
 {
-    int x = shooter->x;
-    int y = shooter->y;
+    return figure_combat_get_missile_target_for_soldier_at(shooter, shooter->x, shooter->y, max_distance, tile);
+}
 
+int figure_combat_get_missile_target_for_soldier_at(figure *shooter, int x, int y, int max_distance, map_point *tile)
+{
     int min_distance = max_distance;
     figure *min_figure = 0;
     formation *l = formation_get(shooter->formation_id);

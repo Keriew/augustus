@@ -62,6 +62,7 @@ static const char *ini_keys[] = {
     [CONFIG_GP_CH_GRANARIES_GET_DOUBLE] = "gameplay_change_granaries_get_double",
     [CONFIG_GP_CH_ALLOW_EXPORTING_FROM_GRANARIES] = "gameplay_change_allow_exporting_from_granaries",
     [CONFIG_GP_CH_TOWER_SENTRIES_GO_OFFROAD] = "gameplay_change_tower_sentries_go_offroad",
+    [CONFIG_GP_CH_BALLISTA_ANY_TILE] = "gameplay_change_ballista_any_tile",
     [CONFIG_GP_CH_FARMS_DELIVER_CLOSE] = "gameplay_change_farms_deliver_close",
     [CONFIG_GP_CH_DELIVER_ONLY_TO_ACCEPTING_GRANARIES] = "gameplay_change_only_deliver_to_accepting_granaries",
     [CONFIG_GP_CH_ALL_HOUSES_MERGE] = "gameplay_change_all_houses_merge",
