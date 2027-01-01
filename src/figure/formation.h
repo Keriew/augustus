@@ -3,11 +3,14 @@
 
 #include "core/buffer.h"
 #include "figure/type.h"
+#include "game/time.h"
 
 #define MAX_LEGIONS 6
 #define MAX_FORMATION_FIGURES 16
 
 #define NATIVE_FORMATION 0
+
+#define CHARGE_BONUS_DURATION (2 * GAME_TIME_DAYS_PER_MONTH) // formation counters are decreased twice a day, see formation_update_all //16 days
 
 enum {
     LEGION_RECRUIT_NONE = 0,
@@ -104,7 +107,7 @@ typedef struct {
     int started_moving_from_grid_offset;
     int halted_at_grid_offset;
     int traveled_tiles;
-    int halted_for_months;
+    int charge_time_left;
 
 
     /* Legion-related */

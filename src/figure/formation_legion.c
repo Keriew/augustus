@@ -132,6 +132,9 @@ void formation_legion_move_to(formation *m, const map_tile *tile)
     m->standard_y = tile->y;
     m->is_at_fort = 0;
     m->target_formation_id = 0;
+    // count the tiles for the charge bonus from scratch, an active bonus keeps running
+    m->is_moving = 0;
+    m->traveled_tiles = 0;
 
     int figure_id = map_figure_at(tile->grid_offset);
     while (figure_id) {

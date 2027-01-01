@@ -1,5 +1,6 @@
 #include "figure.h"
 
+#include "assets/assets.h"
 #include "city/view.h"
 #include "figure/formation.h"
 #include "figure/image.h"
@@ -115,6 +116,29 @@ static void draw_hippodrome_horse(const figure *f, int x, int y, color_t color_m
     draw_figure_with_cart(f, x, y, color_mask, scale);
 }
 
+static void draw_charge_bonus_icon(const formation *m, int x, int y, float scale)
+{
+    if (m->is_charging && (m->figure_type == FIGURE_FORT_MOUNTED || m->figure_type == FIGURE_FORT_INFANTRY)) {
+        int image_id = assets_get_image_id("UI", "Happy God Icon");
+        const image *flag_icon = image_get(m->legion_flag_id);
+        const image *img = image_get(image_id);
+        int icon_x = x + (flag_icon->original.width - img->original.width) / 2;
+        int icon_y = y - img->original.height;
+        image_draw(image_id, icon_x, icon_y, COLOR_MASK_NONE, scale);
+
+        // temporary: remaining days of the bonus
+        int days_left = (m->charge_time_left + 1) / 2; // the counter goes down twice a day //see formation_update_all
+        const font_definition *font = font_definition_for(FONT_SMALL_PLAIN);
+        // the measured width includes a trailing space and letter spacing
+        int text_width = text_get_number_width(days_left, 0, 0, FONT_SMALL_PLAIN)
+            - font->space_width - font->letter_spacing;
+        text_draw_number_scaled(days_left, 0, 0,
+            icon_x + (img->original.width - text_width) / 2 + 15,
+            icon_y + (img->original.height - font->line_height) / 2,
+            FONT_SMALL_PLAIN, COLOR_FONT_RED, scale);
+    }
+}
+
 static void draw_fort_standard(const figure *f, int x, int y, float scale)
 {
     if (!formation_get(f->formation_id)->in_distant_battle) {
@@ -126,6 +150,7 @@ static void draw_fort_standard(const figure *f, int x, int y, float scale)
         // top icon
         int icon_image_id = formation_get(f->formation_id)->legion_flag_id;
         image_draw(icon_image_id, x, y - image_get(icon_image_id)->height - flag_height, COLOR_MASK_NONE, scale);
+        draw_charge_bonus_icon(formation_get(f->formation_id), x, y - image_get(icon_image_id)->height - flag_height, scale);
     }
 }
 
