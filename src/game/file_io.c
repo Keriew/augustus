@@ -1824,14 +1824,7 @@ static unsigned int savegame_get_building_id(int grid_offset)
 
 static building *savegame_building(unsigned int id)
 {
-    static building b;
-    // Old savegame versions had a bug where the caravanserai's building save data size was one byte too small, so all
-    // buildings saved after the caravanserai need to have their offset pushed back by 1
-    int offset = minimap_data.version <= SAVE_GAME_LAST_CARAVANSERAI_WRONG_OFFSET && minimap_data.caravanserai_id &&
-        id > minimap_data.caravanserai_id ? -1 : 0;
-    building_get_from_buffer(savegame_data.state.buildings, id, &b,
-        minimap_data.version > SAVE_GAME_LAST_STATIC_VERSION, minimap_data.version, offset);
-    return &b;
+    return building_get_preview(id);
 }
 
 static void get_saved_game_origin(saved_game_info *info, const savegame_state *state)
@@ -1912,9 +1905,11 @@ static savegame_load_status savegame_read_file_info(saved_game_info *info, saveg
     minimap_data.functions.offset.terrain = savegame_terrain_at;
     minimap_data.functions.offset.tile_size = savegame_tile_size_at;
 
+    building_load_preview_from_buffer(state->buildings, version);
     city_view_set_custom_lookup(grid_start, minimap_data.city_width, minimap_data.city_height, grid_border_size);
     widget_minimap_update(&minimap_data.functions);
     city_view_restore_lookup();
+    building_free_preview();
 
     clear_savegame_pieces();
 

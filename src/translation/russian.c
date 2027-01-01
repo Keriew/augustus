@@ -419,6 +419,7 @@ static translation_string all_strings[] = {
     {TR_FIGURE_TYPE_CARAVANSERAI_COLLECTOR, "Сборщик"},
     {TR_BUILDING_CARAVANSERAI_POLICY_TITLE, "Торговая политика"},
     {TR_BUILDING_CARAVANSERAI_NO_POLICY, "Не выбрана политика наземной торговли"},
+    {TR_BUILDING_CARAVANSERAI_NOT_WORKING, "Караван-сарай не работает!"},
     {TR_BUILDING_CARAVANSERAI_POLICY_TEXT, "Выберите торговую политику в вашем городе."},
     {TR_BUILDING_CARAVANSERAI_POLICY_1_TITLE, "Соглашение по продаже"},
     {TR_BUILDING_CARAVANSERAI_POLICY_1, "Вы продаете товары на 20% дороже, но и покупаете на 10% дороже."},
@@ -440,7 +441,8 @@ static translation_string all_strings[] = {
     {TR_BUILDING_LIGHTHOUSE_BONUS_DESC, "Свет на вершине этой великой башни безопасно направляет корабли в ваш город из самых дальних уголков мира. Рыбацкие лодки движутся на 10% быстрее, а морские штормы длятся вдвое короче."},
     {TR_BUILDING_LIGHTHOUSE_NO_TIMBER, "Остатки древесины на исходе, и хранители маяка изо всех сил пытаются найти топливо, чтобы не погас огонь. Кораблям, приближающимся к твоим берегам, все труднее разглядеть угасающий свет маяка."},
     {TR_BUILDING_LIGHTHOUSE_POLICY_TITLE, "Морская торговая политика"},
-    {TR_BUILDING_LIGHTHOUSE_NO_POLICY, "Не выбрана"},
+    {TR_BUILDING_LIGHTHOUSE_NO_POLICY, "Не выбрана политика морской торговли"},
+    {TR_BUILDING_LIGHTHOUSE_NOT_WORKING, "Маяк не работает!"},
     {TR_BUILDING_LIGHTHOUSE_POLICY_TEXT, "Выберите морскую торговую политику в вашем городе."},
     {TR_BUILDING_LIGHTHOUSE_POLICY_1_TITLE, "Соглашение по продаже"},
     {TR_BUILDING_LIGHTHOUSE_POLICY_1, "Вы продаете товары кораблям на 20% дороже, но и покупаете от них на 10% дороже."},
@@ -2415,6 +2417,17 @@ static translation_string all_strings[] = {
     {TR_PARAMETER_TERRAIN_SHALLOW_WATER, "Мелководье"},
     {TR_PARAMETER_TERRAIN_MARSHLAND, "Болото"},
     {TR_PARAMETER_TERRAIN_BEACH, "Пляж"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_0, "Никто не хочет жить в этом районе"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_1, "Этот район годится лишь для бездомных переселенцев"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_2, "Этот район может подойти обитателям беднейших жилищ"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_3, "Этот район сносен для небогатых плебеев"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_4, "Этот район отвечает основным условиям римской городской жизни"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_5, "Этот район привлекает зажиточных плебеев"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_6, "Этот район по нраву самым богатым плебеям"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_7, "В этом милом районе патриции еще согласны жить"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_8, "Этот прелестный район высоко ценится патрициями"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_9, "Этот великолепный район по душе знатнейшим патрициям"},
+    {TR_TOOLTIP_OVERLAY_DESIRABILITY_10, "Этот поистине роскошный район не имеет равных для богатейших патрициев"},
     {TR_ACTION_TYPE_ADD_DECISION, "Добавить решение"},
     {TR_PARAMETER_STEM, "Описание"},
     {TR_PARAMETER_OPTION_1, "Вариант 1"},
@@ -2431,6 +2444,11 @@ static translation_string all_strings[] = {
     {TR_CITY_MESSAGE_TITLE_NEW_DECISION, "Императорское решение"},
     {TR_CITY_MESSAGE_TEXT_NEW_DECISION, "Поступило новое решение! Теперь вам предстоит как можно скорее сделать выбор. Все решения можно найти у императорского советника вместе с запросами."},
     {TR_CITY_MESSAGE_TEXT_TIME_LEFT, "на решение"},
+    {TR_EDITOR_TOOL_HILLS, "Холмы"}, //Название в боковом меню редактора карт
+    {TR_TERRAIN_HILLS, "Холмы"}, //Название в игре
+    {TR_TERRAIN_HILLS_DESC, "Холмы или песчаные дюны в пустыне. Пешеходы могут ходить но ним, но это замедляет их движение. Строительство на склонах холмов невозможно."},
+    {TR_PARAMETER_TERRAIN_HILLS, "Холмы"}, //название параметра для событий
+    {TR_EDITOR_FILE_RESIZE_MAP, "Изменить размер карты"},
 };
 
 void translation_russian(const translation_string **strings, int *num_strings)

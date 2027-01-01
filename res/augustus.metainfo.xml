@@ -34,6 +34,9 @@
 		</screenshot>
 	</screenshots>
 	<releases>
+        <release version="5.0.0" date="2026-12-31">
+			<url>https://github.com/Keriew/augustus/releases/tag/v5.0.0</url>
+		</release>
 		<release version="4.0.0" date="2023-12-28">
 			<url>https://github.com/Keriew/augustus/releases/tag/v4.0.0</url>
 		</release>
