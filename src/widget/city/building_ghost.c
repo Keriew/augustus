@@ -133,6 +133,9 @@ static struct {
     .scale = SCALE_NONE
 };
 
+// Tiles already handled while drawing the hippodrome desirability range
+static grid_u8 hippodrome_range_tiles;
+
 static inline int view_offset_x(int index)
 {
     return X_VIEW_OFFSET(data.offsets[0][index].x, data.offsets[0][index].y);
@@ -1139,6 +1142,68 @@ static void draw_fort(const map_tile *tile, int x, int y)
     }
 }
 
+static void draw_hippodrome_bonus_tile(int x, int y, int grid_offset)
+{
+    if (!hippodrome_range_tiles.items[grid_offset]) {
+        hippodrome_range_tiles.items[grid_offset] = 1;
+        draw_bonus_range(x, y, grid_offset);
+    }
+}
+
+static void draw_hippodrome_malus_tile(int x, int y, int grid_offset)
+{
+    if (!hippodrome_range_tiles.items[grid_offset]) {
+        hippodrome_range_tiles.items[grid_offset] = 1;
+        draw_malus_range(x, y, grid_offset);
+    }
+}
+
+// Draws the combined range of all three parts, so that every tile is drawn only once
+static void draw_hippodrome_desirability(const map_tile *tile)
+{
+    const model_building *model = model_get_building(BUILDING_HIPPODROME);
+    int value = model->desirability_value;
+    int total_range = model->desirability_range;
+    if (value == 0 || total_range == 0) {
+        return;
+    }
+    int malus_range = 0;
+    while (value < 0 && malus_range < total_range) {
+        value += model->desirability_step_size;
+        malus_range++;
+    }
+    int size = building_properties_for_type(BUILDING_HIPPODROME)->size;
+    int orientation_index = city_view_orientation() / 2;
+    building_rotation_force_two_orientations();
+    int part_offsets[3] = {
+        tile->grid_offset,
+        tile->grid_offset + building_rotation_get_delta_with_rotation(5),
+        tile->grid_offset + building_rotation_get_delta_with_rotation(10)
+    };
+
+    // Exclude the tiles covered by the hippodrome itself
+    map_grid_clear_u8(hippodrome_range_tiles.items);
+    for (int part = 0; part < 3; part++) {
+        for (int i = 0; i < size * size; i++) {
+            int grid_offset = part_offsets[part] + tile_grid_offset(orientation_index, i);
+            if (map_grid_is_valid_offset(grid_offset)) {
+                hippodrome_range_tiles.items[grid_offset] = 1;
+            }
+        }
+    }
+    // The inner negative zone goes first, as it takes priority over the positive one
+    if (malus_range > 0) {
+        for (int part = 0; part < 3; part++) {
+            city_view_foreach_tile_in_range(part_offsets[part], size, malus_range, draw_hippodrome_malus_tile);
+        }
+    }
+    if (total_range > malus_range) {
+        for (int part = 0; part < 3; part++) {
+            city_view_foreach_tile_in_range(part_offsets[part], size, total_range, draw_hippodrome_bonus_tile);
+        }
+    }
+}
+
 static void draw_hippodrome(const map_tile *tile, int x, int y)
 {
     int blocked = 0;
@@ -1573,18 +1638,6 @@ static void create_tile_offsets(void)
             row++;
         }
     }
-}
-
-void draw_hippodrome_desirability(const map_tile *tile)
-{
-    int size = building_properties_for_type(BUILDING_HIPPODROME)->size;
-    building_rotation_force_two_orientations();
-    int grid_offset1 = tile->grid_offset;
-    int grid_offset3 = grid_offset1 + building_rotation_get_delta_with_rotation(10);
-    map_tile tile_part3 = *tile;
-    tile_part3.grid_offset = grid_offset3;
-    draw_desirability_range(tile, BUILDING_HIPPODROME, size);
-    draw_desirability_range(&tile_part3, BUILDING_HIPPODROME, size);
 }
 
 const city_overlay *city_building_ghost_get_overlay(void)
