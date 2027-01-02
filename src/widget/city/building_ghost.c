@@ -133,6 +133,9 @@ static struct {
     .scale = SCALE_NONE
 };
 
+// Tiles already handled while drawing the hippodrome desirability range
+static grid_u8 hippodrome_range_tiles;
+
 static inline int view_offset_x(int index)
 {
     return X_VIEW_OFFSET(data.offsets[0][index].x, data.offsets[0][index].y);
@@ -499,6 +502,37 @@ static void draw_desirability_range(const map_tile *tile, building_type type, in
     }
 }
 
+static void draw_draggable_reservoir_desirability_range(const map_tile *tile)
+{
+    building_type type = BUILDING_DRAGGABLE_RESERVOIR;
+    const building_properties *props = building_properties_for_type(type);
+    if (!(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) &&
+        !(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range)) {
+        return;
+    }
+    map_tile shifted_tile = *tile;
+    int orientation_index = city_view_orientation() / 2;
+    shifted_tile.grid_offset += RESERVOIR_GRID_OFFSETS[orientation_index];
+    draw_desirability_range(&shifted_tile, type, 3);
+}
+
+static void draw_warehouse_desirability_range(const map_tile *tile)
+{
+    building_type type = BUILDING_WAREHOUSE;
+    const building_properties *props = building_properties_for_type(type);
+    if (!(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) &&
+        !(config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range)) {
+        return;
+    }
+    int building_orientation = building_rotation_get_building_orientation(building_rotation_get_rotation());
+    int loading_tile = building_rotation_get_corner(building_orientation);
+    int orientation_map = city_view_orientation() / 2;
+
+    map_tile loading_area = *tile;
+    loading_area.grid_offset += tile_grid_offset(orientation_map, loading_tile);
+    draw_desirability_range(&loading_area, type, props->size);
+}
+
 static void draw_default(const map_tile *tile, int x_view, int y_view, building_type type)
 {
     const building_properties *props = building_properties_for_type(type);
@@ -647,12 +681,12 @@ static void draw_second_reservoir_range(int x, int y, int grid_offset)
             return;
         }
     }
-    color_t color_mask = data.reservoir_range.blocked ? COLOR_MASK_GRAY : COLOR_MASK_SOFT_WHITE;
+    color_t color_mask = data.reservoir_range.blocked ? COLOR_MASK_GRAY : COLOR_MASK_RESERVOIR_RANGE;
     if (!map_terrain_is(grid_offset, TERRAIN_RESERVOIR_RANGE) ||
         map_terrain_is(grid_offset, TERRAIN_WATER | TERRAIN_ROCK | TERRAIN_ELEVATION | TERRAIN_ACCESS_RAMP) ||
         (map_property_is_plaza_earthquake_or_overgrown_garden(grid_offset) &&
-        map_terrain_is(grid_offset, TERRAIN_ROAD | TERRAIN_GARDEN))) {
-        image_draw(assets_lookup_image_id(ASSET_UI_RESERVOIR_RANGE), x, y, color_mask, data.scale);
+            map_terrain_is(grid_offset, TERRAIN_ROAD | TERRAIN_GARDEN))) {
+        image_draw(image_group(GROUP_TERRAIN_FLAT_TILE), x, y, color_mask, data.scale);
     }
 }
 
@@ -779,6 +813,7 @@ static void draw_draggable_reservoir(const map_tile *tile, int x, int y)
         city_view_foreach_tile_in_range(tile->grid_offset + RESERVOIR_GRID_OFFSETS[orientation_index], 3,
             map_water_supply_reservoir_radius(), draw_second_reservoir_range);
     }
+    draw_draggable_reservoir_desirability_range(tile);
     draw_single_reservoir(tile->grid_offset, x, y, color, has_water, drawing_two_reservoirs);
     if (!drawing_two_reservoirs) {
         draw_building_tiles(x, y, 9, blocked_tiles);
@@ -1104,6 +1139,68 @@ static void draw_fort(const map_tile *tile, int x, int y)
         draw_building_tiles(x_ground, y_ground, num_tiles_ground, blocked_tiles_ground);
         draw_building(image_id, x, y, color_mask);
         draw_building_tiles(x, y, num_tiles_fort, blocked_tiles_fort);
+    }
+}
+
+static void draw_hippodrome_bonus_tile(int x, int y, int grid_offset)
+{
+    if (!hippodrome_range_tiles.items[grid_offset]) {
+        hippodrome_range_tiles.items[grid_offset] = 1;
+        draw_bonus_range(x, y, grid_offset);
+    }
+}
+
+static void draw_hippodrome_malus_tile(int x, int y, int grid_offset)
+{
+    if (!hippodrome_range_tiles.items[grid_offset]) {
+        hippodrome_range_tiles.items[grid_offset] = 1;
+        draw_malus_range(x, y, grid_offset);
+    }
+}
+
+// Draws the combined range of all three parts, so that every tile is drawn only once
+static void draw_hippodrome_desirability(const map_tile *tile)
+{
+    const model_building *model = model_get_building(BUILDING_HIPPODROME);
+    int value = model->desirability_value;
+    int total_range = model->desirability_range;
+    if (value == 0 || total_range == 0) {
+        return;
+    }
+    int malus_range = 0;
+    while (value < 0 && malus_range < total_range) {
+        value += model->desirability_step_size;
+        malus_range++;
+    }
+    int size = building_properties_for_type(BUILDING_HIPPODROME)->size;
+    int orientation_index = city_view_orientation() / 2;
+    building_rotation_force_two_orientations();
+    int part_offsets[3] = {
+        tile->grid_offset,
+        tile->grid_offset + building_rotation_get_delta_with_rotation(5),
+        tile->grid_offset + building_rotation_get_delta_with_rotation(10)
+    };
+
+    // Exclude the tiles covered by the hippodrome itself
+    map_grid_clear_u8(hippodrome_range_tiles.items);
+    for (int part = 0; part < 3; part++) {
+        for (int i = 0; i < size * size; i++) {
+            int grid_offset = part_offsets[part] + tile_grid_offset(orientation_index, i);
+            if (map_grid_is_valid_offset(grid_offset)) {
+                hippodrome_range_tiles.items[grid_offset] = 1;
+            }
+        }
+    }
+    // The inner negative zone goes first, as it takes priority over the positive one
+    if (malus_range > 0) {
+        for (int part = 0; part < 3; part++) {
+            city_view_foreach_tile_in_range(part_offsets[part], size, malus_range, draw_hippodrome_malus_tile);
+        }
+    }
+    if (total_range > malus_range) {
+        for (int part = 0; part < 3; part++) {
+            city_view_foreach_tile_in_range(part_offsets[part], size, total_range, draw_hippodrome_bonus_tile);
+        }
     }
 }
 
@@ -1543,18 +1640,6 @@ static void create_tile_offsets(void)
     }
 }
 
-void draw_hippodrome_desirability(const map_tile *tile)
-{
-    int size = building_properties_for_type(BUILDING_HIPPODROME)->size;
-    building_rotation_force_two_orientations();
-    int grid_offset1 = tile->grid_offset;
-    int grid_offset3 = grid_offset1 + building_rotation_get_delta_with_rotation(10);
-    map_tile tile_part3 = *tile;
-    tile_part3.grid_offset = grid_offset3;
-    draw_desirability_range(tile, BUILDING_HIPPODROME, size);
-    draw_desirability_range(&tile_part3, BUILDING_HIPPODROME, size);
-}
-
 const city_overlay *city_building_ghost_get_overlay(void)
 {
     building_type type = building_construction_type();
@@ -1597,36 +1682,15 @@ void city_building_ghost_draw(const map_tile *tile)
     city_view_get_selected_tile_pixels(&x, &y);
 
     const building_properties *props = building_properties_for_type(type);
-    if ((config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) ||
-        (config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range)) {
-        int building_size = (type == BUILDING_DRAGGABLE_RESERVOIR || type == BUILDING_WAREHOUSE) ? 3 : props->size;
-
+    if (type == BUILDING_WAREHOUSE) {
+        draw_warehouse_desirability_range(tile);
+    } else if (type != BUILDING_DRAGGABLE_RESERVOIR &&
+        ((config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE_ALL) && type <= BUILDING_TYPE_MAX) ||
+        (config_get(CONFIG_UI_SHOW_DESIRABILITY_RANGE) && props->draw_desirability_range))) {
         if (type == BUILDING_HIPPODROME) {
             draw_hippodrome_desirability(tile);
-        } else if (type == BUILDING_DRAGGABLE_RESERVOIR) {
-            map_tile shifted_tile = *tile;
-            switch (city_view_orientation()) {
-                case DIR_0_TOP:
-                    shifted_tile.x -= 1;
-                    shifted_tile.y -= 1;
-                    break;
-                case DIR_2_RIGHT:
-                    shifted_tile.x += 1;
-                    shifted_tile.y -= 1;
-                    break;
-                case DIR_4_BOTTOM:
-                    shifted_tile.x += 1;
-                    shifted_tile.y += 1;
-                    break;
-                case DIR_6_LEFT:
-                    shifted_tile.x -= 1;
-                    shifted_tile.y += 1;
-                    break;
-            }
-            shifted_tile.grid_offset = map_grid_offset(shifted_tile.x, shifted_tile.y);
-            draw_desirability_range(&shifted_tile, type, building_size);
         } else {
-            draw_desirability_range(tile, type, building_size);
+            draw_desirability_range(tile, type, props->size);
         }
     }
 
