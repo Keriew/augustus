@@ -305,6 +305,10 @@ int formation_update_movement_state(formation *m)
         m->traveled_tiles = map_grid_chess_distance(m->started_moving_from_grid_offset, current_offset);
         m->halted_at_grid_offset = current_offset;
         m->is_moving = 0;
+        // the fifth tile may be reached only on arrival
+        if (m->traveled_tiles >= 5) {
+            m->charge_time_left = CHARGE_BONUS_DURATION;
+        }
         return 0;
     }
 
@@ -314,20 +318,18 @@ int formation_update_movement_state(formation *m)
 
 int formation_update_charge_state(formation *m)
 {
-    int is_charging = 0;
-
-    if (m->is_moving) {
-        is_charging = (m->traveled_tiles >= 5);
-    } else if (m->is_halted && m->traveled_tiles >= 5) {
-        if (m->halted_for_months >= 2) {
-            is_charging = (m->recent_fight >= 4);
-        } else {
-            is_charging = 1;
-        }
+    if (m->is_at_fort) {
+        // going back to the fort is not a charge
+        m->is_moving = 0;
+        m->traveled_tiles = 0;
+        m->charge_time_left = 0;
+    } else if (m->is_moving && m->traveled_tiles >= 5) {
+        // the countdown starts once the formation stops moving
+        m->charge_time_left = CHARGE_BONUS_DURATION;
     }
 
-    m->is_charging = is_charging;
-    return is_charging;
+    m->is_charging = m->charge_time_left > 0;
+    return m->is_charging;
 }
 
 void formation_update_movement_all_states(formation *m)
@@ -636,9 +638,8 @@ void formation_decrease_monthly_counters(formation *m)
     if (m->recent_fight) {
         m->recent_fight--;
     }
-    // this one increases
-    if (m->is_halted) {
-        m->halted_for_months++;
+    if (m->charge_time_left) {
+        m->charge_time_left--;
     }
 }
 
