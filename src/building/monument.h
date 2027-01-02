@@ -32,6 +32,7 @@ int building_monument_access_point(building *b, map_point *dst);
 int building_monument_add_module(building *b, int module_type);
 int building_monument_deliver_resource(building *b, int resource);
 int building_monument_get_monument(int x, int y, int resource, int road_network_id, map_point *dst);
+int building_monument_get_monument_for_architect_guild(const building *guild, map_point *dst);
 int building_monument_has_unfinished_monuments(void);
 void building_monument_set_phase(building *b, int phase);
 int building_monument_is_monument(const building *b);

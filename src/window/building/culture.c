@@ -872,32 +872,92 @@ void window_building_draw_work_camp(building_info_context *c)
 {
     window_building_play_sound(c, "wavs/tower4.wav");
     outer_panel_draw(c->x_offset, c->y_offset, c->width_blocks, c->height_blocks);
-    inner_panel_draw(c->x_offset + 16, c->y_offset + 136, c->width_blocks - 2, 4);
-    window_building_draw_employment(c, 140);
-    window_building_draw_risks(c, c->x_offset + c->width_blocks * BLOCK_SIZE - 76, c->y_offset + 144);
+    inner_panel_draw(c->x_offset + 16, c->y_offset + 116, c->width_blocks - 2, 6);
+    window_building_draw_employment(c, 120);
+    window_building_draw_risks(c, c->x_offset + c->width_blocks * BLOCK_SIZE - 76, c->y_offset + 124);
     text_draw_centered(translation_for(TR_BUILDING_WORK_CAMP),
         c->x_offset, c->y_offset + 12, BLOCK_SIZE * c->width_blocks, FONT_LARGE_BLACK, 0);
     if (!c->has_road_access) {
-        window_building_draw_description_at(c, 76, 69, 25);
-    } else
-        text_draw_multiline(translation_for(TR_BUILDING_WORK_CAMP_DESC),
-            c->x_offset + 32, c->y_offset + 76, BLOCK_SIZE * (c->width_blocks - 4), 0, FONT_NORMAL_BLACK, 0);
+        window_building_draw_description(c, 69, 25);
+        return;
+    }
+    text_draw_multiline(translation_for(TR_BUILDING_WORK_CAMP_DESC),
+        c->x_offset + 32, c->y_offset + 56, BLOCK_SIZE * (c->width_blocks - 4), 0, FONT_NORMAL_BLACK, 0);
+
+    building *b = building_get(c->building_id);
+    figure *f = figure_get(b->figure_id);
+    int has_figure = b->figure_id && f->state == FIGURE_STATE_ALIVE && f->building_id == b->id;
+    if (!has_figure && !b->num_workers) {
+        return;
+    }
+    int status = TR_BUILDING_WORK_CAMP_STATUS_WAITING;
+    int destination_id = 0;
+    switch (has_figure ? f->action_state : 0) {
+        case FIGURE_ACTION_204_WORK_CAMP_WORKER_GETTING_RESOURCES:
+        case FIGURE_ACTION_251_WORK_CAMP_WORKER_GETTING_FOR_HIGHWAY_STATION:
+            status = TR_BUILDING_WORK_CAMP_STATUS_GETTING_RESOURCES;
+            break;
+        case FIGURE_ACTION_205_WORK_CAMP_WORKER_GOING_TO_MONUMENT:
+        case FIGURE_ACTION_216_WORK_CAMP_WORKER_ENTERING_MONUMENT:
+        case FIGURE_ACTION_252_WORK_CAMP_WORKER_GOING_TO_HIGHWAY_STATION:
+            status = TR_BUILDING_WORK_CAMP_STATUS_DELIVERING_RESOURCES;
+            destination_id = f->destination_building_id;
+            break;
+    }
+    int x = c->x_offset + 70;
+    int y = c->y_offset + 175;
+    if (destination_id) {
+        int icon = resource_get_data(f->collecting_item_id)->image.icon;
+        const image *img = image_get(icon);
+        image_draw(icon, x - img->original.width - 10, y - 6 + (22 - img->original.height) / 2,
+            COLOR_MASK_NONE, SCALE_NONE);
+    }
+    int width = text_draw(translation_for(status), x, y, FONT_NORMAL_BROWN, 0);
+    if (destination_id) {
+        text_draw(lang_get_string(28, building_get(destination_id)->type), x + width, y, FONT_NORMAL_BROWN, 0);
+    }
 }
 
 void window_building_draw_architect_guild(building_info_context *c)
 {
     window_building_play_sound(c, ASSETS_DIRECTORY "/Sounds/Engineer.ogg");
     outer_panel_draw(c->x_offset, c->y_offset, c->width_blocks, c->height_blocks);
-    inner_panel_draw(c->x_offset + 16, c->y_offset + 136, c->width_blocks - 2, 4);
-    window_building_draw_employment(c, 140);
-    window_building_draw_risks(c, c->x_offset + c->width_blocks * BLOCK_SIZE - 76, c->y_offset + 144);
+    inner_panel_draw(c->x_offset + 16, c->y_offset + 116, c->width_blocks - 2, 6);
+    window_building_draw_employment(c, 120);
+    window_building_draw_risks(c, c->x_offset + c->width_blocks * BLOCK_SIZE - 76, c->y_offset + 124);
     text_draw_centered(translation_for(TR_BUILDING_ARCHITECT_GUILD),
         c->x_offset, c->y_offset + 12, BLOCK_SIZE * c->width_blocks, FONT_LARGE_BLACK, 0);
     if (!c->has_road_access) {
-        window_building_draw_description_at(c, 76, 69, 25);
-    } else
-        text_draw_multiline(translation_for(TR_BUILDING_ARCHITECT_GUILD_DESC),
-            c->x_offset + 32, c->y_offset + 76, BLOCK_SIZE * (c->width_blocks - 4), 0, FONT_NORMAL_BLACK, 0);
+        window_building_draw_description(c, 69, 25);
+        return;
+    }
+    text_draw_multiline(translation_for(TR_BUILDING_ARCHITECT_GUILD_DESC),
+        c->x_offset + 32, c->y_offset + 56, BLOCK_SIZE * (c->width_blocks - 4), 0, FONT_NORMAL_BLACK, 0);
+
+    building *b = building_get(c->building_id);
+    figure *f = figure_get(b->figure_id);
+    int has_figure = b->figure_id && f->state == FIGURE_STATE_ALIVE && f->building_id == b->id;
+    if (!has_figure && !b->num_workers) {
+        return;
+    }
+    int status = TR_BUILDING_ARCHITECT_GUILD_STATUS_WAITING;
+    int destination_id = 0;
+    switch (has_figure ? f->action_state : 0) {
+        case FIGURE_ACTION_207_WORK_CAMP_ARCHITECT_GOING_TO_MONUMENT:
+            status = TR_BUILDING_ARCHITECT_GUILD_STATUS_GOING_TO_WORK;
+            destination_id = f->destination_building_id;
+            break;
+        case FIGURE_ACTION_208_WORK_CAMP_ARCHITECT_WORKING_ON_MONUMENT:
+            status = TR_BUILDING_ARCHITECT_GUILD_STATUS_WORKING;
+            destination_id = f->destination_building_id;
+            break;
+    }
+    int x = c->x_offset + 70;
+    int y = c->y_offset + 175;
+    int width = text_draw(translation_for(status), x, y, FONT_NORMAL_BROWN, 0);
+    if (destination_id) {
+        text_draw(lang_get_string(28, building_get(destination_id)->type), x + width, y, FONT_NORMAL_BROWN, 0);
+    }
 }
 
 void window_building_draw_tavern(building_info_context *c)

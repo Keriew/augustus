@@ -684,23 +684,65 @@ static void draw_monument_worker(building_info_context *c, figure *f)
     int width = text_draw(translation_for(NEW_FIGURE_TYPES[relative_id]), c->x_offset + 92, c->y_offset + 139, FONT_NORMAL_BROWN, 0);
     int resource = f->collecting_item_id;
 
-    if (f->action_state == FIGURE_ACTION_204_WORK_CAMP_WORKER_GETTING_RESOURCES) {
+    if (f->action_state == FIGURE_ACTION_204_WORK_CAMP_WORKER_GETTING_RESOURCES ||
+        f->action_state == FIGURE_ACTION_251_WORK_CAMP_WORKER_GETTING_FOR_HIGHWAY_STATION) {
         width += lang_text_draw(129, 17, c->x_offset + 90 + width, c->y_offset + 139, FONT_NORMAL_BROWN);
         image_draw(resource_get_data(resource)->image.icon,
             c->x_offset + 90 + width, c->y_offset + 135, COLOR_MASK_NONE, SCALE_NONE);
     } else if (f->action_state == FIGURE_ACTION_205_WORK_CAMP_WORKER_GOING_TO_MONUMENT ||
         f->action_state == FIGURE_ACTION_209_WORK_CAMP_SLAVE_FOLLOWING ||
         f->action_state == FIGURE_ACTION_210_WORK_CAMP_SLAVE_GOING_TO_MONUMENT ||
-        f->action_state == FIGURE_ACTION_211_WORK_CAMP_SLAVE_DELIVERING_RESOURCES) {
+        f->action_state == FIGURE_ACTION_211_WORK_CAMP_SLAVE_DELIVERING_RESOURCES ||
+        f->action_state == FIGURE_ACTION_216_WORK_CAMP_WORKER_ENTERING_MONUMENT ||
+        f->action_state == FIGURE_ACTION_252_WORK_CAMP_WORKER_GOING_TO_HIGHWAY_STATION ||
+        f->action_state == FIGURE_ACTION_253_WORK_CAMP_SLAVE_GOING_TO_HIGHWAY_STATION) {
         width += lang_text_draw(129, 18, c->x_offset + 90 + width, c->y_offset + 139, FONT_NORMAL_BROWN);
         image_draw(resource_get_data(resource)->image.icon,
             c->x_offset + 90 + width, c->y_offset + 135, COLOR_MASK_NONE, SCALE_NONE);
     }
+    int phrase_height = 0;
     if (c->figure.phrase_id >= 0) {
-        lang_text_draw_multiline(130, 21 * (c->figure.sound_id - 1) + c->figure.phrase_id + 1,
+        phrase_height = lang_text_draw_multiline(130, 21 * (c->figure.sound_id - 1) + c->figure.phrase_id + 1,
             c->x_offset + 90, c->y_offset + 160, BLOCK_SIZE * (c->width_blocks - 8), FONT_NORMAL_BROWN);
     }
 
+    // Where the foreman, his carriers or the architect are heading
+    if (!f->destination_building_id) {
+        return;
+    }
+    building *destination = building_get(f->destination_building_id);
+    int x = c->x_offset + 40;
+    int y = c->y_offset + (phrase_height > 60 ? 224 : 216);
+    int status = 0;
+    switch (f->action_state) {
+        case FIGURE_ACTION_204_WORK_CAMP_WORKER_GETTING_RESOURCES:
+        case FIGURE_ACTION_251_WORK_CAMP_WORKER_GETTING_FOR_HIGHWAY_STATION:
+            width = lang_text_draw(129, 15, x, y, FONT_NORMAL_BROWN); //going to
+            width += lang_text_draw(41, destination->type, x + width, y, FONT_NORMAL_BROWN);
+            if (destination->storage_id) {
+                text_draw_number(destination->storage_id, 0, "", x + width, y, FONT_NORMAL_BROWN, COLOR_MASK_NONE);
+            }
+            break;
+        case FIGURE_ACTION_205_WORK_CAMP_WORKER_GOING_TO_MONUMENT:
+        case FIGURE_ACTION_209_WORK_CAMP_SLAVE_FOLLOWING:
+        case FIGURE_ACTION_210_WORK_CAMP_SLAVE_GOING_TO_MONUMENT:
+        case FIGURE_ACTION_211_WORK_CAMP_SLAVE_DELIVERING_RESOURCES:
+        case FIGURE_ACTION_216_WORK_CAMP_WORKER_ENTERING_MONUMENT:
+        case FIGURE_ACTION_252_WORK_CAMP_WORKER_GOING_TO_HIGHWAY_STATION:
+        case FIGURE_ACTION_253_WORK_CAMP_SLAVE_GOING_TO_HIGHWAY_STATION:
+            status = TR_BUILDING_WORK_CAMP_STATUS_DELIVERING_RESOURCES;
+            break;
+        case FIGURE_ACTION_207_WORK_CAMP_ARCHITECT_GOING_TO_MONUMENT:
+            status = TR_BUILDING_ARCHITECT_GUILD_STATUS_GOING_TO_WORK;
+            break;
+        case FIGURE_ACTION_208_WORK_CAMP_ARCHITECT_WORKING_ON_MONUMENT:
+            status = TR_BUILDING_ARCHITECT_GUILD_STATUS_WORKING;
+            break;
+    }
+    if (status) {
+        width = text_draw(translation_for(status), x, y, FONT_NORMAL_BROWN, 0);
+        text_draw(lang_get_string(28, destination->type), x + width, y, FONT_NORMAL_BROWN, 0);
+    }
 }
 
 static void draw_normal_figure(building_info_context *c, figure *f)
@@ -713,11 +755,20 @@ static void draw_normal_figure(building_info_context *c, figure *f)
     image_draw(image_id, c->x_offset + 28, c->y_offset + 112, COLOR_MASK_NONE, SCALE_NONE);
 
     lang_text_draw(65, f->name, c->x_offset + 90, c->y_offset + 108, FONT_LARGE_BROWN);
+    int width = 0;
     if (f->type >= FIGURE_NEW_TYPES && f->type < FIGURE_TYPE_MAX) {
         int relative_id = f->type - FIGURE_NEW_TYPES;
-        text_draw(translation_for(NEW_FIGURE_TYPES[relative_id]), c->x_offset + 92, c->y_offset + 139, FONT_NORMAL_BROWN, 0);
+        width = text_draw(translation_for(NEW_FIGURE_TYPES[relative_id]), c->x_offset + 92, c->y_offset + 139, FONT_NORMAL_BROWN, 0);
     } else {
-        lang_text_draw(64, f->type, c->x_offset + 92, c->y_offset + 139, FONT_NORMAL_BROWN);
+        width = lang_text_draw(64, f->type, c->x_offset + 92, c->y_offset + 139, FONT_NORMAL_BROWN);
+    }
+
+    // Goods carried by the helpers of market, tavern, temple, caravanserai and mess hall walkers
+    if ((f->type == FIGURE_DELIVERY_BOY || f->type == FIGURE_MESS_HALL_COLLECTOR ||
+        f->type == FIGURE_CARAVANSERAI_COLLECTOR) && f->collecting_item_id != RESOURCE_NONE) {
+        width += lang_text_draw(129, 18, c->x_offset + 90 + width, c->y_offset + 139, FONT_NORMAL_BROWN);
+        image_draw(resource_get_data(f->collecting_item_id)->image.icon,
+            c->x_offset + 90 + width, c->y_offset + 135, COLOR_MASK_NONE, SCALE_NONE);
     }
 
     if (c->figure.phrase_id >= 0) {
@@ -755,7 +806,8 @@ static void draw_figure_info(building_info_context *c, int figure_id)
         type == FIGURE_PRIEST_SUPPLIER || type == FIGURE_BARKEEP_SUPPLIER ||
         type == FIGURE_CARAVANSERAI_SUPPLIER || type == FIGURE_LIGHTHOUSE_SUPPLIER) {
         draw_supplier(c, f);
-    } else if (type == FIGURE_WORK_CAMP_WORKER || type == FIGURE_WORK_CAMP_SLAVE) {
+    } else if (type == FIGURE_WORK_CAMP_WORKER || type == FIGURE_WORK_CAMP_SLAVE ||
+        type == FIGURE_WORK_CAMP_ARCHITECT) {
         draw_monument_worker(c, f);
     } else if (type == FIGURE_DEPOT_CART_PUSHER) {
         draw_depot_cartpusher(c, f);
