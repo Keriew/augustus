@@ -50,8 +50,8 @@ int building_caravanserai_get_storage_destination(building *caravanserai)
         caravanserai->data.market.fetch_inventory_id = fetch_inventory;
         return info[fetch_inventory].building_id;
     }
-    // All items well stocked: pick food below threshold
-    fetch_inventory = building_distribution_fetch(caravanserai, info, MAX_FOOD, 0);
+    // All items well stocked: pick food only if at least one full load fits
+    fetch_inventory = building_distribution_fetch(caravanserai, info, MAX_FOOD - RESOURCE_ONE_LOAD + 1, 0);
     if (fetch_inventory != RESOURCE_NONE) {
         caravanserai->data.market.fetch_inventory_id = fetch_inventory;
         return info[fetch_inventory].building_id;
