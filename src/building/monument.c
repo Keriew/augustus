@@ -481,7 +481,29 @@ int building_monument_is_limited(building_type type)
     }
 }
 
-int building_monument_get_monument(int x, int y, int resource, int road_network_id, map_point *dst)
+// Whether no other free architects' guild is closer to the monument than this one
+static int is_nearest_free_architect_guild(const building *guild, const building *monument)
+{
+    int guild_dist = calc_maximum_distance(guild->x, guild->y, monument->x, monument->y);
+    for (building *b = building_first_of_type(BUILDING_ARCHITECT_GUILD); b; b = b->next_of_type) {
+        if (b == guild || b->state != BUILDING_STATE_IN_USE || b->num_workers <= 0 ||
+            b->road_network_id != monument->road_network_id || !map_has_road_access(b->x, b->y, b->size, 0)) {
+            continue;
+        }
+        const figure *f = figure_get(b->figure_id);
+        if (b->figure_id && f->state && f->building_id == b->id && f->type == FIGURE_WORK_CAMP_ARCHITECT) {
+            continue;
+        }
+        int dist = calc_maximum_distance(b->x, b->y, monument->x, monument->y);
+        // On equal distance the guild with the lower id wins
+        if (dist < guild_dist || (dist == guild_dist && b->id < guild->id)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int building_monument_find_monument(int x, int y, int resource, int road_network_id, map_point *dst, const building *guild)
 {
     if (city_resource_is_stockpiled(resource)) {
         return 0;
@@ -507,6 +529,9 @@ int building_monument_get_monument(int x, int y, int resource, int road_network_
                 b->distance_from_entry <= 0 || b->road_network_id != road_network_id) {
                 continue;
             }
+            if (guild && !is_nearest_free_architect_guild(guild, b)) {
+                continue;
+            }
             int dist = calc_maximum_distance(b->x, b->y, x, y);
             if (dist < min_dist) {
                 min_dist = dist;
@@ -521,6 +546,16 @@ int building_monument_get_monument(int x, int y, int resource, int road_network_
         return min_building->id;
     }
     return 0;
+}
+
+int building_monument_get_monument(int x, int y, int resource, int road_network_id, map_point *dst)
+{
+    return building_monument_find_monument(x, y, resource, road_network_id, dst, 0);
+}
+
+int building_monument_get_monument_for_architect_guild(const building *guild, map_point *dst)
+{
+    return building_monument_find_monument(guild->x, guild->y, RESOURCE_NONE, guild->road_network_id, dst, guild);
 }
 
 int building_monument_has_unfinished_monuments(void)
@@ -1016,83 +1051,4 @@ int building_monument_toggle_construction_halted(building *b)
 int building_monument_is_unfinished_monument(const building *b)
 {
     return building_monument_is_monument(b) && b->monument.phase != MONUMENT_FINISHED;
-}
-
-
-static int building_monument_architect_guild_busy(building *b)
-{
-    if (b->figure_id <= 0) {
-        return 0;
-    }
-    figure *f = figure_get(b->figure_id);
-    if (!f->state || f->building_id != b->id) {
-        b->figure_id = 0;
-        return 0;
-    }
-    return f->type == FIGURE_WORK_CAMP_ARCHITECT;
-}
-
-
-building *building_monument_get_nearest_architect_guild(building *monument)
-{
-    int min_dist = INFINITE;
-    building *min_building = 0;
-    for (building *b = building_first_of_type(BUILDING_ARCHITECT_GUILD); b; b = b->next_of_type) {
-        if (!map_has_road_access(b->x, b->y, b->size, 0)) {
-            continue;
-        }
-        if (b->road_network_id != monument->road_network_id) {
-            continue;
-        }
-        if (building_monument_has_labour_problems(b)) {
-            continue;
-        }
-        // Guild is already maintaining another monument
-        if (building_monument_architect_guild_busy(b)) {
-            continue;
-        }
-        int dist = calc_maximum_distance(b->road_access_x, b->road_access_y, monument->road_access_x, monument->road_access_y);
-        if (dist < min_dist) {
-            min_dist = dist;
-            min_building = b;
-        }
-    }
-    return min_building;
-}
-
-// What monument should this guild maintain?
-int building_monument_get_monument_for_architect_guild(building *guild)
-{
-    int min_dist = INFINITE;
-    building *min_building = 0;
-    for (building_type type = BUILDING_MONUMENT_FIRST_ID; type < BUILDING_TYPE_MAX; type++) {
-        if (get_monument_building_type(type) < 0 || type == BUILDING_TRIUMPHAL_ARCH) {
-            continue;
-        }
-        for (building *b = building_first_of_type(type); b; b = b->next_of_type) {
-            if (b->monument.phase == MONUMENT_FINISHED ||
-                b->monument.phase < MONUMENT_START ||
-                building_monument_is_construction_halted(b) ||
-                building_monument_needs_resources(b)) {
-                continue;
-            }
-            if (!map_has_road_access(b->x, b->y, b->size, 0)) {
-                continue;
-            }
-            if (b->road_network_id != guild->road_network_id) {
-                continue;
-            }
-            // This monument should be maintained by this guild
-            if (building_monument_get_nearest_architect_guild(b) != guild) {
-                continue;
-            }
-            int dist = calc_maximum_distance(guild->road_access_x, guild->road_access_y,
-                b->road_access_x, b->road_access_y);
-            if (dist < min_dist) {
-                min_dist = dist;
-                min_building = b;
-            }
-        }
-    }
-    return min_building ? min_building->id : 0;
 }

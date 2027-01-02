@@ -187,18 +187,10 @@ void figure_workcamp_worker_action(figure *f)
             // Fallback: if no monument needs delivery, supply the Highway Station if it exists and is short on stock
             if (!f->destination_building_id) {
                 int highway_station_id = city_buildings_get_highway_station();
-
-                if (highway_station_id) {
-                    building *highway_station = building_get(highway_station_id);
-                    if (highway_station->road_network_id != b->road_network_id ||
-                        highway_station->state != BUILDING_STATE_IN_USE) {
-                        highway_station_id = 0;
-                    }
-                }
-
                 int max_stock = building_highway_station_max_stock();
-                if (highway_station_id && max_stock > 0) {
-                    building *highway_station = building_get(highway_station_id);
+                building *highway_station = building_get(highway_station_id);
+                if (max_stock > 0 && highway_station->state == BUILDING_STATE_IN_USE &&
+                    highway_station->road_network_id == b->road_network_id) {
                     static const resource_type highway_station_resources[2] = { RESOURCE_STONE, RESOURCE_SAND };
                     for (int i = 0; i < 2; i++) {
                         resource_type r = highway_station_resources[i];
@@ -240,10 +232,8 @@ void figure_workcamp_worker_action(figure *f)
                 f->previous_tile_x = f->x;
                 f->previous_tile_y = f->y;
                 f->wait_ticks = VALID_MONUMENT_RECHECK_TICKS;
-                if (!monument_id) {
-                    f->state = FIGURE_STATE_DEAD;
-                } else if (!take_resource_from_warehouse(f, warehouse_id)) {
-                    // Warehouse is out of resources - finding a new one instead of dying
+                if (!monument_id || !take_resource_from_warehouse(f, warehouse_id)) {
+                    // Nothing to take or nowhere to deliver it: look for another task
                     f->destination_building_id = 0;
                     f->action_state = FIGURE_ACTION_203_WORK_CAMP_WORKER_CREATED;
                 } else {
@@ -297,25 +287,23 @@ void figure_workcamp_worker_action(figure *f)
                 int wid = f->destination_building_id;
                 building *warehouse = building_get(wid);
                 int tid = city_buildings_get_highway_station();
-                if (!tid) {
-                    f->state = FIGURE_STATE_DEAD;
-                    break;
-                }
                 building *highway_station = building_get(tid);
                 map_point road;
-                if (!map_has_road_access(highway_station->x, highway_station->y, highway_station->size, &road)) {
-                    f->state = FIGURE_STATE_DEAD;
-                    break;
+                int amount_taken = 0;
+                // The station may have been removed, disabled or cut off in the meantime
+                if (highway_station->state == BUILDING_STATE_IN_USE &&
+                    highway_station->road_network_id == b->road_network_id &&
+                    map_has_road_access(highway_station->x, highway_station->y, highway_station->size, &road)) {
+                    int stored = building_warehouse_get_amount(warehouse, f->collecting_item_id);
+                    int num_loads = stored < CARTLOADS_PER_MONUMENT_DELIVERY ? stored : CARTLOADS_PER_MONUMENT_DELIVERY;
+                    if (num_loads > 0) {
+                        amount_taken = building_warehouse_try_remove_resource(warehouse,
+                            f->collecting_item_id, num_loads);
+                    }
                 }
-                int stored = building_warehouse_get_amount(warehouse, f->collecting_item_id);
-                int num_loads = stored < CARTLOADS_PER_MONUMENT_DELIVERY ? stored : CARTLOADS_PER_MONUMENT_DELIVERY;
-                if (num_loads <= 0) {
-                    f->state = FIGURE_STATE_DEAD;
-                    break;
-                }
-                int amount_taken = building_warehouse_try_remove_resource(warehouse, f->collecting_item_id, num_loads);
                 if (amount_taken <= 0) {
-                    f->state = FIGURE_STATE_DEAD;
+                    f->destination_building_id = 0;
+                    f->action_state = FIGURE_ACTION_203_WORK_CAMP_WORKER_CREATED;
                     break;
                 }
                 // The foreman carries one load himself; the remaining loads are
@@ -519,8 +507,8 @@ void figure_workcamp_architect_action(figure *f)
             if (!building_monument_has_unfinished_monuments()) {
                 f->state = FIGURE_STATE_DEAD;
             } else {
-                int monument_id = building_monument_get_monument(b->x, b->y, RESOURCE_NONE, b->road_network_id, &dst);
-                if (monument_id && !building_monument_is_construction_halted(building_get(monument_id))) {
+                int monument_id = building_monument_get_monument_for_architect_guild(b, &dst);
+                if (monument_id) {
                     f->destination_building_id = monument_id;
                     f->destination_x = dst.x;
                     f->destination_y = dst.y;

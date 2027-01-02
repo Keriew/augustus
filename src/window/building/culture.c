@@ -881,52 +881,40 @@ void window_building_draw_work_camp(building_info_context *c)
         window_building_draw_description(c, 69, 25);
         return;
     }
-
-    // Building description
     text_draw_multiline(translation_for(TR_BUILDING_WORK_CAMP_DESC),
         c->x_offset + 32, c->y_offset + 56, BLOCK_SIZE * (c->width_blocks - 4), 0, FONT_NORMAL_BLACK, 0);
 
-    // Worker status
     building *b = building_get(c->building_id);
     figure *f = figure_get(b->figure_id);
-
+    int has_figure = b->figure_id && f->state == FIGURE_STATE_ALIVE && f->building_id == b->id;
+    if (!has_figure && !b->num_workers) {
+        return;
+    }
+    int status = TR_BUILDING_WORK_CAMP_STATUS_WAITING;
+    int destination_id = 0;
+    switch (has_figure ? f->action_state : 0) {
+        case FIGURE_ACTION_204_WORK_CAMP_WORKER_GETTING_RESOURCES:
+        case FIGURE_ACTION_251_WORK_CAMP_WORKER_GETTING_FOR_HIGHWAY_STATION:
+            status = TR_BUILDING_WORK_CAMP_STATUS_GETTING_RESOURCES;
+            break;
+        case FIGURE_ACTION_205_WORK_CAMP_WORKER_GOING_TO_MONUMENT:
+        case FIGURE_ACTION_216_WORK_CAMP_WORKER_ENTERING_MONUMENT:
+        case FIGURE_ACTION_252_WORK_CAMP_WORKER_GOING_TO_HIGHWAY_STATION:
+            status = TR_BUILDING_WORK_CAMP_STATUS_DELIVERING_RESOURCES;
+            destination_id = f->destination_building_id;
+            break;
+    }
     int x = c->x_offset + 70;
     int y = c->y_offset + 175;
-
-    if (b->figure_id && f && f->state == FIGURE_STATE_ALIVE && f->building_id == c->building_id) {
-        switch (f->action_state) {
-            default:
-                text_draw(translation_for(TR_BUILDING_WORK_CAMP_STATUS_WAITING), x, y, FONT_NORMAL_BROWN, 0);
-                break;
-
-            case FIGURE_ACTION_204_WORK_CAMP_WORKER_GETTING_RESOURCES:
-            case FIGURE_ACTION_251_WORK_CAMP_WORKER_GETTING_FOR_HIGHWAY_STATION:
-                text_draw(translation_for(TR_BUILDING_WORK_CAMP_STATUS_GETTING_RESOURCES), x, y, FONT_NORMAL_BROWN, 0);
-                break;
-
-            case FIGURE_ACTION_205_WORK_CAMP_WORKER_GOING_TO_MONUMENT:
-            case FIGURE_ACTION_252_WORK_CAMP_WORKER_GOING_TO_HIGHWAY_STATION:
-            {
-                // Draw resource
-                const image *img = image_get(resource_get_data(f->collecting_item_id)->image.icon);
-                int base_height = (22 - img->original.height) / 2;
-                image_draw(resource_get_data(f->collecting_item_id)->image.icon,
-                    x - img->original.width - 10, y - 6 + base_height, COLOR_MASK_NONE, SCALE_NONE);
-
-                // Draw status
-                int width = text_draw(translation_for(TR_BUILDING_WORK_CAMP_STATUS_DELIVERING_RESOURCES),
-                    x, y, FONT_NORMAL_BROWN, 0);
-
-                // Draw destination monument name
-                building *dst = building_get(f->destination_building_id);
-                if (dst && dst->state) {
-                    text_draw(lang_get_string(28, dst->type), x + width, y, FONT_NORMAL_BROWN, 0);
-                }
-                break;
-            }
-        }
-    } else if (b->num_workers) {
-        text_draw(translation_for(TR_BUILDING_WORK_CAMP_STATUS_WAITING), x, y, FONT_NORMAL_BROWN, 0);
+    if (destination_id) {
+        int icon = resource_get_data(f->collecting_item_id)->image.icon;
+        const image *img = image_get(icon);
+        image_draw(icon, x - img->original.width - 10, y - 6 + (22 - img->original.height) / 2,
+            COLOR_MASK_NONE, SCALE_NONE);
+    }
+    int width = text_draw(translation_for(status), x, y, FONT_NORMAL_BROWN, 0);
+    if (destination_id) {
+        text_draw(lang_get_string(28, building_get(destination_id)->type), x + width, y, FONT_NORMAL_BROWN, 0);
     }
 }
 
@@ -943,47 +931,32 @@ void window_building_draw_architect_guild(building_info_context *c)
         window_building_draw_description(c, 69, 25);
         return;
     }
-
-    // Building description
     text_draw_multiline(translation_for(TR_BUILDING_ARCHITECT_GUILD_DESC),
         c->x_offset + 32, c->y_offset + 56, BLOCK_SIZE * (c->width_blocks - 4), 0, FONT_NORMAL_BLACK, 0);
 
-    // Architect status
     building *b = building_get(c->building_id);
     figure *f = figure_get(b->figure_id);
-
+    int has_figure = b->figure_id && f->state == FIGURE_STATE_ALIVE && f->building_id == b->id;
+    if (!has_figure && !b->num_workers) {
+        return;
+    }
+    int status = TR_BUILDING_ARCHITECT_GUILD_STATUS_WAITING;
+    int destination_id = 0;
+    switch (has_figure ? f->action_state : 0) {
+        case FIGURE_ACTION_207_WORK_CAMP_ARCHITECT_GOING_TO_MONUMENT:
+            status = TR_BUILDING_ARCHITECT_GUILD_STATUS_GOING_TO_WORK;
+            destination_id = f->destination_building_id;
+            break;
+        case FIGURE_ACTION_208_WORK_CAMP_ARCHITECT_WORKING_ON_MONUMENT:
+            status = TR_BUILDING_ARCHITECT_GUILD_STATUS_WORKING;
+            destination_id = f->destination_building_id;
+            break;
+    }
     int x = c->x_offset + 70;
     int y = c->y_offset + 175;
-
-    if (b->figure_id && f && f->state == FIGURE_STATE_ALIVE && f->building_id == c->building_id) {
-
-        const uint8_t *status = translation_for(TR_BUILDING_ARCHITECT_GUILD_STATUS_WAITING);
-        building *dst = NULL;
-
-        switch (f->action_state) {
-            default:
-                break;
-
-            case FIGURE_ACTION_207_WORK_CAMP_ARCHITECT_GOING_TO_MONUMENT:
-                status = translation_for(TR_BUILDING_ARCHITECT_GUILD_STATUS_GOING_TO_WORK);
-                dst = building_get(f->destination_building_id);
-                break;
-
-            case FIGURE_ACTION_208_WORK_CAMP_ARCHITECT_WORKING_ON_MONUMENT:
-                status = translation_for(TR_BUILDING_ARCHITECT_GUILD_STATUS_WORKING);
-                dst = building_get(f->destination_building_id);
-                break;
-        }
-
-        int width = text_draw(status, x, y, FONT_NORMAL_BROWN, 0);
-
-        if (dst && dst->state) {
-            text_draw(lang_get_string(28, dst->type), x + width, y, FONT_NORMAL_BROWN, 0);
-        }
-
-    } else if (b->num_workers) {
-        text_draw(translation_for(TR_BUILDING_ARCHITECT_GUILD_STATUS_WAITING),
-            x, y, FONT_NORMAL_BROWN, 0);
+    int width = text_draw(translation_for(status), x, y, FONT_NORMAL_BROWN, 0);
+    if (destination_id) {
+        text_draw(lang_get_string(28, building_get(destination_id)->type), x + width, y, FONT_NORMAL_BROWN, 0);
     }
 }
 
