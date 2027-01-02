@@ -957,7 +957,7 @@
 		<layer src="Neptune_Temple_Construction_04" x="0" y="8"/>
 	</image>
 	<!-- Note: Neptune Large Temple Off state for NO Reservoir Access -->
-	<image id="Neptune LTemple Off" width="178" height="154">
+	<image id="Neptune LTemple Off" width="178" height="154" isometric="true">
 		<layer group="72" image="1" y="0"/>
 		<layer src="Neptune_Temple_Ponds_Off" x="21" y="55"/>
 	</image>
@@ -1022,7 +1022,7 @@
 	</image>
 	<!-- Note: Neptune Complex Module Animation (Chariot Walkers) -->
 	<image id="Neptune Complex Module" width="418" height="231" isometric="true">
-		<layer group="this" image="Neptune Complex Off"/>
+		<layer group="this" image="Neptune Complex On"/>
 		<animation speed="6" x="102" y="98" reversible="true">
 			<frame group="this" image="Neptune_Temple_Complex_Module2_01"/>
 			<frame group="this" image="Neptune_Temple_Complex_Module2_02"/>
@@ -1031,7 +1031,7 @@
 	</image>
 	<!-- Note: Neptune Complex Module2 Animation ON (Fountain ON)(USE THIS ONE!!) -->
 	<image id="Neptune Complex Module2" width="418" height="231" isometric="true">
-		<layer group="this" image="Neptune Complex Off"/>
+		<layer group="this" image="Neptune Complex On"/>
 		<animation speed="5" x="143" y="57" reversible="false">
 			<frame group="206" image="0"/>
 			<frame group="206" image="1"/>
