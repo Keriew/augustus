@@ -275,6 +275,10 @@ static int reachable_road_within_radius(int x, int y, int size, int radius, int 
         for (int xx = x_min; xx <= x_max; xx++) {
             int grid_offset = map_grid_offset(xx, yy);
             if (map_terrain_is(grid_offset, TERRAIN_ROAD)) {
+                // Don't even try to let walkers enter via roadblocks
+                if (building_type_is_roadblock(building_get(map_building_at(map_grid_offset(xx, yy)))->type)) {
+                    continue;
+                }
                 if (map_routing_distance(grid_offset) > 0) {
                     if (x_road && y_road) {
                         *x_road = xx;
@@ -459,7 +463,9 @@ static void check_road_to_largest_network_monument(int x, int y, int *min_index,
     int base_offset = map_grid_offset(x, y);
     for (const int *tile_delta = map_grid_adjacent_offsets(1); *tile_delta; tile_delta++) {
         int grid_offset = base_offset + *tile_delta;
-        if (map_terrain_is(grid_offset, TERRAIN_ROAD) && map_routing_distance(grid_offset) > 0) {
+        if (map_terrain_is(grid_offset, TERRAIN_ROAD) &&
+            !building_type_is_roadblock(building_get(map_building_at(grid_offset))->type) &&
+            map_routing_distance(grid_offset) > 0) {
             int index = city_map_road_network_index(map_road_network_get(grid_offset));
             if (index < *min_index) {
                 *min_index = index;
