@@ -340,6 +340,9 @@ int resource_production_per_month(resource_type resource)
 
 resource_type resource_remap(int id)
 {
+    if (id >= RESOURCE_RANDOM && id <= RESOURCE_RANDOM_GOODS) {
+        return id;
+    }
     resource_type resource = mapping.resources ? mapping.resources[id] : id;
     if (mapping.joined_meat_and_fish && resource == RESOURCE_MEAT && scenario_allowed_building(BUILDING_WHARF)) {
         return RESOURCE_FISH;

@@ -50,6 +50,7 @@ static void button_repeat_between(const generic_button *button);
 static void button_delete(const generic_button *button);
 static void button_cancel(const generic_button *button);
 static void button_save(const generic_button *button);
+static const uint8_t *get_resource_text(resource_type resource);
 
 #define BASE_Y_OFFSET 0
 #define SECTION_CONTENT_LEFT_OFFSET 45
@@ -63,7 +64,7 @@ static struct {
     unsigned int bottom_button_focus_id;
     int is_new_request;
     int repeat_type;
-    resource_type avaialble_resources[RESOURCE_MAX];
+    resource_type avaialble_resources[RESOURCE_RANDOM_GOODS + 1];
     int section_title_width;
     const uint8_t *errors[MAX_POSSIBLE_ERRORS];
 } data;
@@ -149,6 +150,10 @@ static void init(int id)
     const scenario_request *request = scenario_request_get(id);
     data.is_new_request = request->resource == RESOURCE_NONE;
     data.request = *request;
+    if (!request->visible && request->state != REQUEST_STATE_RECEIVED &&
+        request->state != REQUEST_STATE_IGNORED && request->random_resource != RESOURCE_NONE) {
+        data.request.resource = request->random_resource;
+    }
     bound_request_values();
 
     data.section_title_width = get_largest_section_title_width();
@@ -184,7 +189,7 @@ static void draw_background(void)
 
     // Resource type
     btn = &request_buttons[1];
-    text_draw_centered(resource_get_data(data.request.resource)->text, x_offset + btn->x, BASE_Y_OFFSET + btn->y + 7, btn->width,
+    text_draw_centered(get_resource_text(data.request.resource), x_offset + btn->x, BASE_Y_OFFSET + btn->y + 7, btn->width,
         FONT_NORMAL_BLACK, 0);
 
     // Amount
@@ -380,9 +385,25 @@ static void set_resource(int value)
     }
 }
 
+static const uint8_t *get_resource_text(resource_type resource)
+{
+    switch (resource) {
+        case RESOURCE_RANDOM:
+            return translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM);
+        case RESOURCE_RANDOM_FOOD:
+            return translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD);
+        case RESOURCE_RANDOM_RAW_MATERIAL:
+            return translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL);
+        case RESOURCE_RANDOM_GOODS:
+            return translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS);
+        default:
+            return resource_get_data(resource)->text;
+    }
+}
+
 static void button_resource(const generic_button *button)
 {
-    static const uint8_t *resource_texts[RESOURCE_ALL];
+    static const uint8_t *resource_texts[RESOURCE_RANDOM_GOODS + 1];
     static int total_resources = 0;
     if (!total_resources) {
         for (resource_type resource = RESOURCE_NONE; resource < RESOURCE_ALL; resource++) {
@@ -393,6 +414,14 @@ static void button_resource(const generic_button *button)
             data.avaialble_resources[total_resources] = resource;
             total_resources++;
         }
+        resource_texts[total_resources] = translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM);
+        data.avaialble_resources[total_resources++] = RESOURCE_RANDOM;
+        resource_texts[total_resources] = translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_FOOD);
+        data.avaialble_resources[total_resources++] = RESOURCE_RANDOM_FOOD;
+        resource_texts[total_resources] = translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_RAW_MATERIAL);
+        data.avaialble_resources[total_resources++] = RESOURCE_RANDOM_RAW_MATERIAL;
+        resource_texts[total_resources] = translation_for(TR_PARAMETER_VALUE_RESOURCE_RANDOM_GOODS);
+        data.avaialble_resources[total_resources++] = RESOURCE_RANDOM_GOODS;
     }
     window_select_list_show_text(screen_dialog_offset_x() + data.section_title_width + SECTION_CONTENT_LEFT_OFFSET,
         screen_dialog_offset_y() + BASE_Y_OFFSET, button, resource_texts, total_resources, set_resource);

@@ -32,7 +32,7 @@
 
 static int resource_count(scenario_action_t *action)
 {
-    resource_type resource = action->parameter3;
+    resource_type resource = city_resource_resolve_random(action->parameter3);
     storage_types storage_type = action->parameter4;
     int respect_settings = action->parameter5;
     switch (storage_type) {

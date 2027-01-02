@@ -28,6 +28,7 @@ typedef struct {
     unsigned int id;
     int year;
     int resource;
+    int random_resource;
     struct {
         unsigned int min;
         unsigned int max;

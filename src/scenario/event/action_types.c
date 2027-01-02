@@ -16,6 +16,7 @@
 #include "city/labor.h"
 #include "city/message.h"
 #include "city/migration.h"
+#include "city/resource.h"
 #include "city/ratings.h"
 #include "city/sentiment.h"
 #include "city/trade.h"
@@ -140,7 +141,7 @@ int scenario_action_type_custom_variable_city_property_execute(scenario_action_t
 
 int scenario_action_type_change_resource_produced_execute(scenario_action_t *action)
 {
-    int resource = action->parameter1;
+    int resource = city_resource_resolve_random(action->parameter1);
     int new_state = action->parameter2;
 
     int successfully_changed = empire_city_change_own_resource_availability(resource, new_state);
@@ -152,7 +153,7 @@ int scenario_action_type_change_resource_produced_execute(scenario_action_t *act
 
 int scenario_action_type_change_resource_stockpiles_execute(scenario_action_t *action)
 {
-    int resource = action->parameter1;
+    int resource = city_resource_resolve_random(action->parameter1);
     int amount = scenario_formula_evaluate_formula(action->parameter2);
     storage_types storage_type = action->parameter3;
     int respect_settings = action->parameter4;
@@ -477,7 +478,7 @@ int scenario_action_type_send_standard_message_execute(scenario_action_t *action
 
 int scenario_action_type_trade_price_set_execute(scenario_action_t *action)
 {
-    int resource = action->parameter1;
+    int resource = city_resource_resolve_random(action->parameter1);
     int amount = scenario_formula_evaluate_formula(action->parameter2);
     int set_buy_price = action->parameter3;
     int show_message = action->parameter4;
@@ -515,7 +516,7 @@ int scenario_action_type_trade_price_set_execute(scenario_action_t *action)
 
 int scenario_action_type_trade_set_buy_price_execute(scenario_action_t *action)
 {
-    int resource = action->parameter1;
+    int resource = city_resource_resolve_random(action->parameter1);
     int amount = scenario_formula_evaluate_formula(action->parameter2);
 
     if (resource < RESOURCE_MIN || resource > RESOURCE_MAX) {
@@ -527,7 +528,7 @@ int scenario_action_type_trade_set_buy_price_execute(scenario_action_t *action)
 
 int scenario_action_type_trade_set_sell_price_execute(scenario_action_t *action)
 {
-    int resource = action->parameter1;
+    int resource = city_resource_resolve_random(action->parameter1);
     int amount = scenario_formula_evaluate_formula(action->parameter2);
 
     if (resource < RESOURCE_MIN || resource > RESOURCE_MAX) {
@@ -540,7 +541,7 @@ int scenario_action_type_trade_set_sell_price_execute(scenario_action_t *action)
 int scenario_action_type_trade_add_new_resource_execute(scenario_action_t *action)
 {
     int route_id = action->parameter1;
-    int resource = action->parameter2;
+    int resource = city_resource_resolve_random(action->parameter2);
     int amount = scenario_formula_evaluate_formula(action->parameter3);
     int add_as_buying = action->parameter4;
     int show_message = action->parameter5;
@@ -574,7 +575,7 @@ int scenario_action_type_trade_add_new_resource_execute(scenario_action_t *actio
 
 int scenario_action_type_trade_price_adjust_execute(scenario_action_t *action)
 {
-    int resource = action->parameter1;
+    int resource = city_resource_resolve_random(action->parameter1);
     int adjustment = scenario_formula_evaluate_formula(action->parameter2);
     int show_message = action->parameter3;
 
@@ -669,7 +670,7 @@ int scenario_action_type_trade_route_open_execute(scenario_action_t *action)
 int scenario_action_type_trade_route_amount_execute(scenario_action_t *action)
 {
     int route_id = action->parameter1;
-    int resource = action->parameter2;
+    int resource = city_resource_resolve_random(action->parameter2);
     int amount = scenario_formula_evaluate_formula(action->parameter3);
     int show_message = action->parameter4;
     int buys = action->parameter5;
@@ -881,7 +882,7 @@ int scenario_action_type_change_rank_execute(scenario_action_t *action)
 
 int scenario_action_type_change_production_rate_execute(scenario_action_t *action)
 {
-    resource_type resource = action->parameter1;
+    resource_type resource = city_resource_resolve_random(action->parameter1);
     int rate = scenario_formula_evaluate_formula(action->parameter2);
     int set_to_value = action->parameter3;
 
@@ -1077,7 +1078,7 @@ int scenario_action_type_rename_city_execute(scenario_action_t *action)
 int scenario_action_type_change_route_resources_execute(scenario_action_t *action)
 {
     int route_id = action->parameter1;
-    int resource = action->parameter2;
+    int resource = city_resource_resolve_random(action->parameter2);
     int amount = scenario_formula_evaluate_formula(action->parameter3);
 
     if (!trade_route_is_valid(route_id)) {
